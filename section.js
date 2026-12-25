@@ -23,7 +23,9 @@
   //                     'latch' close round the latch bolt, the door stop left out (T2, T4-T6, 座学10・14)
   //   opts.frame        false: the door is open and the frame is not drawn (F6: 座学11, and
   //                     the two cases of 座学12 with the guard pin not held in)
-  //   opts.names        'all' | 'picked' | 'none'  (names drawn in the figure)
+  //   opts.names        'all' | 'picked' | 'none' | 'pin'  (names drawn in the figure;
+  //                     'pin': the guard pin alone; with 'none' and 'pin' the plate
+  //                     of a push is drawn without its name)
   //   opts.pick         the part chosen with the name buttons (M6), or null:
   //                     'edge' 'faceplate' 'case' 'latch' 'deadbolt' 'strike' 'lip' 'strike-box' 'door-stop'
   //   opts.travel       how far the door may stand open in this figure. Room is
@@ -39,7 +41,10 @@
   //       gap (how far the door still has to close; 0 = shut), latch (0..1 out),
   //       deadbolt (0..1 out), pin: 'none'|'pressed'|'free', strike: 'fit'|'large'|'offset',
   //       pinMoves (the guard pin goes in with the latch bolt),
-  //       marks: { hit: 'strike'|'frame'|null, closing (arrow), force: 'side'|null,
+  //       marks: { hit: 'strike'|'frame'|null, closing (arrow),
+  //                force: 'side'|null (a flat plate in the gap, against the edge of the
+  //                  door, its end on the bevel; named 板, with a leader and a dot),
+  //                insert (0..1, with force: how far the plate has come in; 1 when not given),
   //                link: { from: 'spindle'|'thumbturn'|'key', active, move: 'in'|'out' },
   //                held (a deadbolt row: the bolt stays in the strike, ここで止まったまま),
   //                privacy: [ja, en], viewer (座学15), tags: [{ text, at: 'latch' }],
@@ -71,9 +76,10 @@
   //
   // Every part carries data-part (and data-side for the parts whose side is
   // checked: the bevel, the flat side, the door stop, the lip, the guard
-  // pin); every name is a group with data-part "<part>-label". A push is
-  // only a short arrow just outside the bevel with the words 押す力: nothing
-  // is drawn that could pass through the gap or reach the latch bolt.
+  // pin); every name is a group with data-part "<part>-label". A push from
+  // the side is a flat plate in the gap, against the edge of the door, with
+  // its end on the bevel (drawMarks). The figures that show it leave the
+  // door stop out, and nothing is drawn of a way round a door stop.
 
   const M = C.MODEL;
   const freeze = C.deepFreeze;
@@ -108,6 +114,11 @@
     stop: { x0: M.gap - M.stop.reach, x1: M.gap, y0: -M.stop.thick, y1: 0 },
     pin: { y0: BOLT_Y1 + M.pin.fromLatch, y1: BOLT_Y1 + M.pin.fromLatch + M.pin.thick, back: -0.42 }
   });
+  // The plate of a push from the side, in the same units: how thick it is
+  // drawn (it lies against the face of the faceplate, x 0 to thick, inside
+  // the gap), how far back it stands before it has gone in (marks.insert
+  // 0), and how long it is drawn (its outer end runs out of the row).
+  const PLATE = freeze({ thick: 0.045, reach: 0.62, length: 1.4 });
   // The point a leader to the lip touches: on its middle line, a little in
   // from its outer end.
   const LIP_END = freeze([G.lip.x + G.lip.thick / 2 * Math.cos(LIP_A) - 0.03 * Math.sin(LIP_A),
@@ -134,7 +145,8 @@
     pin: ['ガードピン', 'Guard pin'],
     outside: ['室外側', 'Outside'],
     room: ['室内側', 'Room side'],
-    force: ['押す力', 'Pushing force'],
+    // The plate of a push from the side: the only word for it.
+    plate: ['板', 'Thin plate'],
     // The deadbolt held in the strike does not move (ここで止まる is the place
     // where a moving bolt stops, 「鎌デッドボルト」); | : the line may break.
     held: ['ここで|止まったまま', 'Still held here'],
@@ -189,7 +201,7 @@
     o.lang = o.lang === 'en' ? 'en' : 'ja';
     const sides = o.sides && typeof o.sides === 'object' ? o.sides : {};
     o.sideWords = { outside: sides.outside ? String(sides.outside) : tr(o.lang, WORDS.outside), room: sides.room ? String(sides.room) : tr(o.lang, WORDS.room) };
-    check(o.view, VIEWS, 'view'); check(o.names, ['all', 'picked', 'none'], 'names');
+    check(o.view, VIEWS, 'view'); check(o.names, ['all', 'picked', 'none', 'pin'], 'names');
     o.frame = o.frame !== false;
     o.whole = o.whole === true;
     o.rows = (Array.isArray(o.rows) && o.rows.length ? o.rows.slice(0, 2) : [{}]).map(rowOf);
@@ -334,6 +346,15 @@
     const dx = -(1 - r.deadbolt) * M.deadboltOut;
     return { tip: M.deadboltOut + dx, back: G.deadBack + dx };
   }
+  // The arrow on the latch bolt (the way it moves): from MOVE.from to
+  // MOVE.to, measured from the back end of the bolt, along its middle line.
+  // The part of the bolt past the faceplate is all bevel, so the arrow lies
+  // on the body where the middle line is inside the bolt (the slope crosses
+  // that line 0.325 from the back end), out or pulled in.
+  const MOVE = freeze({ from: 0.29, to: 0.05 });
+  // Where the line from the linkage to the latch bolt ends, from the back
+  // end of the bolt (on the tail, right behind the body).
+  const LINK_END = -0.03;
   function opening(r) { return r.cut === 'deadbolt' ? G.opening.deadbolt : G.opening[r.strike]; }
   function pinBase(r) { return r.pin === 'pressed' ? M.pin.pressed : M.pin.free; }
   function pinTip(r) { return r.pinMoves ? pinBase(r) * r.latch : pinBase(r); }
@@ -424,7 +445,9 @@
       box(parent, R, G.tailEnd + (L.tip - M.latchOut), 0.5 - G.tail, L.back, 0.5 + G.tail, true,
         { fill: D.MATERIALS.latch.fill, stroke: D.MATERIALS.latch.edge, 'stroke-width': 1, 'data-part': 'latch-tail' });
       const y = R.Yg(0.5);
-      D.spring(parent, R.X(G.springSeat), y, R.X(Math.max(L.back, G.springSeat + 0.04)), y, { coils: 6, half: R.s * 0.13, width: 1.4, part: 'spring' });
+      // Four coils: pulled all the way in, the bolt leaves the spring a
+      // quarter of its length, and more coils would close up into stripes.
+      D.spring(parent, R.X(G.springSeat), y, R.X(Math.max(L.back, G.springSeat + 0.04)), y, { coils: 4, half: R.s * 0.13, width: 1.4, part: 'spring' });
     }
   }
   // The linkage, the part with the spindle hole, the spindles and the
@@ -487,6 +510,9 @@
   // ---- Marks: the closing arrow, the links, a push, the tip of the guard
   // pin, where something hits, the indicator, the viewer.
 
+  // The words beside the ring of a guard pin held in by the strike: how
+  // far under the wall of the strike box their white card starts.
+  const NOTE_UNDER = 1.5;
   function drawMarks(scene, R, o) {
     const r = R.r, mk = r.marks, lang = o.lang, size = R.size;
     const marks = D.g(scene, { 'data-part': 'marks' });
@@ -507,7 +533,11 @@
       const outsideY = roomNear ? 0.9 : 0.1, roomY = roomNear ? 0.08 : 0.92;
       const start = from === 'thumbturn' ? [G.hub.cx, roomY] : from === 'key' ? [G.hub.cx, outsideY] : [G.hub.cx + 0.04, 0.5];
       const mid = [G.linkage.x0 - 0.01, from === 'spindle' ? 0.5 : start[1] < 0.5 ? 0.42 : 0.58];
-      const end = r.cut === 'latch' ? latchShape(r).back + 0.07 : deadShape(r).back + 0.5;
+      // The line to the latch bolt ends just behind its body, on the tail
+      // (LINK_END from the back end): the body inside the door is short, and
+      // the name of the latch bolt points at it where it passes the
+      // faceplate, so an end on the body would sit against that point.
+      const end = r.cut === 'latch' ? latchShape(r).back + LINK_END : deadShape(r).back + 0.5;
       const pts = [[R.X(start[0]), R.Yg(start[1])], [R.X(mid[0]), R.Yg(mid[1])], [R.X(G.linkage.x1 + 0.01), R.Yg(0.5)], [R.X(Math.max(end, G.linkage.x1 + 0.2)), R.Yg(0.5)]];
       const d = 'M ' + n(pts[0][0]) + ' ' + n(pts[0][1]) + ' L ' + n(pts[1][0]) + ' ' + n(pts[1][1]) + ' M ' + n(pts[2][0]) + ' ' + n(pts[2][1]) + ' L ' + n(pts[3][0]) + ' ' + n(pts[3][1]);
       D.path(link, d, { stroke: D.PAPER, 'stroke-width': width + 3, 'stroke-linecap': 'round', fill: 'none' });
@@ -516,55 +546,82 @@
       // While the chain is operated, an arrow on the bolt shows the way it
       // moves: into the door (in) or out toward the frame (out).
       if (active && (mk.link.move === 'in' || mk.link.move === 'out')) {
-        const tip = r.cut === 'latch' ? latchShape(r).tip - M.bevel + 0.02 : deadShape(r).tip - 0.08;
-        const tail = tip - 0.24, y = R.Yg(0.5);
+        const tip = r.cut === 'latch' ? latchShape(r).back + MOVE.from : deadShape(r).tip - 0.08;
+        const tail = tip - (MOVE.from - MOVE.to), y = R.Yg(0.5);
         const a = mk.link.move === 'in' ? [tip, tail] : [tail, tip];
         const move = D.g(marks, { 'data-part': 'move', 'data-move': mk.link.move, 'data-cut': r.cut });
         haloArrow(move, R.X(a[0]), y, R.X(a[1]), y, { width: 4, head: 11, headWidth: 13, fill: D.INK, edge: 3 });
       }
     }
-    // A push on the bevel from the outside toward the room: a short arrow
-    // just outside the bevel, and the words. Nothing else is drawn. Once
-    // the door has opened (marks.opened), the push is over: the arrow stays
-    // where it was just before the door moved (by the bevel of the pulled-in
-    // latch bolt, in the shut door), in fine dots like the door that was
-    // there, instead of riding on with the latch bolt.
+    // A push on the bevel from the outside (marks.force 'side'): a rigid
+    // flat plate in the gap, lying against the edge of the door (the face of
+    // the faceplate, x 0 to PLATE), its square end toward the latch bolt.
+    // Slid in along the door edge, the corner of its end meets the bevel
+    // where the slope crosses the face of the faceplate and rides down it,
+    // and the latch bolt goes back as far as the slope asks. So the end of
+    // the plate is always drawn where the bevel of this row's latch bolt
+    // crosses x 0: at the outer edge of a latch bolt that is all the way
+    // out, at its far edge once it is all the way in. On a side that is not
+    // the bevel (a latch bolt fitted backward, a door that opens outward),
+    // the end stops on the flat side. marks.insert (0..1, 1 by default)
+    // draws the plate back out the way it came, for the cards that show it
+    // going in. Nothing is said or drawn about the plate itself (no size,
+    // material or maker), and the door stop is left out of these figures:
+    // how a plate gets past a door stop is not drawn. Once the door has
+    // opened (marks.opened), the push is over: the plate stays where it was
+    // just before the door moved, in fine dots. It stays there from the
+    // first frame of the opening (while the door has barely moved it is
+    // still drawn solid, like the door, which gets its dotted outline at
+    // the same moment): the plate never rides away with the door.
     if (mk.force === 'side' && r.cut === 'latch') {
       const over = Boolean(mk.opened) && r.gap > 0.02;
-      const Y = over ? R.Y : R.Yg;
-      const f = latchShape(r).bevelFace;
-      const mx = (f[0][0] + f[1][0]) / 2, my = (f[0][1] + f[1][1]) / 2;
-      const outward = r.side.closing === 'outside' ? -1 : 1;
-      const tip = [R.X(mx), Y(my + outward * 0.03)], tail = [R.X(mx), Y(my + outward * 0.34)];
+      const Y = mk.opened ? R.Y : R.Yg;
+      const shape = latchShape(r);
+      const out = r.side.closing === 'outside' ? -1 : 1;
+      const edgeOut = out < 0 ? G.bolt.y0 : G.bolt.y1, edgeFar = out < 0 ? G.bolt.y1 : G.bolt.y0;
+      const start = shape.tip - M.bevel;
+      // Where the side of the latch bolt that faces the outside crosses x 0.
+      let meet = edgeFar;
+      if (shape.tip > 0) {
+        meet = r.side.bevel === 'outside' && start <= 0
+          ? edgeOut + (edgeFar - edgeOut) * (0 - start) / (shape.tip - start) : edgeOut;
+      }
+      const ins = mk.insert === undefined ? 1 : D.clamp(Number(mk.insert), 0, 1);
+      const end = meet + out * (1 - ins) * PLATE.reach, base = end + out * PLATE.length;
       const force = D.g(marks, { 'data-part': 'force', 'data-force': 'side', 'data-from': 'outside', 'data-over': over ? 'true' : 'false' });
+      const d = 'M ' + [[0, base], [0, end], [PLATE.thick, end], [PLATE.thick, base]].map(p => n(R.X(p[0])) + ' ' + n(Y(p[1]))).join(' L ') + ' Z';
       if (over) {
-        const ghost = D.arrow(force, tail[0], tail[1], tip[0], tip[1], { width: 6, head: 12, headWidth: 15, fill: 'none', stroke: D.INK });
-        ghost.setAttribute('stroke-width', D.LINE.before.width);
-        ghost.setAttribute('stroke-dasharray', D.LINE.before.dash);
-        ghost.setAttribute('data-part', 'force-before');
-      } else haloArrow(force, tail[0], tail[1], tip[0], tip[1], { width: 6, head: 12, headWidth: 15 });
-      // The words beside the arrow, on a white card, level with the tail:
-      // on the right, unless they would run off the figure or into the
-      // words of the sides in a corner. Around the latch bolt (the 'latch'
-      // view), they go at the left of the arrow once the names are drawn
-      // (placeForceWords).
-      const word = tr(lang, WORDS.force), w = D.measure(word, size);
-      const ty = tail[1] + size * 0.4;
-      const inCorner = ty - size < R.box[0] + size + 8 || ty > R.box[1] - size - 8;
-      const edge = inCorner ? R.w - 6 - D.measure(o.sideWords.room, size) - 8 : R.w - 6;
-      const right = tail[0] + 12 + w < edge;
-      const tx = right ? tail[0] + 12 : tail[0] - 12;
-      const card = D.g(force, { 'data-part': 'force-text-card', 'data-row': R.index });
-      D.rect(card, right ? tx - 5 : tx - w - 5, ty - size * 1.02, w + 10, size * 1.44, { rx: 3, fill: D.PAPER, stroke: 'none' });
-      D.text(card, tx, ty, word, { 'font-size': size, 'text-anchor': right ? 'start' : 'end', 'data-part': 'force-text' });
-      R.force = { tail: tail, tip: tip, w: wordWidth(word, size) };
+        D.path(force, d, { fill: 'none', stroke: D.INK, 'stroke-width': D.LINE.before.width, 'stroke-dasharray': D.LINE.before.dash, 'data-part': 'force-before' });
+      } else {
+        D.path(force, d, { fill: D.PAPER, stroke: D.PAPER, 'stroke-width': 3, 'stroke-linejoin': 'round' });
+        D.path(force, d, { fill: D.MATERIALS.push.fill, stroke: D.MATERIALS.push.edge, 'stroke-width': 1.2, 'stroke-linejoin': 'round', 'data-part': 'force-plate' });
+      }
+      // The name of the plate (板), with a leader and a dot on the plate
+      // like every other name (placeForceWords draws it once the names are
+      // drawn). It is anchored to where the plate meets a latch bolt that
+      // is all the way out, so that it stays put while the plate and the
+      // latch bolt move. Not while the plate is still on its way in, and
+      // like the other names not with names 'none' or 'pin' (the later
+      // figures of 座学12 and 座学14: the first one names the plate).
+      if (o.names !== 'pin' && o.names !== 'none' && ins >= 1) {
+        const word = tr(lang, WORDS.plate);
+        // x: the middle of the plate; tip: where it meets a latch bolt that
+        // is out; face: the face of the door the plate comes in past;
+        // inward: the way down the figure (1) or up (-1) from that face
+        // into the door.
+        R.force = { word: word, x: R.X(PLATE.thick / 2), tip: Y(edgeOut), w: wordWidth(word, size), face: Y(out < 0 ? 0 : M.door), inward: -out * R.dir };
+      }
     }
     // Where the tip of the guard pin is with the door shut (座学14): a thick
     // ring round it, and beside it the words given (marks.pinNote), on
     // the side of the frame. A free pin in the opening reaches as far as
     // the latch bolt, nearer the right edge: words too long for the room
     // left there (by their width as drawn) go on two lines (English),
-    // level with the ring.
+    // level with the ring. A pin held in by the face of the strike has its
+    // ring just under the opening of the strike: there the white card of
+    // one line of words starts NOTE_UNDER under the wall of the strike box
+    // (a little lower than level with the ring), so that it hides neither
+    // that edge of the opening nor the tip of the latch bolt in it.
     if (mk.pinNote && r.cut === 'latch' && r.pin !== 'none') {
       const cx = R.X(pinTip(r)), cy = R.Yg((G.pin.y0 + G.pin.y1) / 2), rr = 11;
       const note = D.g(marks, { 'data-part': 'pin-note', 'data-pin': r.pin, 'data-strike': r.strike });
@@ -573,7 +630,10 @@
       // frame, whose lines would run into the letters.
       const said = String(mk.pinNote), x = cx + rr + 5;
       const lines = wordWidth(said, size) <= R.w - 6 - x ? [said] : splitWords(said);
-      const first = cy + size * 0.35 - (lines.length - 1) * size * 0.6, step = size * 1.2;
+      const level = cy + size * 0.35 - (lines.length - 1) * size * 0.6, step = size * 1.2;
+      const under = R.frame && r.pin === 'pressed' && r.gap === 0 && R.dir > 0 && lines.length === 1
+        ? R.Y(opening(r)[1] + G.strike.wall) + NOTE_UNDER : -Infinity;
+      const first = Math.max(level, under + size * 0.92 + 2);
       const w = Math.max.apply(null, lines.map(l => D.measure(l, size)));
       D.rect(note, x - 3, first - size * 0.92 - 2, w + 6, size + 5 + (lines.length - 1) * step, { fill: D.PAPER, stroke: 'none', 'data-part': 'pin-note-card' });
       lines.forEach(function (line, i) {
@@ -583,9 +643,9 @@
     // The way the latch bolt is about to move (marks.move 'in': a push
     // pulls it in, 座学14): the arrow on the bolt of the cards that operate it.
     if (mk.move === 'in' && r.cut === 'latch' && !mk.link) {
-      const tip = latchShape(r).tip - M.bevel + 0.02, y = R.Yg(0.5);
+      const back = latchShape(r).back, y = R.Yg(0.5);
       const move = D.g(marks, { 'data-part': 'move', 'data-move': 'in', 'data-cut': r.cut });
-      haloArrow(move, R.X(tip), y, R.X(tip - 0.24), y, { width: 4, head: 11, headWidth: 13, fill: D.INK, edge: 3 });
+      haloArrow(move, R.X(back + MOVE.from), y, R.X(back + MOVE.to), y, { width: 4, head: 11, headWidth: 13, fill: D.INK, edge: 3 });
     }
     // Where something hits: the flat side on the lip, or the square tip on
     // the frame. The flat side of a backward latch bolt meets the lip in a
@@ -686,8 +746,9 @@
   //   'beside' the bevel of a door standing open, right of its part (clear
   //            of the leader of a tag over the bolt).
   // No leader comes from the outside into the gap between a shut door and
-  // the frame, the strike or the door stop: that gap is never drawn as a
-  // way in. The far side of a door that opens outward is the outside, and
+  // the frame, the strike or the door stop: apart from the plate of a push
+  // (a part, drawMarks), nothing is drawn as a way in through that gap.
+  // The far side of a door that opens outward is the outside, and
   // there a leader to the bevel of the shut door could only come down that
   // gap or run over the lip, the door stop or the hatching: so the bevel of
   // a shut door that opens outward is shown by its dots alone (the legend
@@ -756,7 +817,10 @@
       list.push(open(rows[at]) ? [at, 'latch', 'far'] : [at, 'latch', 'near', 0, DOOR_SIDE.edge, 'door']);
       return list;
     }
-    if (v === 'edge') return [[0, 'door', 'near'], [0, 'door-stop', 'near'], [0, 'latch', 'far'], [0, 'lip', 'far']];
+    // One door with its door stop (座学15): the latch bolt is named from the
+    // far side, up the gap to its flat side ('gap'; on the room side of a
+    // door that opens inward, where the lip bends away from the door).
+    if (v === 'edge') return [[0, 'door', 'near'], [0, 'door-stop', 'near'], [0, 'latch', 'far', 0, undefined, 'gap'], [0, 'lip', 'far']];
     if (v === 'case' && two) {
       return [[0, 'spindle', 'far'], [0, 'linkage', 'near'], [0, 'latch', 'near'],
         [1, 'cylinder', 'far'], [1, 'thumbturn', 'near'], [1, 'deadbolt', 'near']];
@@ -784,8 +848,8 @@
     // Still figures (no room for an open door) keep the names of the frame
     // under it, where the room is.
     // The latch bolt is named inside the lock case, at its back end, with
-    // a short leader: the room above the bolt stays free for the arrow of a
-    // push and its words.
+    // a short leader: the room above the bolt stays free for the plate of a
+    // push and its word.
     const bolt = (rows[0].nameAt ? rows[0].nameAt.gap : rows[0].gap) > 0.5 ? 'far' : 'near', frame = o.travel > 0 ? 'in' : 'far';
     // A shut door that opens inward, with no guard pin in the gap (座学10
     // and the section of the toilet door): the bevel is named from the room
@@ -793,13 +857,17 @@
     // over the hatching of the frame from the outside.
     const r0 = rows[0];
     // With the guard pin in that gap (座学14, still figures), the bevel is
-    // named inside the strike box, right of the arrow of the push, with a
+    // named inside the strike box, right of the plate of the push, with a
     // short leader ('box').
     const shutIn = bolt === 'near' && r0.swing === 'in' && r0.mount === 'correct';
     const byGap = shutIn && r0.pin === 'none';
     const inBox = shutIn && r0.pin !== 'none' && !(o.travel > 0);
     const bevel = byGap ? [0, 'bevel', 'far', 0, undefined, 'gap-latch'] : inBox ? [0, 'bevel', 'box'] : [0, 'bevel', bolt];
-    const list = [[0, 'door', 'near'], [0, 'latch', 'case'], bevel, [0, 'strike', frame], [0, 'lip', frame]];
+    // With the bevel named under the gap, the band under the frame holds
+    // that name and the lip: the strike is named on the frame beside it (as
+    // in the section of the toilet door), so that the name of the bevel
+    // stays under the gap and its leader does not lean across the door.
+    const list = [[0, 'door', 'near'], [0, 'latch', 'case'], bevel, [0, 'strike', byGap ? 'in' : frame], [0, 'lip', frame]];
     if (rows[0].pin !== 'none') list.push([0, 'pin', 'far']);
     return list;
   }
@@ -820,30 +888,39 @@
       // with the bolt).
       // In a still figure of the lock case with the frame (座学12), never in
       // the gap: a bolt in the strike is named where it passes the faceplate.
-      case 'latch': return way === 'door'
-        ? { at: [latchShape(r).back + DOOR_SIDE.at, pick(G.bolt.y0 + 0.05, G.bolt.y1 - 0.05)], moving: true }
-        : { at: [R.still ? Math.min(latchShape(r).tip - M.bevel - 0.07, G.face.x0 / 2) : latchShape(r).tip - M.bevel - 0.07, pick(G.bolt.y0 + 0.05, G.bolt.y1 - 0.05)], moving: true };
+      // Otherwise the point is in the door, behind the start of the bevel
+      // (past the faceplate the bolt is all bevel, and that name points
+      // there). 'gap': the bolt of a shut door named from the room (座学15),
+      // on its flat side where it crosses the gap, LATCH_GAP back from the tip.
+      case 'latch': {
+        if (way === 'door') return { at: [latchShape(r).back + DOOR_SIDE.at, pick(G.bolt.y0 + 0.05, G.bolt.y1 - 0.05)], moving: true };
+        const shape = latchShape(r), behind = shape.tip - M.bevel - 0.07;
+        const x = R.still ? Math.min(behind, G.face.x0 / 2) : way === 'gap' && !near ? shape.tip - LATCH_GAP : behind;
+        return { at: [x, pick(G.bolt.y0 + 0.05, G.bolt.y1 - 0.05)], moving: true };
+      }
       case 'bevel': {
-        // By the gap: in the dots near the start of the bevel, on the line
-        // from the end of the strike plate (GATE) that runs up the gap. Only
-        // a shut door has its bevel there; on the way the leader goes to the
-        // bevel as usual.
+        // By the gap: in the dots of the bevel where the bolt crosses the
+        // gap (GATE), reached from the room up the gap. Only a shut door has
+        // its bevel there; on the way the leader goes to the bevel as usual.
         if (way === 'gap' && r.mount === 'correct' && r.gap < 1e-6 && r.latch > 0.999) {
-          const x = latchShape(r).tip - M.bevel + GATE.into;
-          return { at: [x, G.bolt.y1 - (x - GATE.x) / GATE.slope], moving: true, gate: GATE };
+          return { at: gatePoint(r).at, moving: true, gate: GATE };
         }
-        // 'gap-latch': the same point in every pose (near the start of the
-        // bevel, in the dots), so that while the latch bolt goes in and the
-        // door opens into the room the leader stays in the gap, left of the
-        // strike, and never runs over the strike plate.
+        // 'gap-latch': the same place in the gap in every pose, so that
+        // while the latch bolt goes in and the door opens into the room the
+        // leader stays in the gap, left of the strike, and never runs over
+        // the strike plate. Once the bolt has gone in too far to have its
+        // dots there (lost), the name is not drawn.
+        // A door that stands open has no gap: there the point rides on the
+        // bolt (the same point as in the gap of the shut door with the bolt
+        // all the way out).
         if (way === 'gap-latch' && r.mount === 'correct') {
-          const x = latchShape(r).tip - M.bevel + GATE_LATCH.into;
-          const y = D.clamp(G.bolt.y1 - (x - GATE_LATCH.x) / GATE_LATCH.slope, G.bolt.y0 + 0.04, G.bolt.y1 - 0.03);
-          return { at: [x, y], moving: true, gate: GATE_LATCH };
+          if (r.gap > NEARLY_SHUT) return { at: [latchShape(r).tip - M.bevel + GATE.x, G.bolt.y1 - GATE.up], moving: true, gate: GATE };
+          const g = gatePoint(r);
+          return { at: g.at, moving: true, gate: GATE, lost: g.lost };
         }
         const f = latchShape(r).bevelFace;
-        // With the arrow of a push at the middle of the bevel, the name
-        // points nearer the tip (its leader passes by the arrow).
+        // With the plate of a push at the start of the bevel, the name
+        // points nearer the tip (its leader passes clear of the plate).
         if (r.marks.force === 'side') {
           const k = 0.75;
           return { at: [f[0][0] + (f[1][0] - f[0][0]) * k - 0.03, f[0][1] + (f[1][1] - f[0][1]) * k + (r.mount === 'correct' ? 0.03 : -0.03)], moving: true };
@@ -851,8 +928,11 @@
         return { at: [(f[0][0] + f[1][0]) / 2 - 0.04, (f[0][1] + f[1][1]) / 2 + (r.mount === 'correct' ? 0.03 : -0.03)], moving: true };
       }
       case 'flat': {
+        // Near the door (FLAT_AT from where the flat side leaves it): the
+        // bolt past the faceplate is short, and the leader keeps clear of
+        // the point of the bevel.
         const f = latchShape(r).flatFace;
-        return { at: [f[0][0] + (f[1][0] - f[0][0]) * 0.3, f[0][1]], moving: true };
+        return { at: [Math.min(f[0][0] + FLAT_AT, (f[0][0] + f[1][0]) / 2), f[0][1]], moving: true };
       }
       // On the frame (D6, ここで当たる), the name points at the bolt inside
       // the door, left of the ring and of the leader of those words.
@@ -942,17 +1022,30 @@
     if (part === 'pin') return R.w * STILL.pin;
     return want;
   }
-  // The leader of a bevel by the gap ('gap'): it passes x at the height of
-  // the far side of the bolt (a little short of the end of the strike plate)
-  // and runs slope (across per along) up the gap, so that it clears the
-  // corner of the door where the gap opens out; its point is into the dots
-  // from the start of the bevel.
-  const GATE = freeze({ x: G.strike.face - 0.025, slope: 0.22, into: 0.02 });
-  // The same in the larger figures round the latch bolt ('gap-latch': 座学10
-  // and the section of the toilet door): nearer the strike and a little
-  // steeper, so that the leader passes clear of the corner of the door and
-  // its point sits lower in the dots.
-  const GATE_LATCH = freeze({ x: G.strike.face - 0.012, slope: 0.2, into: 0.015 });
+  // The leader of a bevel by the gap ('gap', 'gap-latch'). The bevel starts
+  // at the face of the faceplate, so in the gap between the door and the
+  // strike the bolt is all dots, from its slope to its flat side. The
+  // leader comes up that gap from the room and ends in those dots: at x
+  // (between the edge of the door and the face of the strike), up from the
+  // flat side, and at least `least` under the slope there. It leans by
+  // slope (across per along), toward the door going down, so that it reads
+  // as a leader between the two upright edges and still clears the corner
+  // of the door where the gap opens out. With the bolt so far in that the
+  // dots there are thinner than `low` over the flat side, there is no place
+  // for the point (lost).
+  const GATE = freeze({ x: 0.082, up: 0.11, least: 0.05, low: 0.035, slope: 0.09 });
+  function gatePoint(r) {
+    const start = latchShape(r).tip - M.bevel;
+    const slope = G.bolt.y0 + (GATE.x - start) * M.latchThick / M.bevel;
+    const y = Math.max(G.bolt.y1 - GATE.up, slope + GATE.least);
+    return { at: [GATE.x, Math.min(y, G.bolt.y1 - GATE.low)], lost: y > G.bolt.y1 - GATE.low };
+  }
+  // A latch bolt named from the room by the gap ('gap'): how far back from
+  // the tip its leader ends (in the gap when the bolt is out).
+  const LATCH_GAP = 0.27;
+  // The flat side of a latch bolt fitted backward: where its leader ends,
+  // from the start of the flat side drawn (just inside the faceplate).
+  const FLAT_AT = 0.06;
   // A latch bolt named under the door ('door'): where the name stands (in
   // units of the door: in the lock case view of one row and in the two
   // doors of the edge view), and how far in from the back of the bolt its
@@ -1027,7 +1120,10 @@
   function drawNames(L, o, parent) {
     if (o.names === 'none') return;
     const lang = o.lang, size = L.size;
-    const plan = namePlan(o).filter(p => p[0] < L.rows.length);
+    // 'pin': only the guard pin is named (座学12 names the parts in the first
+    // of its four figures and keeps only the guard pin, the theme, in the rest).
+    const only = o.names === 'pin' ? 'pin' : null;
+    const plan = namePlan(o).filter(p => p[0] < L.rows.length && (!only || p[1] === only));
     // Inside the lock case, left of the back end of the bolt (on the white
     // of the case), with a short level leader.
     plan.filter(p => p[2] === 'case').forEach(function (p) {
@@ -1041,7 +1137,7 @@
     });
     // Inside the strike box (the bevel in 座学14): the name stands at the
     // far end of the box, a little above the tip of the bevel, and its
-    // leader goes down to the bevel under the head of the arrow of the push.
+    // leader goes down to the bevel, clear of the plate of the push.
     plan.filter(p => p[2] === 'box').forEach(function (p) {
       const R = L.rows[p[0]], text = tr(lang, WORDS[p[1]]);
       if (o.names === 'picked' && o.pick !== p[1]) return;
@@ -1081,24 +1177,46 @@
           // A point that the open door carries out of the figure stays on its edge.
           const point = [R.X(a.at[0]), D.clamp((a.moving ? R.Yg : R.Y)(a.at[1]), R.box[0] + 4, R.box[1] - 4)];
           const text = tr(lang, WORDS[p[1]]);
-          // The name of the bevel stands off to the right of the arrow of a
-          // push (so that its leader does not run along the arrow), or of the
+          // The name of the bevel stands off to the right of the plate of a
+          // push (so that its leader does not run along the plate), or of the
           // leader of a tag over a bolt standing open ('beside').
           const off = p[1] === 'bevel' ? (R.r.marks.force === 'side' ? 30 : p[5] === 'beside' ? 25 : 0) : 0;
           let want = !o.frame && STILL[p[1]] ? L.w * STILL[p[1]] : p[4] !== undefined ? R.X(p[4]) : R.X(place.at[0]) + off;
           if (R.still) want = shutWant(R, p[1], lang, size, want);
           if (place.rightOfLip) want = R.X(LIP_END[0]) + 40;
-          // By the gap: where the line from the point through GATE meets the
-          // line the leader starts from (the shut door does not move).
-          if (place.gate) {
-            const q = [R.X(place.gate.x), R.Y(G.bolt.y1)], b = [R.X(place.at[0]), R.Y(place.at[1])];
-            want = q[0] + (q[0] - b[0]) * (fromY - q[1]) / (q[1] - b[1]);
-          }
+          // By the gap: where the line that leans down from the point
+          // (GATE.slope) meets the line the leader starts from (the shut
+          // door does not move).
+          if (place.gate) want = R.X(place.at[0]) - place.gate.slope * Math.abs(fromY - R.Y(place.at[1]));
           // A name by the gap of the toilet door stands below the gap even
           // where the words of the side are near (they sit a line higher):
           // held back left of them, its leader would cut across the door.
-          return { part: p[1], text: text, point: point, want: want, w: D.measure(text, size), free: place.gate === GATE_LATCH && o.travel > 0 };
-        }).sort((a, b) => a.want - b.want);
+          return { part: p[1], text: text, point: point, want: want, w: D.measure(text, size), free: p[5] === 'gap-latch' && o.travel > 0, lost: Boolean(a.lost) };
+        });
+        // The plate of a push in the still lock case with the door shut
+        // (the first figure of 座学12) is named in this line too, last:
+        // see plateAbove. The faceplate and the latch bolt move left to
+        // make room for it (the three names by their widths as drawn, so
+        // that the English names fit the line; the faceplate never moves
+        // right of its point).
+        const above = band === 'top' && line === 0 ? plateAbove(R, o) : null;
+        if (above) {
+          const wide = t => wordWidth(t, size);
+          const w = wide(above.word), leftOf = above.from - Math.min(w / 2, PLATE_NAME.lean);
+          const face = items.find(it => it.part === 'faceplate'), latch = items.find(it => it.part === 'latch');
+          let next = leftOf;
+          if (face) {
+            face.w = wide(face.text);
+            face.want = Math.min(R.X(G.face.x0 / 2), next - 10 - face.w / 2);
+            next = face.want - face.w / 2;
+          }
+          if (latch) {
+            latch.w = wide(latch.text);
+            latch.want = next - SHUT_GAP - latch.w / 2;
+          }
+          items.push({ part: 'plate', text: above.word, point: above.to, want: leftOf + w / 2, w: w, free: false, lost: false, plate: above });
+        }
+        items.sort((a, b) => a.want - b.want);
         // Right of the title of the row (its width as drawn: Latin letters
         // are narrower than D.measure allows for).
         const lo = band === 'top' && line === 0 && R.title && R.titleY === null ? 6 + wordWidth(R.title, 16) + 12 : 6;
@@ -1108,7 +1226,12 @@
           const picked = o.pick === it.part;
           if (o.names === 'picked' && !picked) return;
           const cx = left[i] + it.w / 2;
-          if (intoGap(L, o, [cx, fromY], it.point)) return;
+          // The plate: placeForceWords draws it (over the leaders of the names).
+          if (it.plate) {
+            R.force.above = { left: left[i], w: it.w, baseline: baseline, from: [D.clamp(it.plate.from, left[i] + 4, left[i] + it.w - 4), fromY], to: it.point };
+            return;
+          }
+          if (it.lost || intoGap(L, o, [cx, fromY], it.point)) return;
           nameTag(parent, { part: it.part, text: it.text, x: cx, y: baseline, size: size, to: it.point, from: [cx, fromY], picked: picked });
         });
       });
@@ -1232,6 +1355,9 @@
     D.line(lead, from[0], from[1], to[0], to[1], { stroke: D.INK, 'stroke-width': 1.4 });
     D.circle(lead, to[0], to[1], 3, { fill: D.INK, stroke: D.PAPER, 'stroke-width': 1.2 });
   }
+  // Where the leader of a tag over a latch bolt that is out ends: this far
+  // from the edge of the door.
+  const TAG_ROOT = 0.055;
   function drawTags(L, o, parent) {
     L.rows.forEach(function (R) {
       // A door that has opened (marks.openedTag: the words, given as they
@@ -1280,7 +1406,9 @@
           // the name of the bevel, right of it, keeps its leader clear.
           const y = R.dir < 0 ? R.top + R.spare / 2 : R.bottom - R.spare / 2;
           const t = drawTag(parent, L.w / 2, y + i * 40, text, size, L.w - 24, 'middle');
-          const root = R.X(Math.min(bolt.tip - 0.12, G.strike.face - 0.02));
+          // (A latch bolt past the faceplate is all bevel: the leader ends
+          // nearer the door there, clear of the point of that name.)
+          const root = R.X(Math.min(bolt.tip - 0.12, R.r.cut === 'latch' ? TAG_ROOT : G.strike.face - 0.02));
           leader(t.group, [D.clamp(root, t.left + 14, t.left + t.w - 14), R.dir < 0 ? t.bottom : t.top], [root, R.Yg(R.dir < 0 ? G.bolt.y1 : G.bolt.y0)]);
         } else {
           // Otherwise in the free room beyond the frame on the far side, under
@@ -1299,13 +1427,13 @@
   // has moved away from that side), right of the names there, and a short
   // leader goes straight to the dotted face of the shut door, BEFORE_IN in
   // from its corner by the edge of the door. There it passes clear of the
-  // name of the door (far to the left), of the words of a push (left of
-  // the arrow) and of the dotted arrow (under the point), and it never
+  // name of the door (far to the left), of the word of a push (left of
+  // the plate) and of the dotted plate (right of the edge), and it never
   // comes near the strike. Not drawn while the door moves (the words are
   // given at the end only), nor for a door that has not moved.
   const BEFORE_IN = 6;
   function drawBefore(L, o, parent) {
-    if (!o.frame || o.names === 'none') return;
+    if (!o.frame || o.names === 'none' || o.names === 'pin') return;
     L.rows.forEach(function (R) {
       const mk = R.r.marks, said = mk.beforeTag;
       if (!said || !mk.opened || !(R.r.gap > 0.02)) return;
@@ -1329,50 +1457,85 @@
     });
   }
 
-  // ---- The words of a push (押す力), placed once the names are drawn so
-  // that no leader of a name crosses them. Around the latch bolt (the
-  // 'latch' view) they go at the left of the tail of the arrow, over the
-  // door (the latch bolt is named inside the lock case there, so no leader
-  // comes down), clear of the strike plate. With the door open (no frame)
-  // they go beside the head of the arrow, under the leader of the bevel;
-  // in the still lock case with the door shut, right of the arrow in the
-  // strike box. The name of the bevel comes down at the right of the arrow.
-  function placeForceWords(L, o, svg) {
+  // ---- The name of the plate of a push (板), drawn once the names are
+  // drawn so that no leader of a name crosses it. Like every other name
+  // it has a leader and a dot on its part, and it stands on the side of
+  // the door, up and left of the plate, in every figure:
+  //   - around the latch bolt (the 'latch' view) on the door, just inside
+  //     the face the plate comes in past, with a short level leader to the
+  //     plate (the latch bolt is named inside the lock case there, so no
+  //     leader comes down), clear of the name of the dotted door
+  //     (drawBefore: its leader ends BEFORE_IN left of the edge of the door);
+  //   - in the still lock case with the door shut (the first figure of
+  //     座学12) in the line of names over the door, right of the faceplate
+  //     (whose leader comes down the door just left of the plate, so that a
+  //     level leader from the door would cross it): its leader leans down
+  //     from over the door to the part of the plate that stands out above
+  //     the door (plateAbove; drawNames makes room for it). Never inside
+  //     the opening of the strike, where the word would read as its name;
+  //   - with the door open (no frame) beside the end of the plate, under
+  //     the leader of the bevel.
+  // The group keeps data-part "force-text-card" (the leader "force-lead",
+  // the dot "force-dot", the word "force-text").
+  const FORCE_OFF = 12;
+  // lean: how far left of the plate the leader of the name over the door
+  // starts; least: the least room over the door for the dot.
+  const PLATE_NAME = freeze({ lean: 8, least: 9 });
+  function plateAbove(R, o) {
+    const F = R.force;
+    if (!F || !R.still || !o.frame) return null;
+    const room = Math.abs(F.face - R.box[0]);
+    if (room < PLATE_NAME.least) return null;
+    return { word: F.word, from: F.x - PLATE_NAME.lean, to: [F.x, (F.face + R.box[0]) / 2] };
+  }
+  function plateName(parent, R, p) {
+    const g = D.g(parent, { 'data-part': 'force-text-card', 'data-name': 'plate', 'data-row': R.index });
+    D.line(g, p.from[0], p.from[1], p.to[0], p.to[1], { stroke: D.PAPER, 'stroke-width': 4, 'stroke-linecap': 'round' });
+    D.line(g, p.from[0], p.from[1], p.to[0], p.to[1], { stroke: D.INK, 'stroke-width': 1.6, 'stroke-linecap': 'round', 'data-part': 'force-lead' });
+    D.circle(g, p.to[0], p.to[1], 3, { fill: D.INK, stroke: D.PAPER, 'stroke-width': 1.2, 'data-part': 'force-dot' });
+    D.rect(g, p.card[0], p.card[1], p.card[2], p.card[3], { rx: 3, fill: D.PAPER, stroke: 'none' });
+    D.text(g, p.text[0], p.text[1], p.word, { 'font-size': p.size, 'text-anchor': p.anchor || 'start', 'data-part': 'force-text' });
+    return g;
+  }
+  function placeForceWords(L, o, words) {
     L.rows.forEach(function (R) {
       const F = R.force;
       if (!F) return;
-      const card = svg.querySelector('[data-part="force-text-card"][data-row="' + R.index + '"]');
-      if (!card) return;
       // A little room round the words, so that the cut lines of the door
       // under the card stop clear of the letters.
       const size = L.size, w = F.w + 10, h = size * 1.44;
-      const rectNode = card.querySelector('rect'), text = card.querySelector('text');
-      let left, top;
+      if (F.above) {
+        // In the line of names over the door, as the names there are.
+        const A = F.above;
+        plateName(words, R, { word: F.word, size: size, from: A.from, to: A.to, anchor: 'middle',
+          card: [A.left - 3, A.baseline - size * 0.92 - 1, A.w + 6, size + 4], text: [A.left + A.w / 2, A.baseline] });
+        return;
+      }
+      let left, top, from;
       if (o.view === 'latch' && o.frame) {
-        left = Math.min(F.tail[0] - 10, R.X(G.strike.face) - 4) - w;
-        top = F.tail[1] - h * 0.65;
-      } else if (!o.frame && F.tail[0] + 12 + F.w <= L.w - 4) {
-        left = F.tail[0] + 9;
-        top = F.tip[1] - h * 0.75;
+        // On the wood of the door, just inside the face the plate comes in
+        // past (between that face and the lock case), FORCE_OFF left of the
+        // edge of the door: the plate lies right of that edge.
+        left = R.X(0) - FORCE_OFF - w;
+        top = F.inward > 0 ? F.face + 3 : F.face - 3 - h;
+        from = left + w;
+      } else if (!o.frame && F.x + 12 + F.w <= L.w - 4) {
+        left = F.x + 9;
+        top = F.tip - h * 0.75;
         // Right of the leader of the bevel where it passes the words.
-        const lead = svg.querySelectorAll('[data-part="bevel-label"] line')[1];
+        const lead = words.querySelectorAll('[data-part="bevel-label"] line')[1];
         if (lead) {
           const a = [Number(lead.getAttribute('x1')), Number(lead.getAttribute('y1'))], b = [Number(lead.getAttribute('x2')), Number(lead.getAttribute('y2'))];
           const at = y => a[1] === b[1] ? Math.max(a[0], b[0]) : a[0] + (b[0] - a[0]) * D.clamp((y - a[1]) / (b[1] - a[1]), 0, 1);
           const most = Math.max(at(top), at(top + h));
           if (most + 4 > left && most + 4 + w <= L.w - 2) left = most + 4;
         }
-      } else if (R.still) {
-        // A still figure of the lock case with the door shut (座学12): right
-        // of the arrow, in the strike box under its top (the names on the
-        // outside come down left of the gap; the bevel is named lower in the
-        // box). Longer words run on over the frame, on their white card.
-        left = F.tail[0] + 9;
-        top = R.Y(opening(R.r)[0] - G.strike.wall) + 2;
+        from = left;
       } else return;
-      rectNode.setAttribute('x', n(left)); rectNode.setAttribute('y', n(top)); rectNode.setAttribute('width', n(w));
-      text.setAttribute('x', n(left + 5)); text.setAttribute('y', n(top + size * 1.02));
-      text.setAttribute('text-anchor', 'start');
+      // A level leader from the card to the middle of the plate.
+      const y = top + h / 2;
+      plateName(words, R, { word: F.word, size: size, from: [from, y], to: [F.x, y],
+        card: [left, top, w, h], text: [left + 5, top + size * 1.02] });
     });
   }
 
@@ -1419,9 +1582,8 @@
       D.el(line, 'tspan', { 'data-part': 'privacy-head' }, head);
       D.el(line, 'tspan', { 'data-part': 'privacy-word' }, word);
     });
-    // The words of a push stay on top of the leaders of the names.
-    svg.querySelectorAll('[data-part="force-text-card"]').forEach(function (node) { words.appendChild(node); });
-    placeForceWords(L, o, svg);
+    // The name of the plate of a push stays on top of the leaders of the names.
+    placeForceWords(L, o, words);
     // Which side is which: the outside up, the room down, at the right of
     // each row on white (the names keep their leaders clear of these words).
     // The white runs on to the right edge of the figure, so that no end of
@@ -1648,9 +1810,10 @@
   }
 
   return Object.freeze({
-    MODEL: C.MODEL, GEOMETRY: G, WORDS: WORDS, STRIP: STRIP, KEY: KEY, STRIP_WORDS: STRIP_WORDS,
+    MODEL: C.MODEL, GEOMETRY: G, PLATE: PLATE, WORDS: WORDS, STRIP: STRIP, KEY: KEY, STRIP_WORDS: STRIP_WORDS,
     draw: draw, drawStrip: drawStrip, wordWidth: wordWidth,
     layout: function (opts) { return layout(optionsOf(opts)); },
-    namePlan: function (opts) { return namePlan(optionsOf(opts)); }
+    // The names the figure carries (with names 'pin', the guard pin alone).
+    namePlan: function (opts) { const o = optionsOf(opts); return namePlan(o).filter(p => o.names !== 'pin' || p[1] === 'pin'); }
   });
 }));

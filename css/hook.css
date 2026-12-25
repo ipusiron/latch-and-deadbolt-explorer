@@ -31,6 +31,16 @@
 @media(max-width:359px){
   #hook-table .card-table th,#hook-table .card-table td{padding:.3rem .25rem}
 }
+/* The table of the names of the locks, on phones: the first column keeps
+   room for the longest piece of a name with its reading (（がっしょう, six
+   characters, and the padding), so that a reading breaks only at its
+   marked place. Left to itself, a narrow table gave that column less in
+   WebKit, and the reading broke inside a word. */
+@media(max-width:599.98px){
+  #hook-locks .card-table{table-layout:fixed}
+  #hook-locks .card-table th:first-child{width:calc(6.2em + 1rem)}
+  #hook-locks .card-table th:nth-child(3){width:27%}
+}
 .hook-fold-line{color:var(--muted)}
 
 /* Card 6: the value of the slider is a phrase; it takes a line of its own

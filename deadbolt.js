@@ -224,6 +224,11 @@
       // turned back alone, the deadbolt left where it is, is never drawn.)
       ['操作部の図では、差し込む向きがわかるように鍵だけを左上から見た斜めの形で描き（鍵は扉の面に垂直に差し込む）、回した鍵だけを縦に戻す所（デッドボルトは動かさない）は描いていない',
         'In the drawing of the controls, only the key is drawn at a slant, as seen from the upper left, to show the way it goes in (a key goes in at right angles to the face of the door); a key turned back upright on its own, with the deadbolt left where it is, is not drawn'],
+      // Card 3, deadbolted with the key (left in the keyhole): a press of
+      // the thumbturn takes the key out of the drawing before anything
+      // moves (turnWay).
+      ['3の図では、鍵を鍵穴に残したままサムターンを逆に回すと、鍵が先に消える（鍵を抜く動きは省いた）',
+        'In card 3, when you turn the thumbturn back with the key still in the keyhole, the key disappears first (drawing it out is not shown)'],
       ['扉が閉まる動きは、蝶番のまわりの回転を省いて平行移動で描いた', 'The closing door is drawn moving straight, without its turn on the hinges']
     ]
   };
@@ -238,8 +243,9 @@
     // The door with the deadbolt out, before it is closed (card 6): open far
     // enough that the deadbolt is clear of the frame by more than a tenth of
     // the door and the lip does not touch the latch bolt yet (it first does
-    // at about 0.75, latch.js), and no farther, so that the whole door, with
-    // its outside face, stays in the figure (which keeps room for it: whole).
+    // at about 0.64, latch.js GAP.touch), and no farther, so that the whole
+    // door, with its outside face, stays in the figure (which keeps room for
+    // it: whole).
     thrown: 0.8,
     // Where the square tip of the deadbolt meets the door frame.
     frame: (M.door + M.deadboltThick) / 2
@@ -318,9 +324,11 @@
   const id = function (key, part) { return 'deadbolt-' + key + '-' + part; };
   const t = function (value) { return UI.tr(ctx, value); };
   const lerp = function (a, b, k) { return a + (b - a) * k; };
-  // Card 6: as the door comes near, the strike lip pushes the latch bolt
-  // in, the same way as on the closing door of 「ラッチボルト」 (latch.js,
-  // asked while the page runs; all the way out when it is missing).
+  // Card 6: how far the latch bolt is out at a gap, as on the closing door
+  // of 「ラッチボルト」 (latch.js, asked while the page runs; all the way out
+  // when it is missing). The door of card 6 stops (GAP.frame) just before
+  // the strike lip reaches the bevel (latch.js GAP.touch), so the latch bolt
+  // stays all the way out there; a lip that came first would push it in.
   function latchAt(gap) {
     const L = root.LatchLatchTab;
     return L && typeof L.latchAt === 'function' ? L.latchAt(gap) : 1;
@@ -599,8 +607,11 @@
       use: way === 'turn' ? 'thumbturn' : 'cylinder', from: way === 'turn' ? 'thumbturn' : 'key', linkBottom: false, move: back ? 'in' : 'out'
     }, inKey ? { key: 'correct', keyIn: 1, keyTurn: -1 } : {});
     const ids = WAYS.map(function (w) { return id('thumbturn', w); });
-    // The result keeps what it showed (and its tag) until the end, read once.
-    UI.holdResult(ctx, id('thumbturn', 'result'));
+    // While it moves, every time, the result shows the words of a movement
+    // with the tag of the state it starts from (as cards 4 and 5 do when
+    // pressed again): the words of the turn before do not stay over a
+    // movement that undoes it. The end is read once.
+    UI.holdResult(ctx, id('thumbturn', 'result'), UI.idle(back ? TEXT.tags.deadbolted : TEXT.tags.latched));
     UI.setBusy(ctx, ids, true, TURN_WHY);
     draw('thumbturn');
     run('thumbturn', moves, finish);

@@ -208,6 +208,9 @@
         { swatch: 'before', text: ['細かい点線：動く前の位置', 'Fine dots: where a part was before it moved'] },
         { swatch: 'arc', text: ['点線の弧：鎌が回る向き', 'Dotted arc: the way the hook turns'] },
         { swatch: 'stop', text: ['丸と「ここで止まる」：鎌が止まった所', 'Circle and “Stops here”: where the hook stopped'] },
+        // Card 4: the bolt does not move; it stays in the strike and keeps
+        // the doors from sliding (the words of 「デッドボルト」 card 4).
+        { swatch: 'stop', text: ['丸と「ここで止まったまま」：受座に入ったまま戸を止め続けているボルト', 'Circle and “Still held here”: the bolt that stays in the strike and keeps holding the doors'] },
         { swatch: 'force', text: ['太い黒の矢印：力の向き', 'Thick black arrow: the direction of the force'] }
       ],
       simplified: [
@@ -229,6 +232,10 @@
       hook: ['鎌', 'Hook'],
       pivot: ['支点', 'Pivot'],
       stop: ['ここで止まる', 'Stops here'],
+      // A bolt that has not moved and keeps holding the doors (card 4), in
+      // the words of the deadbolt of 「デッドボルト」 card 4 (| : where that
+      // figure breaks them; here the row has room for one line).
+      held: ['ここで|止まったまま', 'Still held here'],
       out: ['抜けた', 'Out'],
       // The words of the text (how far the bolt sticks out), short enough
       // to fit beside the words of the force.
@@ -775,7 +782,11 @@
       jamb: { w: 34, y0: 92, y1: 206 },
       outer: { y: 106, x0: 176 }, inner: { y: 156, x1: 274 }, thick: 36,
       lockCase: { w: 48, inset: 4 },
-      rows: { top: 24, upper: 56, stile: 86, lower: 230, low: 254, bottom: 270 }
+      rows: { top: 24, upper: 56, stile: 86, lower: 230, low: 254, bottom: 270 },
+      // The names beside the ring of the meeting-stile lock: the baseline
+      // of each, and how far its words stand from the part (the strike) or
+      // from the end of the outer door (the hook).
+      beside: { strike: { y: 168, off: 45 }, hook: { y: 150, off: 8 } }
     }
   });
   function planOptions(opts) {
@@ -825,6 +836,10 @@
     const P = PLAN.meeting;
     return o.bolt === 'hook' && o.apart > 0 ? [P.bolt.x + P.bolt.w / 2 + P.tipSide, G.plateY - P.clear / 2] : [G.slot[1] - 1.5, G.plateY + P.plate.t / 2];
   }
+  // The circle a state of the meeting stiles shows: 'stop' (the hook has
+  // met the back of the strike), 'held' (the bolt has not moved and keeps
+  // the doors from sliding) or 'none'.
+  function meetingMark(o, st) { return !o.marks ? 'none' : st.held ? 'held' : st.stopped ? 'stop' : 'none'; }
   function drawMeeting(svg, o) {
     const P = PLAN.meeting, F = TEXT.fig, st = planState(o), size = P.size, hook = o.bolt === 'hook', G = meetingGeometry();
     const w = function (pair) { return word(o.lang, pair); };
@@ -876,14 +891,19 @@
     // The two spaces and the marks.
     D.haloText(svg, P.w - 10, P.rows.top, w(F.outside), { 'font-size': size, 'text-anchor': 'end', 'data-part': 'outside-label', 'data-side': 'outside' });
     D.haloText(svg, P.w - 10, P.rows.bottom, w(F.room), { 'font-size': size, 'text-anchor': 'end', 'data-part': 'room-label', 'data-side': 'room' });
+    // The circle and its words: ここで止まる where the hook, pulled front and
+    // back, has come to a stop (card 5), and ここで止まったまま where the bolt
+    // has not moved and keeps the doors from sliding (card 4, both columns).
+    const kind = meetingMark(o, st), still = kind === 'held';
+    svg.setAttribute('data-stop', kind);
     const stop = D.g(svg, { 'data-pose': 'stop', 'data-part': 'stop-mark' }), at = meetingStop(o, G);
     D.stopMark(stop, at[0], at[1], 12);
-    const stopText = w(F.stop), tw = D.measure(stopText, size);
+    const stopText = w(still ? F.held : F.stop), tw = D.measure(stopText, size);
     const sx = D.clamp(at[0] - tw / 2, 10, A.up - 18 - tw);
     // The leader ends on the circle, without a dot of its own (as in F2).
     const stopFrom = [D.clamp(at[0], sx + 4, sx + tw - 4), P.rows.top + 5];
-    D.label(stop, { x: sx, y: P.rows.top, text: stopText, size: size, to: onRing(at, 12, stopFrom), from: stopFrom, part: 'stop', dot: false });
-    show(stop, o.marks && (st.stopped || st.held));
+    D.label(stop, { x: sx, y: P.rows.top, text: stopText, size: size, to: onRing(at, 12, stopFrom), from: stopFrom, part: still ? 'held' : 'stop', dot: false });
+    show(stop, kind !== 'none');
     const out = D.g(svg, { 'data-pose': 'out', 'data-part': 'out-mark' });
     D.tag(out, 330, iy - P.gap / 2, w(F.out), { size: size, part: 'out-tag' });
     show(out, o.marks && st.out);
@@ -900,7 +920,9 @@
   }
   function poseMeeting(svg, opts) {
     const o = planOptions(opts), P = PLAN.meeting, st = planState(o);
-    if (svg.getAttribute('data-view') !== 'meeting' || svg.getAttribute('data-bolt') !== o.bolt) { drawPlan(svg, opts); return; }
+    // A figure whose circle comes, goes or changes is drawn anew (the circle
+    // sits where this state stops, with the words of this state).
+    if (svg.getAttribute('data-view') !== 'meeting' || svg.getAttribute('data-bolt') !== o.bolt || svg.getAttribute('data-stop') !== meetingMark(o, st)) { drawPlan(svg, opts); return; }
     const half = st.move * P.unit / 2;
     const set = function (name, value) { const node = svg.querySelector('[data-pose="' + name + '"]'); if (node) node.setAttribute('transform', value); };
     set('outer', 'translate(0 ' + D.n(-half) + ')');
@@ -910,7 +932,6 @@
     const side = svg.querySelector('[data-pose="slide"]');
     if (side) { slideArrows(side, o.slide, meetingGeometry()); show(side, o.force && o.slide > 0); }
     show(svg.querySelector('[data-pose="apart"]'), o.force && o.apart > 0);
-    show(svg.querySelector('[data-pose="stop"]'), o.marks && (st.stopped || st.held));
     show(svg.querySelector('[data-pose="out"]'), o.marks && st.out);
   }
 
@@ -1011,13 +1032,31 @@
         }
       });
     };
+    // The lock case, the strike and the hook are named on the chosen lock,
+    // never on one drawn pale. With the meeting-stile lock chosen, its lock
+    // case is named in the lower row, from below, and the strike and the
+    // hook stand beside its ring: the strike under the outer door, with a
+    // short leader to the end of the plate on that door, and the hook above
+    // the inner door, its leader through the space between the two doors to
+    // the stem. None of these leaders crosses a door. Otherwise (the edge
+    // lock, or no lock chosen) the three names are those of the edge locks.
+    const atMeeting = lock === 'meeting';
     put([item('frame', F.frame, [left + jw / 2, P.jamb.y0 + 4], 12, false),
-      item('lock-case', F.lockCase, [x0 + 34, iy + P.lockCase.inset], 82, false),
       item('outer-door', F.outer, [x1 - 66, oy], 280, false),
-      item('edge-lock', F.edgeLock, [x1 - 40, oy + P.lockCase.inset], 330, lock === 'edge', 'edge')], R.upper, 10, P.w - 10);
-    put([item('meeting-lock', F.meetingLock, [mx + 12, iy + T - 2], 250, lock === 'meeting', 'meeting'),
-      item('strike', F.strike, [x1 + plateT / 2, ry + gap + 10], 360, false),
-      item('hook-name', F.hook, [x1 + plateT + back + 8, ry + gap + side - 4], 400, false)], R.lower, 10, P.w - 10);
+      item('edge-lock', F.edgeLock, [x1 - 40, oy + P.lockCase.inset], 330, lock === 'edge', 'edge')]
+      .concat(atMeeting ? [] : [item('lock-case', F.lockCase, [x0 + 34, iy + P.lockCase.inset], 82, false)]), R.upper, 10, P.w - 10);
+    put([item('meeting-lock', F.meetingLock, [mx + 12, iy + T - 2], 250, atMeeting, 'meeting')].concat(atMeeting
+      ? [item('lock-case', F.lockCase, [mc + 6, iy + T - P.lockCase.inset], 196, false)]
+      // (The hook is named on its curl, in the band between its two arcs.)
+      : [item('strike', F.strike, [x1 + plateT / 2, ry + gap + 10], 360, false),
+        item('hook-name', F.hook, [x1 + plateT + back + 8.5, ry + side - 8], 400, false)]), R.lower, 10, P.w - 10);
+    if (atMeeting) {
+      const B = P.beside, strikeTo = [mx + gap + side + 1, strikeY + plateT / 2], hookTo = [mx - s / 2 + 3, (strikeY + plateT + iy) / 2];
+      const strikeX = strikeTo[0] + B.strike.off, hookX = P.outer.x0 - B.hook.off;
+      D.label(svg, { x: strikeX, y: B.strike.y, text: w(F.strike), size: size, to: strikeTo, from: [strikeX - 3, B.strike.y - size * 0.35], part: 'strike' });
+      // (Its words end at hookX, so that the leader starts right beside them.)
+      D.label(svg, { x: hookX, y: B.hook.y, anchor: 'end', text: w(F.hook), size: size, to: hookTo, from: [hookX + 3, B.hook.y - 2], part: 'hook-name' });
+    }
     put([item('edge-lock-left', F.edgeLock, [x0 + 20, iy + T - P.lockCase.inset], 12, lock === 'edge', 'edge')], R.low, 10, P.w / 2 - 40);
     return mirrorFigure(svg, P.w);
   }

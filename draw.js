@@ -68,6 +68,9 @@
     // or more darker than the deadbolt, the guard pin and the latch bolt
     // that pass through them.
     plate: Object.freeze({ fill: '#2b3439', edge: INK }),
+    // The flat plate of a push from the side, about 133: 40 or more from the
+    // latch bolt it meets, the faceplate it lies against and the white gap.
+    push: Object.freeze({ fill: '#7d878d', edge: INK }),
     wall: Object.freeze({ fill: '#a5abaf', edge: INK }),            // the cut wall, about 170
     door: Object.freeze({ fill: '#ffffff', edge: INK }),
     ink: Object.freeze({ fill: INK, edge: INK })                    // springs, edges, center lines, about 40

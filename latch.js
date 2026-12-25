@@ -183,18 +183,27 @@
   // How far the latch bolt is out (1 = all the way) at this gap; in the
   // opening (gap 0) the spring has pushed it out again.
   function latchAt(gap) { return gap > 0 ? 1 - pushed(gap) / M.latchOut : 1; }
+  // The bevel first meets the end of the lip. All of the latch bolt past
+  // the faceplate is the bevel (M.bevel = M.latchOut), so the end of the lip
+  // lands on the slope itself, about three quarters of the way to the tip.
+  const TOUCH = LIP.y - LEAD - (LIP.x - M.latchOut + M.bevel) / RUN;
+  // The tip of the latch bolt comes level with the end of the lip: until
+  // here the end of the lip presses on the bevel, from here on the tip
+  // rides down the lip to the face of the strike.
+  const LEVEL = LIP.y - LEAD - M.latchThick;
   const GAP = Object.freeze({
     // The door before it closes, and after the lever handle opens it.
     open: 0.9,
     // The same for the two doors of cards 5 and 6 (a little farther, so
     // that the door fitted backward is seen moving before it stops).
     apart: 1,
-    // The bevel first meets the end of the lip.
-    touch: LIP.y - LEAD - (LIP.x - M.latchOut + M.bevel) / RUN,
+    touch: TOUCH,
     // Where the closing stops for a moment (and the scene latch-closing):
-    // the end of the lip presses on the bevel, and the latch bolt is part
-    // way in.
-    pause: 0.6,
+    // the end of the lip presses on the bevel, four fifths of the way from
+    // where it first met the bevel to the tip, and the latch bolt is part
+    // way in (a fifth of what stands out). Kept between touch and LEVEL, so
+    // that the picture is the bevel on the lip whatever the sizes are.
+    pause: TOUCH - (TOUCH - LEVEL) * 0.8,
     // The flat side of a latch bolt fitted backward meets the end of the lip.
     reversed: LIP.y - LEAD
   });

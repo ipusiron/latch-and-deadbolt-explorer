@@ -11,7 +11,7 @@ const { boot, copy } = require('./harness.cjs');
 const num = (el, a) => Number(el.getAttribute(a));
 const rectOf = r => ({ x0: num(r, 'x'), y0: num(r, 'y'), x1: num(r, 'x') + num(r, 'width'), y1: num(r, 'y') + num(r, 'height') });
 const boxOfPoints = node => {
-  const v = (String(node.getAttribute('points')).match(/-?[\d.]+/g) || []).map(Number);
+  const v = (String(node.getAttribute('points') || node.getAttribute('d')).match(/-?[\d.]+/g) || []).map(Number);
   const xs = v.filter((_, i) => i % 2 === 0), ys = v.filter((_, i) => i % 2 === 1);
   return { x0: Math.min(...xs), y0: Math.min(...ys), x1: Math.max(...xs), y1: Math.max(...ys) };
 };
@@ -64,7 +64,7 @@ test('toilet 5 and 6: once the door has opened, its fine dots are named 開く�
       assert.ok(a[0] > card.x0 + 4 && a[0] < card.x1 - 4 && a[1] >= card.y1 - 0.5, at + ' from the foot of the words');
       assert.ok(card.x0 >= 0 && card.x1 <= 360, at + ' inside the figure');
       // Clear of the other names (their cards), of the words of the push and
-      // of the dotted arrow (the dot and its white edge).
+      // of the dotted plate (the dot and its white edge).
       for (const other of svg.querySelectorAll('[data-part="name-card"]')) {
         if (other.parentNode === label) continue;
         assert.ok(!meets(card, rectOf(other)), at + ' meets the name ' + other.parentNode.getAttribute('data-name'));
@@ -73,7 +73,7 @@ test('toilet 5 and 6: once the door has opened, its fine dots are named 開く�
       const words = svg.querySelector('[data-part="force-text-card"] rect'), ghost = svg.querySelector('[data-part="force-before"]');
       assert.equal(Boolean(words) && Boolean(ghost), scene !== 'two-ways-emergency', at);
       if (words) assert.ok(!meets(ring, rectOf(words)) && !meets(card, rectOf(words)), at + ' the words of the push');
-      if (ghost) assert.ok(!meets(ring, boxOfPoints(ghost)), at + ' the dotted arrow');
+      if (ghost) assert.ok(ghost.localName === 'path' && !meets(ring, boxOfPoints(ghost)), at + ' the dotted plate');
       // No leader crosses it, none passes its dot, and it passes no dot.
       const mine = { a, b };
       for (const L of leadersOf(svg)) {
@@ -89,7 +89,7 @@ test('toilet 5 and 6: once the door has opened, its fine dots are named 開く�
   }
 });
 
-test('toilet 5 and 6: no such name at the start, in the frame between, or while the door moves; the arrow of the push and its words keep their drawing', () => {
+test('toilet 5 and 6: no such name at the start, in the frame between, or while the door moves; the plate of the push stays in fine dots where it was, with its word', () => {
   for (const lang of ['ja', 'en']) {
     for (const [scene, id] of [['toilet-push-start', 'toilet-push-fig'], ['push-inswing-retracted', 'toilet-push-fig'], ['toilet-ways-start', 'toilet-ways-fig']]) {
       const page = boot({ lang, hash: '#' + scene, reduce: true });
@@ -103,7 +103,10 @@ test('toilet 5 and 6: no such name at the start, in the frame between, or while 
       let frames = 0, dotted = 0;
       for (let t = 0; t < 9000 && (page.pending.frames || page.pending.timers); t += 32) {
         page.tick(32);
-        if (!(page.pending.frames || page.pending.timers)) break;
+        // (Until the movement itself has ended: what the page does right
+        // after it, such as bringing the result into sight, is not a frame
+        // of the door.)
+        if (!page.window.LatchUI.playing()) break;
         const svg = page.need(id);
         frames += 1;
         if (svg.querySelector('[data-part="door-before"]')) dotted += 1;
@@ -113,12 +116,13 @@ test('toilet 5 and 6: no such name at the start, in the frame between, or while 
       assert.ok(frames > 10 && dotted > 3, lang + ' ' + button + ' ' + frames + ' ' + dotted);
       const svg = page.need(id);
       assert.equal(svg.querySelectorAll('[data-part="door-before-label"]').length, 1, lang + ' ' + button);
-      // The push: a short arrow in fine dots where it was, and its words (as before).
+      // The push: the plate in fine dots where it was (no plate drawn solid), and its word.
       if (button !== 'toilet-ways-release') {
         assert.equal(svg.querySelectorAll('[data-part="force"]').length, 1);
         assert.equal(svg.querySelector('[data-part="force"]').getAttribute('data-over'), 'true');
         assert.equal(svg.querySelectorAll('[data-part="force-before"]').length, 1);
-        assert.equal(svg.querySelector('[data-part="force-text"]').textContent, lang === 'ja' ? '押す力' : 'Pushing force');
+        assert.equal(svg.querySelectorAll('[data-part="force-plate"]').length, 0);
+        assert.equal(svg.querySelector('[data-part="force-text"]').textContent, lang === 'ja' ? '板' : 'Thin plate');
       }
       assert.deepEqual(copy(page.errors), []);
     }

@@ -212,7 +212,7 @@ test('the figures of other modules get the states of the specification (LatchCor
   assert.equal(stop.opts.rows[0].marks.force, undefined);
 });
 
-test('never a shim or its path: the only force is a push at the bevel (the face of the strike holds the guard pin in, never a finger)', () => {
+test('nothing of how a plate is made or brought past a door stop: the only force is a push at the bevel, drawn as a flat plate against the door edge (the face of the strike holds the guard pin in, never a finger)', () => {
   const page = learnPage('en');
   page.click('tab-learn');
   const MARKS = ['hit', 'closing', 'force', 'link', 'privacy', 'viewer', 'tags', 'pinNote', 'move', 'cause'];
@@ -222,7 +222,9 @@ test('never a shim or its path: the only force is a push at the bevel (the face 
       for (const key of Object.keys(r.marks)) assert.ok(MARKS.includes(key), call.id + ': ' + key);
       if (r.marks.force !== undefined) assert.equal(r.marks.force, 'side', call.id);
       // Card 14 only: words by the tip of the guard pin, and the arrow on a
-      // latch bolt that a push pulls in (no other arrow, no path).
+      // latch bolt that a push pulls in (no other arrow, no path). The
+      // figures of the lessons are still: the plate is never drawn on its way in.
+      assert.equal(r.marks.insert, undefined, call.id);
       if (r.marks.pinNote !== undefined || r.marks.move !== undefined) assert.match(call.id, /^learn-14-/);
       if (r.marks.move !== undefined) assert.ok(r.marks.move === null || r.marks.move === 'in', call.id);
       // The words of what is wrong with the opening: the two wrong openings of card 14 only.
@@ -230,7 +232,9 @@ test('never a shim or its path: the only force is a push at the bevel (the face 
       assert.deepEqual(Object.keys(r).filter(k => /shim|plate|path|tool|card/i.test(k)), [], call.id);
     }
   }
-  // Cards 10, 12, 14 and 15 draw no more than the short arrow (15 none at all).
+  // Cards 10, 12, 14 and 15 draw no more than the plate of a push from the
+  // side (15 none at all); the lesson gives it no place to go in, no size
+  // and no way round a door stop (marks carry force alone, never insert).
   const forces = page.calls.filter(c => /^learn-(10|12|14|15)-/.test(c.id)).map(c => c.opts.rows[0].marks.force || 'none');
   assert.deepEqual([...new Set(forces)].sort(), ['none', 'side']);
   // No handcuffs, no shims, no crowbars anywhere in the lessons.
@@ -757,7 +761,7 @@ test('each chapter ends with 「↑ 目次へ戻る」, which brings back the me
 test('a link to a lesson card in the text of a tab opens the card with a way back to that tab', () => {
   const page = boot({ lang: 'ja', hash: '#toilet' });
   page.window.scrollTo(0, 1234);
-  // 「（守り方は座学11〜15）」 under card 5 of 「トイレのドア」.
+  // 「（玄関などの扉の守り方は座学11〜15）」 under card 5 of 「トイレのドア」.
   const link = page.need('card-toilet-push').querySelector('a[data-lesson="11"]');
   assert.equal(link.textContent, '座学11〜15');
   assert.equal(link.getAttribute('href'), '#theory-11');

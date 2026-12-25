@@ -78,8 +78,14 @@
         'The folded sections hold the legend (lines and patterns), what the drawings simplify, tables to compare and more. The link “See the table” on card 09 and a URL with # (for example, #lock-states) open their section already unfolded.']
     ] },
     { title: ['扱わないこと', 'What this tool leaves out'], paragraphs: [
-      ['実在する製品の名前・型番・寸法は扱いません。画面の扉と錠は架空のもので、大きさは教材のために決めた値です。扉と戸枠の隙間に物を差し込む方法や、道具の作り方は扱いません。使っている扉の隙間に物を差し込んで試さないでください。',
-        'This tool does not deal with the names, model numbers or dimensions of real products. The doors and locks on screen are made up, and their sizes are values chosen for teaching. It does not show ways to slip anything into the gap between a door and its frame, or how to make tools. Do not try slipping anything into the gaps of a door you use.'],
+      ['実在する製品の名前・型番・寸法は扱いません。画面の扉と錠は架空のもので、大きさは教材のために決めた値です。',
+        'This tool does not deal with the names, model numbers or dimensions of real products. The doors and locks on screen are made up, and their sizes are values chosen for teaching.'],
+      // The drawings of a push from the side (the toilet door, cards 10, 12
+      // and 14 of the lessons): the principle, up to the plate on the bevel
+      // and the latch bolt going in; nothing of the plate itself, of how one
+      // is put in, or of a way past a door stop.
+      ['斜面を横から押す図は、防犯と緊急時の知識のために、原理だけを示す図です。隙間に入った板が斜面を押して、ラッチボルトが引き込まれる所までを見せます。板の作り方や寸法、差し込み方、戸当たりのよけ方は扱いません。使っている扉の隙間に物を差し込んで試さないでください。',
+        'The drawings of a push on the bevel from the side show only the principle, as knowledge for security and for emergencies. They go as far as a thin plate in the gap pushing the bevel and the latch bolt moving back into the door. This tool does not deal with how to make such a plate or its sizes, how to put one in, or how to get past a door stop. Do not try slipping anything into the gaps of a door you use.'],
       ['本や資料の図版と文章は転載していません。参考資料は、題とリンクだけを載せています。',
         'No drawings or text are copied from books or other sources. The references are listed by title and link only.'],
       // True of the code: no network call anywhere, connect-src 'none' in

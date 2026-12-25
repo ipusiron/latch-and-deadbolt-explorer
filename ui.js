@@ -421,6 +421,9 @@
     'key-move': '<polygon points="13.68,13.16 7.34,9.93 8.2,8.24 2.2,9 5.11,14.3 5.97,12.61 12.32,15.84" fill="' + INK + '"/><path d="M19.13 4.58 A 5 5 0 0 1 25 9.5" fill="none" stroke="' + INK + '" stroke-width="1.6"/><polygon points="25,13 22.4,8.5 27.6,8.5" fill="' + INK + '"/>',
     pin: '<rect x="5" y="6.5" width="18" height="5" fill="#535f66" stroke="' + INK + '" stroke-width="1"/>',
     plate: '<path d="M3 9 H25" stroke="#2b3439" stroke-width="5"/>',
+    // The flat plate of a push from the side (draw.js MATERIALS.push): a
+    // long thin bar with a dark edge.
+    push: '<rect x="1.5" y="7" width="25" height="4" fill="#7d878d" stroke="' + INK + '" stroke-width="1"/>',
     latch: '<rect x="2" y="4" width="24" height="10" fill="#e2c071" stroke="#6b5020" stroke-width="1.2"/>',
     deadbolt: '<rect x="2" y="4" width="24" height="10" fill="#56636b" stroke="#1f272c" stroke-width="1.2"/>',
     // The hub: a pale gray box in the sections, a short cylinder with a

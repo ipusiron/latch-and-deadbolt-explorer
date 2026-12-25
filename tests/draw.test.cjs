@@ -225,6 +225,11 @@ test('materials: the brightness in gray of each part, and 40 or more between par
   // guard pin that pass through them, in a printed figure of one ink.
   assert.ok(L('plate') >= 45 && L('plate') <= 55, 'plate ' + L('plate'));
   for (const b of ['deadbolt', 'latch', 'pin']) assert.ok(Math.abs(L(b) - L('plate')) >= 40, b + '/plate ' + Math.abs(L(b) - L('plate')));
+  // The plate of a push from the side: 40 or more from the latch bolt it
+  // meets, the faceplate it lies against and the white of the gap.
+  assert.ok(L('push') >= 125 && L('push') <= 140, 'push ' + L('push'));
+  for (const b of ['latch', 'plate']) assert.ok(Math.abs(L(b) - L('push')) >= 40, b + '/push ' + Math.abs(L(b) - L('push')));
+  assert.ok(255 - L('push') >= 40);
   assert.equal(D.luma('#ffffff'), 255);
   assert.equal(D.shade('#808080', 0.5), '#404040');
   assert.equal(D.shade('#808080', 3), '#ffffff');
@@ -244,11 +249,12 @@ test('sizes of text: 11px on screen, 7pt on a printed column', () => {
   assert.equal(svg.querySelector('text').textContent, 'In preparation');
 });
 
-test('the swatches of the legends use the fills of the figures (the plates, the guard pin and the bolts)', () => {
+test('the swatches of the legends use the fills of the figures (the plates, the guard pin, the bolts and the plate of a push)', () => {
   const src = read('ui.js'), M = D.MATERIALS;
   const fillOf = kind => { const m = src.match(new RegExp('\\n\\s+' + kind + ": '<[a-z]+ [^']*?(?:fill|stroke)=\"(#[0-9a-f]{6})\"")); return m && m[1]; };
   assert.equal(fillOf('plate'), M.plate.fill);
   assert.equal(fillOf('pin'), M.pin.fill);
   assert.equal(fillOf('latch'), M.latch.fill);
   assert.equal(fillOf('deadbolt'), M.deadbolt.fill);
+  assert.equal(fillOf('push'), M.push.fill);
 });

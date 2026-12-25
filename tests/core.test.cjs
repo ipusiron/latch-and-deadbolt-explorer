@@ -175,8 +175,10 @@ test('a tab registers once, by a known id, with panel()', () => {
 test('the shared teaching values (thickness of the door = 1)', () => {
   const M = C.MODEL;
   assert.deepEqual([M.door, M.deadboltOut, M.deadboltThick, M.faceplate, M.strikePlate, M.strikeBox, M.gap], [1, 0.70, 0.30, 0.11, 0.10, 0.69, 0.14]);
-  assert.deepEqual([M.latchOut, M.latchThick, M.bevel], [0.45, 0.30, 0.30]);
-  assert.deepEqual(M.pin, { thick: 0.08, free: 0.45, pressed: 0.14, fromLatch: 0.04 });
+  // The bevel is as long as the latch bolt stands out: past the faceplate
+  // the bolt is the triangle of the bevel alone.
+  assert.deepEqual([M.latchOut, M.latchThick, M.bevel], [0.35, 0.30, 0.35]);
+  assert.deepEqual(M.pin, { thick: 0.08, free: 0.35, pressed: 0.14, fromLatch: 0.04 });
   assert.deepEqual(M.stop, { reach: 0.22, thick: 0.18 });
   assert.deepEqual(M.strikeOpening, { room: 0.14, large: 0.16, offset: 0.14 });
   assert.deepEqual(M.plan, { width: 1, unit: 110, wall: 0.26, thick: 0.07, stopReach: 0.13, stopDepth: 0.11, hinge: 0.04, mark: 0.06, hit: 30 });

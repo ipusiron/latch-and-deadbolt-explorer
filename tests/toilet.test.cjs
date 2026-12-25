@@ -22,8 +22,11 @@ const SPEC = {
     '外側の非常解錠の溝やボタンは、外から表示錠を外すためのものです。中で人が倒れたときや、中の人が自分で開けられなくなったとき（閉じ込め）に使います。内開きの扉は、中で倒れた人に当たって開きにくいことがあります。' +
       '溝の型は硬貨などで回し、ボタンの型は細い物で押します。',
     '扉を開けたまま内側のつまみを回し、表示を「使用中」にしてあります。この扉を閉めます。',
-    // What a push from the side is: its direction, in words as in the figure.
-    'ラッチボルトの斜面は、扉を閉めるときに受座の舌に押されて引っ込む面で、内開きの扉では外側を向いています。「横から押す」とは、ラッチボルトが出入りする向きと直角に交わる向き（図では外側から内側へ）の力が、この斜面にかかることです。',
+    // What a push from the side is: its direction, in words as in the
+    // figure; then what pushes in the figure once the button is pressed (a
+    // thin plate in the gap). The bevel is the face that is pushed: what
+    // goes in is the latch bolt.
+    'ラッチボルトの斜面は、扉を閉めるときに受座の舌に押されてラッチボルトを引っ込ませる面で、内開きの扉では外側を向いています。「横から押す」とは、ラッチボルトが出入りする向きと直角に交わる向き（図では外側から内側へ）の力が、この斜面にかかることです。「横から押す」のボタンを押すと、図の隙間に薄い板が入ってきて、この斜面を押します。',
     '「使用中」の扉を、非常解錠で開けた場合と、横から押された場合で比べます。'
   ],
   controls: {
@@ -60,11 +63,16 @@ const SPEC = {
     // Card 5: first the type of privacy lock that a push does not open (as
     // in cards 1 and 6), then that the way a door opens does not guard it.
     pushType: 'つまみで小さなデッドボルトを出す型の表示錠では、横から押しても扉は開きません（6で比べます）。',
-    push: '外開きの扉でも、斜面に力がかかれば同じように引き込まれるので、開く向きだけでは守れません（守り方は座学11〜15）。',
-    // Not yet learned there: the deadlatch has its lesson cards next to it,
-    // and holds only when its strike opening fits and the face of the
-    // strike holds the guard pin in (座学14).
-    ways: 'デッドボルトで閉まった扉は、横から押しても開きません。つまみで小さなデッドボルトを出す型の表示錠でも、デッドボルトが扉を留めるので、横から押しても扉は開きません。デッドラッチ（座学11・座学14）で閉まった扉も、受座の穴が合っていてガードピンが受座の面で押し込まれていれば、横から押しても開きません。',
+    push: '外開きの扉でも、斜面に力がかかれば同じように引き込まれるので、開く向きだけでは守れません（玄関などの扉の守り方は座学11〜15）。',
+    // Card 5, last: why the card shows this principle (for guarding a door
+    // and for an emergency), and the way the lock manufacturer provides.
+    pushWhy: 'このカードでは、防犯（ラッチボルトだけでは錠にならないこと）と緊急時（中の人を助け出すとき）の知識として、この原理を確かめます。外から開けるために錠のメーカーが用意した方法は、非常解錠です（3でたどります）。',
+    // First the toilet lock that a push does not open, then the locks of
+    // front doors and the like, said to be those: the deadbolt, and the
+    // deadlatch (not a part of a toilet lock), which has its lesson cards
+    // next to it and holds only when its strike opening fits and the face
+    // of the strike holds the guard pin in (座学14).
+    ways: 'つまみで小さなデッドボルトを出す型の表示錠では、デッドボルトが扉を留めるので、横から押しても扉は開きません。玄関などの錠でも、デッドボルトで閉まった扉は、横から押しても開きません。玄関などの錠には、ラッチボルトが押し戻されないようにガードピンで止めるデッドラッチ（座学11・座学14）もあります。デッドラッチで閉まった扉は、受座の穴が合っていてガードピンが受座の面で押し込まれていれば、横から押しても開きません。',
     // Who does what when someone is shut in (the link goes to 座学09).
     shutIn: '中の人が閉じ込められたときは、外にいる人が非常解錠を使います。非常解錠がなければ、自分で開けようとせずに、施設の人など周りに知らせて助けを呼びます（座学09）。'
   },
@@ -168,8 +176,9 @@ test('the panel: the guide first, three groups, six numbered cards with one cont
         '個室が並んだトイレには、ラッチボルトがなく、つまみで小さなデッドボルトを出す型の表示錠もあります。この型では、横から押しても扉は開きません（6で比べます）。このタブでは、ラッチボルトの動きを見るために、ハンドルとラッチボルトの付いた型を描いています。', '家庭のトイレでは外開きが、多目的トイレでは引き戸がすすめられています。場所による違いは、下の「トイレの扉の開き方」の表で比べられます。']);
       assert.equal(page.need('card-toilet-empty').querySelector('.note').textContent, SPEC.notes.empty);
       assert.equal(page.need('card-toilet-privacy').querySelector('.note').textContent, SPEC.notes.privacy);
-      // Card 5: the type of privacy lock that a push does not open, first.
-      assert.deepEqual(page.need('card-toilet-push').querySelectorAll(':scope > .note').map(n => n.textContent), [SPEC.notes.pushType, SPEC.notes.push]);
+      // Card 5: the type of privacy lock that a push does not open, first;
+      // why the card shows the principle, last.
+      assert.deepEqual(page.need('card-toilet-push').querySelectorAll(':scope > .note').map(n => n.textContent), [SPEC.notes.pushType, SPEC.notes.push, SPEC.notes.pushWhy]);
       assert.equal(page.need('card-toilet-ways').querySelector('.note').textContent, SPEC.notes.ways);
       // The fixed line of card 6 follows 結果の説明・よい点・困る点, so that
       // it does not split the result from them.
@@ -206,7 +215,7 @@ test('the texts of the results, tags and comparisons are those of the specificat
   }
   assert.equal(ja(T.empty.note), SPEC.notes.empty);
   assert.equal(ja(T.privacy.note), SPEC.notes.privacy);
-  assert.deepEqual(Array.from(T.push.note, ja), [SPEC.notes.pushType, SPEC.notes.push]);
+  assert.deepEqual(Array.from(T.push.note, ja), [SPEC.notes.pushType, SPEC.notes.push, SPEC.notes.pushWhy]);
   assert.equal(ja(T.ways.note), SPEC.notes.ways);
   const results = [T.sides.results.inside, T.sides.results.outside, T.privacy.result, T.privacy.back.result, T.release.results.groove, T.release.results.button,
     T.empty.result, T.push.result, T.ways.results.release, T.ways.results.push];
@@ -383,19 +392,25 @@ test('card 5: a push from the side pulls the latch bolt in and the door opens, s
   const record = [];
   const page = boot({ lang: 'ja', hash: '#toilet', inject: spySection(record) });
   const id = 'toilet-push-fig';
-  assert.equal(row(lastFor(record, id)).marks.force, null);
+  // Before the push: no plate.
+  assert.deepEqual([row(lastFor(record, id)).marks.force, row(lastFor(record, id)).marks.insert], [null, null]);
   const before = record.length;
   page.click('toilet-push-go');
   page.tick(200);
-  assert.equal(row(lastFor(record, id)).marks.force, 'side');
-  assert.equal(row(lastFor(record, id)).gap, 0);
+  // First the plate comes into the gap: the door shut, the latch bolt out.
+  let now = row(lastFor(record, id));
+  assert.deepEqual([now.marks.force, now.gap, now.latch], ['side', 0, 1]);
+  assert.ok(now.marks.insert > 0 && now.marks.insert < 1, String(now.marks.insert));
   page.settle();
   const frames = record.slice(before).filter(r => r.id === id).map(row);
-  // The latch bolt goes in before the door moves.
+  // The plate reaches the bevel before the latch bolt moves, and the latch
+  // bolt goes in before the door moves.
+  const pushed = frames.findIndex(f => f.latch < 1);
+  assert.ok(pushed > 0 && frames[pushed - 1].marks.insert === 1 && frames.slice(pushed).every(f => f.marks.insert === 1));
   const moved = frames.findIndex(f => f.gap > 0);
-  assert.ok(moved > 0 && frames[moved - 1].latch <= 0.31);
+  assert.ok(moved > pushed && frames[moved - 1].latch <= 0.31);
   const end = frames.at(-1);
-  assert.deepEqual([end.gap, end.latch, end.marks.force, end.marks.privacy[0]], [0.55, 0.3, 'side', '使用中']);
+  assert.deepEqual([end.gap, end.latch, end.marks.force, end.marks.insert, end.marks.privacy[0]], [0.55, 0.3, 'side', 1, '使用中']);
   // Once the door has stopped: the tag 扉が開いた, and the names laid out for
   // the end (while it moved they stayed where they were at the start).
   assert.equal(end.marks.openedTag, '扉が開いた');
@@ -612,7 +627,7 @@ test('the state stays through a change of language and of tab; nothing is saved'
   assert.deepEqual(copy(page.errors), []);
 });
 
-test('the sections: a door that opens inward, cut at the latch bolt, close round it; the force only as a short arrow by the bevel', () => {
+test('the sections: a door that opens inward, cut at the latch bolt, close round it; the push only as a plate in the gap, in cards 5 and 6', () => {
   const record = [];
   const page = boot({ lang: 'ja', hash: '#toilet', inject: spySection(record) });
   page.click('toilet-privacy-go');
@@ -631,14 +646,19 @@ test('the sections: a door that opens inward, cut at the latch bolt, close round
     // While the door moves, the names keep the pose it started from.
     assert.ok(r.nameAt === null || (r.nameAt.gap === 0.9 && id === 'toilet-empty-fig') || (r.nameAt.gap === 0 && id !== 'toilet-empty-fig'), id);
     // Never a finger, a link, a viewer or tags: only the indicator, the
-    // closing arrow, the force next to the bevel, where the door was shut
-    // once it has opened, and at the end of cards 5 and 6 the tag 扉が開いた
-    // and the name of those fine dots (開く前の扉の位置).
-    assert.deepEqual(Object.keys(r.marks).sort(), ['beforeTag', 'closing', 'force', 'opened', 'openedTag', 'privacy'], id);
+    // closing arrow, the plate of a push from the side (and how far it has
+    // come into the gap), where the door was shut once it has opened, and
+    // at the end of cards 5 and 6 the tag 扉が開いた and the name of those
+    // fine dots (開く前の扉の位置).
+    assert.deepEqual(Object.keys(r.marks).sort(), ['beforeTag', 'closing', 'force', 'insert', 'opened', 'openedTag', 'privacy'], id);
     assert.ok(r.marks.openedTag === null || (r.marks.openedTag === '扉が開いた' && ['toilet-push-fig', 'toilet-ways-fig'].includes(id) && r.gap === 0.55), id);
     assert.ok(r.marks.openedTag === null ? r.marks.beforeTag === null : r.marks.beforeTag === '開く前の扉の位置', id);
     assert.ok(r.marks.force === null || r.marks.force === 'side', id);
     if (r.marks.force) assert.ok(['toilet-push-fig', 'toilet-ways-fig'].includes(id), id);
+    // The plate is on its way in only while the door is shut and the latch
+    // bolt is all the way out; without a push there is no plate.
+    assert.ok(r.marks.force ? r.marks.insert >= 0 && r.marks.insert <= 1 : r.marks.insert === null, id);
+    if (r.marks.force && r.marks.insert < 1) assert.deepEqual([r.gap, r.latch], [0, 1], id);
     assert.ok([['使用中', 'Occupied'], ['空き', 'Vacant']].some(p => p[0] === r.marks.privacy[0] && p[1] === r.marks.privacy[1]), id);
     assert.ok(opts.title && opts.desc, id);
     assert.doesNotMatch(opts.title + opts.desc, /ドア|[^戸]枠/);
@@ -762,17 +782,32 @@ test('ids, figures and words: the tab keeps to its names and to what it leaves o
     }
     const figures = panel.querySelectorAll('svg.figure').map(s => s.getAttribute('data-figure'));
     assert.deepEqual(figures, ['fig-toilet-sides', 'fig-toilet-privacy-strip', 'fig-toilet-privacy', 'fig-toilet-release', 'fig-toilet-empty', 'fig-toilet-push', 'fig-toilet-ways']);
-    // What the tab never shows: a plate or a tool for the gap, a way in,
-    // product names and sizes, handcuffs.
+    // What the tab never shows: how a plate is made or used (what pushes
+    // the bevel is named 板, a thin plate, and nothing more is said of it:
+    // no size, thickness, material, way to put it in), a tool for the gap,
+    // a way in, product names and sizes, handcuffs.
     const text = panel.textContent;
-    if (lang === 'ja') assert.doesNotMatch(text, /板|シム|差し込|すき間に|道具|型番|寸法|手錠/);
-    // (Slippers, left inside a toilet at home, are the footwear of the
-    // fold of card 1, not a way to slip anything in.)
-    else assert.doesNotMatch(text, /shim|slip(?!pers)|insert|tool|model number|dimension|handcuff/i);
+    if (lang === 'ja') {
+      assert.doesNotMatch(text, /シム|差し込|すき間に|道具|型番|寸法|厚さ|厚み|素材|材質|型紙|こつ|コツ|角度|手錠/);
+      // 板 only as 「板」 or 「薄い板」, never with how it is made or held.
+      assert.doesNotMatch(text, /板の(?:作り|大きさ|長さ|幅|使い方|入れ方|当て方|動かし方)|板を(?:作|用意|切)/);
+    } else {
+      // (Slippers, left inside a toilet at home, are the footwear of the
+      // fold of card 1, not a way to slip anything in.)
+      assert.doesNotMatch(text, /shim|slip(?!pers)|insert|tool|model number|dimension|thickness|material|template|\bangle\b|handcuff/i);
+      // The plate is always 「thin plate」.
+      assert.equal((text.match(/\bplates?\b/gi) || []).length, (text.match(/\bthin plate\b/gi) || []).length);
+    }
     // The legend names lines and patterns, never colors.
     page.toggle('toilet-legend', true);
     const legend = page.need('toilet-legend').querySelectorAll('li').map(li => li.textContent);
-    assert.equal(legend.length, 11);
+    assert.equal(legend.length, 12);
+    // The plate has a sample of its own; the thick arrow is only the way
+    // the door closes (the push is no longer an arrow).
+    assert.deepEqual(legend.slice(7, 9), lang === 'ja' ? ['灰色の細長い帯：斜面を横から押す板', '太い黒の矢印：扉が閉まる向き']
+      : ['Long gray strip: the thin plate that pushes the bevel from the side', 'Thick black arrow: the way the door closes']);
+    assert.match(page.need('toilet-legend').querySelectorAll('li')[7].querySelector('svg.swatch').innerHTML, /<rect [^>]*fill="#7d878d"/);
+    assert.doesNotMatch(text, lang === 'ja' ? /押す力/ : /pushing force/i);
     // A shut door whose latch bolt is pulled in shows its bevel by dots with
     // no name (no leader line runs into the gap): the legend says so.
     assert.equal(legend[4], lang === 'ja' ? '名前のない点々の模様：ラッチボルトの斜面（扉が閉まったままラッチボルトが引き込まれた図では、斜面の名前を出さずに、この模様だけで示す）' : 'Dots with no name: the bevel of the latch bolt (in a drawing where the latch bolt is pulled in while the door is still shut, the bevel is not named, and these dots alone show it)');
@@ -782,7 +817,8 @@ test('ids, figures and words: the tab keeps to its names and to what it leaves o
   const page = boot({ lang: 'ja', hash: '#toilet' });
   assert.deepEqual(page.need('toilet-simplified').querySelectorAll('li').map(li => li.textContent), [
     '表示錠の中の仕組みは省いた', 'トイレの錠の作りは製品によって違う', '真上から見た断面図（2・4〜6）は、ラッチボルトのまわりだけを拡大し、戸当たりは省いた（戸当たりは座学15で見る）',
-    '扉が開いたあとの図では、閉まっていたときの扉の位置を細かい点線で示した。押す力の矢印も、扉が動く前の位置に細かい点線で残した（力をかけ続けているのではない）',
+    '扉が開いたあとの図では、閉まっていたときの扉の位置を細かい点線で示した。板も、扉が動く前の位置に細かい点線で残した（押し続けているのではない）。横から押されて開いた扉のラッチボルトは、引き込まれた位置のまま描いた（実際は、押されなくなるとバネで出てくる）',
+    '板は、斜面を押す物を示す形だけを描いた',
     '外側の表示は「使用中」「空き」の文字で示し、札の色でも分けた（実物の表示には、色だけで示すものや、別の言葉を使うものもある）']);
   // Cards 5 and 6 say under them that the drawing leaves the door stop out,
   // and that a real door that opens inward has it over the gap.
@@ -825,32 +861,37 @@ test('a push from the side is never offered as a way to open a door: card 6 name
   }
 });
 
-// ---- The arrow of a push once the door has opened.
+// ---- The plate of a push once the door has opened.
 
-test('cards 5 and 6: once the door has opened, the arrow of the push stays in fine dots where it was before the door moved; while it pushes it is solid', () => {
+test('cards 5 and 6: once the door has opened, the plate of the push stays in fine dots where it was before the door moved; while it pushes it is solid; never an arrow', () => {
   const win = load(['core.js', 'draw.js', 'ui.js', 'solid.js', 'section.js']);
   const S = win.LatchSection, D = win.LatchDiagrams;
   const svg = svgIn(win, 'push-over');
   const row = (gap, latch, opened) => ({ title: '', cut: 'latch', swing: 'in', mount: 'correct', gap, latch, pin: 'none', strike: 'fit',
-    marks: { force: 'side', opened, privacy: ['外側の表示：', '使用中'] } });
-  const arrowOf = () => svg.querySelector('[data-part="force"]');
-  const pointsOf = node => node.getAttribute('points').split(' ').map(p => p.split(',').map(Number));
-  // Pushing: a solid arrow (with a white edge).
+    marks: { force: 'side', insert: 1, opened, privacy: ['外側の表示：', '使用中'] } });
+  const pushOf = () => svg.querySelector('[data-part="force"]');
+  // The corners of the plate (its path: M x y L x y L x y L x y Z).
+  const pointsOf = node => (String(node.getAttribute('d')).match(/-?[\d.]+ -?[\d.]+/g) || []).map(p => p.split(' ').map(Number));
+  // Pushing: a solid plate (on a white edge), filled with the gray of the plate.
   S.draw(svg, { lang: 'ja', view: 'latch', frame: true, names: 'all', travel: 0.9, sides: { outside: '外側', room: '内側（個室の中）' }, rows: [row(0, 0.3, false)] });
-  const solid = arrowOf().querySelector('polygon');
-  assert.equal(arrowOf().getAttribute('data-over'), 'false');
-  assert.notEqual(solid.getAttribute('fill'), 'none');
+  const solid = pushOf().querySelector('[data-part="force-plate"]');
+  assert.equal(pushOf().getAttribute('data-over'), 'false');
+  assert.equal(solid.getAttribute('fill'), D.MATERIALS.push.fill);
+  assert.equal(pushOf().querySelector('[data-part="force-before"]') === null, true);
   const before = pointsOf(solid);
-  // The door has opened: the same arrow, in the same place (the door shut),
-  // in fine dots and not filled; the words stay with it.
+  assert.equal(before.length, 4);
+  // The door has opened: the same plate, in the same place (the door shut),
+  // in fine dots and not filled; the word stays with it.
   S.draw(svg, { lang: 'ja', view: 'latch', frame: true, names: 'all', travel: 0.9, sides: { outside: '外側', room: '内側（個室の中）' }, rows: [row(0.55, 0.3, true)] });
-  const ghost = arrowOf().querySelector('[data-part="force-before"]');
-  assert.equal(arrowOf().getAttribute('data-over'), 'true');
+  const ghost = pushOf().querySelector('[data-part="force-before"]');
+  assert.equal(pushOf().getAttribute('data-over'), 'true');
   assert.equal(ghost.getAttribute('fill'), 'none');
   assert.equal(ghost.getAttribute('stroke-dasharray'), D.LINE.before.dash);
   assert.deepEqual(pointsOf(ghost), before);
-  assert.equal(svg.querySelectorAll('[data-part="force"] polygon').length, 1);
-  assert.ok(svg.querySelector('[data-part="force-text"]'));
+  assert.equal(pushOf().querySelector('[data-part="force-plate"]') === null, true);
+  assert.equal(svg.querySelector('[data-part="force-text"]').textContent, '板');
+  // The push is a plate, never an arrow: no polygon in it, no marker.
+  assert.equal(svg.querySelectorAll('[data-part="force"] polygon').length, 0);
   assert.equal(svg.querySelectorAll('marker').length, 0);
 });
 
@@ -946,20 +987,23 @@ test('card 5: the scene of the frame between (the latch bolt in, the door still 
   const round = rows => JSON.parse(JSON.stringify(rows), (k, v) => typeof v === 'number' ? Math.round(v * 1e6) / 1e6 : v);
   const between = frames.filter(f => f.rows[0].gap === 0 && Math.abs(f.rows[0].latch - 0.3) < 1e-9).at(-1);
   assert.ok(between);
-  // The scene draws that same frame: the short arrow and 押す力 only, the
-  // names where they were at the start, no tag 扉が開いた.
+  // The scene draws that same frame: the plate gone on with the latch bolt
+  // (all the way in the gap: insert 1) and the word 板, the names where
+  // they were at the start, no tag 扉が開いた.
   for (const lang of ['ja', 'en']) {
     const rec = [];
     const page = boot({ lang, hash: '#push-inswing-retracted', inject: spySection(rec) });
     const shown = lastFor(rec, 'toilet-push-fig').opts;
     if (lang === 'ja') assert.deepEqual(round(shown.rows), round(between.rows));
     const r = shown.rows[0];
-    assert.deepEqual([r.gap, r.latch, r.marks.force, r.marks.closing, r.marks.opened, r.marks.openedTag], [0, 0.3, 'side', false, false, null]);
+    assert.deepEqual([r.gap, r.latch, r.marks.force, r.marks.insert, r.marks.closing, r.marks.opened, r.marks.openedTag], [0, 0.3, 'side', 1, false, false, null]);
     assert.deepEqual(r.nameAt, { gap: 0, latch: 1 });
     const svg = page.need('toilet-push-fig');
     assert.equal(svg.querySelector('[data-part="opened-tag"]'), null);
     assert.equal(svg.querySelector('[data-part="door-before"]'), null);
     assert.equal(svg.querySelectorAll('[data-part="force"]').length, 1);
+    assert.equal(svg.querySelectorAll('[data-part="force-plate"]').length, 1);
+    assert.equal(svg.querySelector('[data-part="force-text"]').textContent, lang === 'ja' ? '板' : 'Thin plate');
     assert.equal(page.text('toilet-push-result-text'), lang === 'ja' ? '斜面が押されてラッチボルトが引き込まれ、扉はまだ閉まっています。' : 'The push on the bevel has moved the latch bolt in, and the door is still shut.');
     assert.equal(page.need('toilet-push-result-text').classList.contains('is-idle'), false);
     // The button goes on: the door opens from there (the latch bolt stays in).

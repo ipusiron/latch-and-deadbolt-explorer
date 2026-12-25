@@ -25,7 +25,8 @@ const CASES = {
     row({ title: 'デッドボルトの高さ', cut: 'deadbolt', gap: 0.65, deadbolt: 1, marks: { closing: true, hit: 'frame' } })] },
   'toilet T5': { view: 'latch', rows: [row({ swing: 'in', gap: 0.35, latch: 0.3, marks: { privacy: ['使用中', 'Occupied'], force: 'side', closing: false } })] },
   '座学10': { view: 'latch', travel: 0, rows: [row({ title: '内開きの扉（閉めた状態）', swing: 'in', marks: { force: 'side' } })] },
-  '座学12': { view: 'case', frame: false, travel: 0, rows: [row({ title: '押されていない×横から押す', swing: 'in', pin: 'free', latch: 0, pinMoves: true, marks: { force: 'side', tags: [{ text: 'ガードピンといっしょに引き込まれる', at: 'latch' }] } })] },
+  // (The first of the four figures of 座学12 names the parts; the other three, as this one, only the guard pin.)
+  '座学12': { view: 'case', frame: false, travel: 0, names: 'pin', rows: [row({ title: '押されていない×横から押す', swing: 'in', pin: 'free', latch: 0, pinMoves: true, marks: { force: 'side', tags: [{ text: 'ガードピンといっしょに引き込まれる', at: 'latch' }] } })] },
   // The door shut in its frame: the face of the strike holds the guard pin in (a still figure of the lock case).
   '座学12 押されている': { view: 'case', frame: true, travel: 0, rows: [row({ title: '受座の面で押されている×横から押す', swing: 'in', pin: 'pressed', marks: { force: 'side', tags: [{ text: '動かない', at: 'latch' }] } })] },
   '座学11': { view: 'case', frame: false, travel: 0, rows: [row({ title: '扉を開けた状態', swing: 'in', pin: 'free' })] },
@@ -125,7 +126,7 @@ test('names: every planned part has a name with a leader, inside the figure, non
       const svg = fresh();
       S.draw(svg, opts);
       const plan = JSON.parse(JSON.stringify(S.namePlan(opts)));
-      assert.ok(plan.length >= 3, name);
+      assert.ok(plan.length >= (opts.names === 'pin' ? 1 : 3), name);
       // 16 round the latch bolt, with the door open, and in a still figure of the lock case (座学12).
       const size = opts.view === 'latch' || opts.frame === false || (opts.view === 'case' && opts.travel === 0) ? 16 : 15;
       const boxes = [];
@@ -249,30 +250,35 @@ test('the bolts move: the latch bolt goes in flush, the guard pin goes in with i
   assert.ok(Math.abs(tipOf(pressed, 'pin') - L.X(C.MODEL.pin.pressed)) < 1);
 });
 
-test('a push is only a short arrow just outside the bevel, from the outside toward the room, and the words', () => {
-  for (const name of ['toilet T5', '座学10', '座学14', '座学12']) {
+test('a push from the side is a flat plate in the gap, against the edge of the door, with its end on the bevel, and the word 板', () => {
+  const M = C.MODEL;
+  for (const name of ['toilet T5', '座学10', '座学14', '座学12', '座学12 押されている']) {
     for (const lang of ['ja', 'en']) {
       const svg = draw(name, lang);
       const force = svg.querySelector('[data-part="force"]');
       assert.ok(force, name);
-      // Only the arrow; its words are drawn over the names (one text).
-      assert.deepEqual(force.children.map(c => c.localName), ['polygon'], name);
+      // Only the plate (on a white edge): no arrow, no line, and its word is
+      // drawn over the names (one text; none where only the guard pin is named).
+      assert.deepEqual(force.children.map(c => c.localName), ['path', 'path'], name);
+      assert.equal(force.querySelectorAll('polygon, line').length, 0, name);
       assert.equal(force.getAttribute('data-from'), 'outside');
-      assert.deepEqual(svg.querySelectorAll('[data-part="force-text"]').map(t => t.textContent), [lang === 'ja' ? '押す力' : 'Pushing force']);
-      const pts = force.querySelector('polygon').getAttribute('points').split(' ').map(p => p.split(',').map(Number));
-      const tip = pts[3], tail = [(pts[0][0] + pts[6][0]) / 2, (pts[0][1] + pts[6][1]) / 2];
-      const L = S.layout(CASES[name]);
-      // Short: under 0.4 of the thickness of the door.
-      assert.ok(Math.hypot(tip[0] - tail[0], tip[1] - tail[1]) < 0.4 * L.s, name);
-      // From the outside (up) toward the room (down).
-      assert.ok(tip[1] > tail[1], name);
-      // At the bevel: the tip touches the middle of its face.
-      const bevel = svg.querySelector('[data-part="bevel-face"]');
-      const mid = [(num(bevel, 'x1') + num(bevel, 'x2')) / 2, (num(bevel, 'y1') + num(bevel, 'y2')) / 2];
-      assert.ok(Math.hypot(tip[0] - mid[0], tip[1] - mid[1]) < 0.06 * L.s, name);
+      assert.deepEqual(svg.querySelectorAll('[data-part="force-text"]').map(t => t.textContent), ['pin', 'none'].includes(CASES[name].names) ? [] : [lang === 'ja' ? '板' : 'Thin plate'], name);
+      const plate = force.querySelector('[data-part="force-plate"]');
+      const pts = [...plate.getAttribute('d').matchAll(/(-?[\d.]+) (-?[\d.]+)/g)].map(m => [Number(m[1]), Number(m[2])]);
+      const R = S.layout(CASES[name]).rows[0];
+      // Against the edge of the door (x 0), inside the gap.
+      const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
+      assert.ok(Math.abs(Math.min(...xs) - R.X(0)) < 0.01, name);
+      assert.ok(Math.max(...xs) < R.X(M.gap / 2), name);
+      // It comes from the outside (up), and its end is on the line of the bevel.
+      const end = Math.max(...ys), bevel = svg.querySelector('[data-part="bevel-face"]');
+      const a = [num(bevel, 'x1'), num(bevel, 'y1')], b = [num(bevel, 'x2'), num(bevel, 'y2')];
+      assert.ok(Math.min(...ys) < R.box[0], name + ': from the outside');
+      const t = Math.max(0, Math.min(1, ((R.X(0) - a[0]) * (b[0] - a[0]) + (end - a[1]) * (b[1] - a[1])) / ((b[0] - a[0]) ** 2 + (b[1] - a[1]) ** 2)));
+      assert.ok(Math.hypot(a[0] + t * (b[0] - a[0]) - R.X(0), a[1] + t * (b[1] - a[1]) - end) < 0.6, name + ': the end of the plate on the bevel');
     }
   }
-  // No force where none is asked for; the viewer of 座学15 has no arrow at all.
+  // No force where none is asked for; the viewer of 座学15 has no plate and no arrow at all.
   assert.equal(draw('door M6').querySelector('[data-part="force"]'), null);
   const view = draw('座学15');
   assert.equal(view.querySelector('[data-part="force"]'), null);
@@ -280,7 +286,7 @@ test('a push is only a short arrow just outside the bevel, from the outside towa
   assert.ok(view.querySelector('[data-part="sight-stop"]'));
 });
 
-test('the words of a push: no leader of a name crosses them, and they keep off the strike', () => {
+test('the word of the plate of a push: no leader of a name crosses it, and it keeps off the strike', () => {
   // Does the segment a-b pass through the box [x0, y0, x1, y1]?
   const crosses = (b, a, c) => {
     let t0 = 0, t1 = 1;
@@ -294,7 +300,7 @@ test('the words of a push: no leader of a name crosses them, and they keep off t
   };
   const shut = { view: 'latch', rows: [row({ swing: 'in', marks: { privacy: ['使用中', 'Occupied'], force: 'side' } })] };
   const pulled = { view: 'latch', rows: [row({ swing: 'in', latch: 0.3, marks: { privacy: ['使用中', 'Occupied'], force: 'side' } })] };
-  for (const name of ['toilet T5', '座学10', '座学14', '座学12', 'shut', 'pulled']) {
+  for (const name of ['toilet T5', '座学10', '座学14', '座学12 押されている', 'shut', 'pulled']) {
     for (const lang of ['ja', 'en']) {
       const svg = name === 'shut' || name === 'pulled' ? (() => { const f = fresh(); S.draw(f, Object.assign({ lang, title: name, desc: name, frame: true, names: 'all' }, name === 'shut' ? shut : pulled)); return f; })() : draw(name, lang);
       const card = svg.querySelector('[data-part="force-text-card"] rect');
@@ -304,9 +310,11 @@ test('the words of a push: no leader of a name crosses them, and they keep off t
         if (!l) continue;
         assert.ok(!crosses(box, [num(l, 'x1'), num(l, 'y1')], [num(l, 'x2'), num(l, 'y2')]), name + ' ' + lang + ': the leader of ' + g.getAttribute('data-name'));
       }
-      // Clear of the strike plate (dark): its boxes do not meet the card.
+      // Clear of the strike plate (dark): its boxes, as far as the row shows
+      // them (it is cut at the box of the row), do not meet the card.
+      const clipTop = num(svg.querySelector('clipPath rect'), 'y');
       for (const plate of svg.querySelectorAll('[data-part="strike"] rect')) {
-        const p = [num(plate, 'x'), num(plate, 'y'), num(plate, 'x') + num(plate, 'width'), num(plate, 'y') + num(plate, 'height')];
+        const p = [num(plate, 'x'), Math.max(num(plate, 'y'), clipTop), num(plate, 'x') + num(plate, 'width'), num(plate, 'y') + num(plate, 'height')];
         assert.ok(!(p[0] < box[2] && box[0] < p[2] && p[1] < box[3] && box[1] < p[3]), name + ' ' + lang + ': the strike plate');
       }
       // Inside the figure.
@@ -513,11 +521,15 @@ test('names of the moving bolt sit on its side, the lip beside it: no leader cro
   const T5 = plan(CASES['toilet T5']);
   for (const p of ['0 latch case', '0 bevel far', '0 strike in', '0 lip in']) assert.ok(T5.includes(p), p);
   assert.ok(ways(CASES['toilet T5']).includes('0 bevel gap-latch'), ways(CASES['toilet T5']).join(' / '));
-  // Still figures (座学10, 14) keep the names of the frame under it; with
-  // the guard pin in the gap (座学14), the bevel is named inside the strike
-  // box.
+  // Still figures keep the names of the frame under it: with the guard pin
+  // in the gap (座学14), the bevel is named inside the strike box; with the
+  // bevel named under the gap (座学10), the lip alone is named under the
+  // frame and the strike on the frame beside it, as in the toilet door.
   const still = plan(CASES['座学14']);
   for (const p of ['0 strike far', '0 lip far', '0 bevel box']) assert.ok(still.includes(p), p);
+  const ten = plan(CASES['座学10']);
+  for (const p of ['0 latch case', '0 bevel far', '0 lip far', '0 strike in']) assert.ok(ten.includes(p), p + ' / ' + ten);
+  assert.ok(ways(CASES['座学10']).includes('0 bevel gap-latch'));
   // Every name still has its leader to the part.
   for (const name of ['latch L5', 'latch L6', 'toilet T5']) {
     for (const g of draw(name, 'en').querySelectorAll('[data-name]')) assert.ok(g.querySelector('line') && g.querySelector('text'), name + ' ' + g.getAttribute('data-name'));
@@ -709,8 +721,27 @@ test('座学11 and the four cases of 座学12: the names keep one order (and one
         assert.ok(at('bevel') === undefined || (at('bevel').y > R.box[0] && at('bevel').y < R.box[1]), lang + ' ' + name);
         assert.ok(at('strike').x > at('pin').x && at('strike').y > R.box[1], lang + ' ' + name);
       } else assert.ok(at('bevel').y < R.box[0], lang + ' ' + name);
-      // The same places in each kind of figure (the bevel of a shut door aside).
-      places[frame ? 'shut' : 'open'].push(labels.filter(l => !(frame && l.part === 'bevel')).map(l => l.part + ' ' + l.x + ' ' + l.y).sort().join(', '));
+      // The same places in each kind of figure (the bevel of a shut door
+      // aside). In the shut figure with a push, the latch bolt and the
+      // faceplate stand further left, on the same line, to make room for
+      // the name of the plate (板), which stands right of them: there only
+      // the guard pin and the strike are compared (the page names the
+      // other parts in that figure alone).
+      const moved = name === 'pressed-side';
+      places[frame ? 'shut' : 'open'].push(labels.filter(l => !(frame && l.part === 'bevel') && !(frame && ['latch', 'faceplate'].includes(l.part))).map(l => l.part + ' ' + l.x + ' ' + l.y).sort().join(', '));
+      if (frame) {
+        const plate = svg.querySelector('[data-part="force-text-card"]');
+        assert.equal(Boolean(plate), moved, lang + ' ' + name);
+        assert.equal(at('latch').y, at('faceplate').y, lang + ' ' + name);
+        if (moved) {
+          const word = plate.querySelector('[data-part="force-text"]'), lead = plate.querySelector('[data-part="force-lead"]');
+          assert.equal(num(word, 'y'), at('faceplate').y, lang + ' ' + name + ': on the line of the names');
+          assert.ok(at('faceplate').x < num(lead, 'x1') && at('faceplate').x < R.X(G.face.x0 / 2), lang + ' ' + name);
+          // Its leader crosses no leader of a name.
+          const mine = [[num(lead, 'x1'), num(lead, 'y1')], [num(lead, 'x2'), num(lead, 'y2')]];
+          for (const l of labels) assert.ok(!cross(mine, l.leader), lang + ' ' + name + ': plate / ' + l.part);
+        } else assert.ok(Math.abs(at('faceplate').x - R.X(G.face.x0 / 2)) < 0.01, lang + ' ' + name + ': the faceplate right over its point');
+      }
       for (let i = 0; i < labels.length; i += 1) {
         for (let j = i + 1; j < labels.length; j += 1) {
           assert.ok(!cross(labels[i].leader, labels[j].leader), lang + ' ' + name + ': ' + labels[i].part + ' / ' + labels[j].part);
@@ -860,7 +891,8 @@ test('cards 3-6 of 「ラッチボルト」, 座学05, 10, 12 and 14 and the toi
           const l = g.querySelectorAll('line')[1], dot = g.querySelector('circle');
           return { part: g.getAttribute('data-name') || 'tag', inside: g.getAttribute('data-place') === 'inside', a: [num(l, 'x1'), num(l, 'y1')], b: [num(l, 'x2'), num(l, 'y2')], dot: dot ? [num(dot, 'cx'), num(dot, 'cy')] : null };
         });
-        assert.ok(leaders.length >= 4, at);
+        // (The later figures of 座学12 name the guard pin alone.)
+        assert.ok(leaders.length >= (id === 'learn-12-pressed-handle' ? 1 : 4), at);
         for (const L of leaders.filter(L => !L.inside)) {
           const len = Math.hypot(L.b[0] - L.a[0], L.b[1] - L.a[1]);
           for (let k = 0; k <= 200; k += 1) {

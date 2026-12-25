@@ -227,12 +227,16 @@ test('the order: no cycle in 1800 views; of two overlapping pieces, the one on t
 test('the shapes: the bevel, the flat side, the sizes shared with the 2D figures, the spindles at the heights of the bolts', () => {
   const M = C.MODEL;
   const out = piecesById({ swing: 'out' }), inn = piecesById({ swing: 'in' });
-  const r = Math.SQRT1_2;
-  assert.ok(same3(faceOf(out['latch-bolt'], 'bevel').normal, [r, 0, r]));
-  assert.ok(same3(faceOf(inn['latch-bolt'], 'bevel').normal, [r, 0, -r]));
+  // The bevel crosses the whole thickness over the length MODEL.bevel: its
+  // face points out of the door edge (+x) and to the side the door closes
+  // toward (the room, +z, on a door that opens outward).
+  const slope = Math.hypot(M.latchThick, M.bevel), nx = M.latchThick / slope, nz = M.bevel / slope;
+  assert.ok(nx > 0.5 && nz > 0.5, nx + ' ' + nz);
+  assert.ok(same3(faceOf(out['latch-bolt'], 'bevel').normal, [nx, 0, nz]));
+  assert.ok(same3(faceOf(inn['latch-bolt'], 'bevel').normal, [nx, 0, -nz]));
   assert.ok(same3(faceOf(out['latch-bolt'], 'flat').normal, [0, 0, -1]));
   assert.ok(same3(faceOf(inn['latch-bolt'], 'flat').normal, [0, 0, 1]));
-  // The bevel runs from the tip (0.45, flat side) back 0.30 to the other side; the sharp corner is on the flat side.
+  // The bevel runs from the tip (on the flat side) back by MODEL.bevel to the other side; the sharp corner is on the flat side.
   const bevel = faceOf(out['latch-bolt'], 'bevel').points;
   assert.ok(bevel.some(p => close(p[0], M.latchOut) && close(p[2], -M.latchThick / 2)));
   assert.ok(bevel.some(p => close(p[0], M.latchOut - M.bevel) && close(p[2], M.latchThick / 2)));
@@ -1065,11 +1069,12 @@ test('the faster search for the places of the numbers draws the same: 1800 views
   // (instead of placing them again), and the distances are found without
   // making arrays: the figures stay exactly as they were. Update these
   // hashes only when the drawing of the 3D views is meant to change (the
-  // last change: the two bolts are lower, the deadbolt about a fifth of the
-  // height of the case, so every view was drawn anew; the larger view
-  // 「真上から」 of cards 1 does not touch cards 2).
+  // last change: the latch bolt past the faceplate is the triangle of its
+  // bevel alone, so every view was drawn anew, and the points of the
+  // numbers of the latch bolt, the bevel and the flat side moved onto the
+  // new faces).
   const crypto = require('node:crypto');
-  const HASH = { L2: 'd3830f8c4cf4a9874e25966876bf21f04d5f40d77166d8d687e6f5ae72a7555f', D2: '64c9a9bd1c2cad5e18dd5effe10b8abffc948de6067815456d015f5e4462e99f' };
+  const HASH = { L2: '158a58b242da88fb30eb2372ee4ad86f31c8c74d169d7fee646e1ab228dbb073', D2: '80957b9bec9840d267d12c62e5a3ac4e32df6273dcfdbc76c6aae5faa9a8594e' };
   for (const card of ['L2', 'D2']) {
     const h = crypto.createHash('sha256');
     for (const a of ALL) h.update(JSON.stringify(S.build({ card, ...a, width: 300, lang: 'ja' }).items));

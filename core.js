@@ -183,16 +183,20 @@
   const MODEL = deepFreeze({
     door: 1,
     deadboltOut: 0.70, deadboltThick: 0.30,
-    latchOut: 0.45, latchThick: 0.30,
-    // The bevel runs from the tip back 0.30, across the whole thickness.
-    bevel: 0.30,
+    latchOut: 0.35, latchThick: 0.30,
+    // The bevel runs from the tip back 0.35, across the whole thickness: all
+    // of the latch bolt that stands out past the faceplate is the triangle of
+    // the bevel (the side of the bevel has no flat part past the faceplate).
+    // The slope shows in the gap, so that a flat plate slid along the door
+    // edge meets it and pushes the latch bolt in.
+    bevel: 0.35,
     faceplate: 0.11, strikePlate: 0.10, strikeBox: 0.69,
     // From the face of the faceplate to the face of the strike.
     gap: 0.14,
     // The guard pin: free (nothing presses it, as with the door open, or in
     // an opening of the strike), its tip is level with the tip of the latch
     // bolt; pressed in by the face of the strike, level with that face.
-    pin: { thick: 0.08, free: 0.45, pressed: 0.14, fromLatch: 0.04 },
+    pin: { thick: 0.08, free: 0.35, pressed: 0.14, fromLatch: 0.04 },
     stop: { reach: 0.22, thick: 0.18 },
     lip: { length: 0.25, angle: 30 },
     // The opening of the strike: the latch bolt plus room on the side of

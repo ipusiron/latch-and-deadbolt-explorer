@@ -281,7 +281,10 @@ test('card 3 (latch): the door closes, stops while the lip pushes the bevel, the
   // bevel meets the lip, goes in, and is all the way out at the end.
   for (let i = 1; i < rows.length; i += 1) assert.ok(rows[i].gap <= rows[i - 1].gap + 1e-9);
   for (const r of rows) if (r.gap >= L.GAP.touch) assert.equal(r.latch, 1);
-  assert.ok(Math.min(...rows.map(r => r.latch)) < 0.35);
+  // At the most it goes in until its tip is level with the face of the
+  // strike: what is left out is the gap (0.14 of 0.35).
+  const M = page.window.LatchCore.MODEL;
+  assert.ok(near(Math.min(...rows.map(r => r.latch)), M.gap / M.latchOut), String(Math.min(...rows.map(r => r.latch))));
   assert.deepEqual([rows.at(-1).gap, rows.at(-1).latch], [0, 1]);
   assert.ok(rows.every(r => r.cut === 'latch' && r.swing === 'out' && r.mount === 'correct'));
   assert.equal(rec.last('latch-close-section').view, 'case');
@@ -299,8 +302,15 @@ test('the closing door: teaching values from the shared model', () => {
   // The lip leaves the corner of the frame: the bevel meets its end before
   // the flat side of a reversed bolt would, and both are short of the open door.
   assert.ok(G.touch < G.reversed && G.reversed < G.open && G.open < G.apart);
-  assert.ok(near(G.touch, 0.7515, 1e-3) && near(G.reversed, 0.8665, 1e-3));
-  assert.ok(G.pause < G.touch && G.pause > (M.door + M.latchThick) / 2 - M.latchThick / 2);
+  assert.ok(near(G.touch, 0.6394, 1e-3) && near(G.reversed, 0.8665, 1e-3));
+  // The closing stops while the end of the lip is on the bevel: after the
+  // first touch, before the tip of the latch bolt comes level with the end
+  // of the lip (from there on the tip rides down the lip), with the latch
+  // bolt in by a fifth of what stands out.
+  const lipEnd = M.door + M.lip.length * Math.cos(M.lip.angle * Math.PI / 180);
+  const level = lipEnd - (M.door - M.latchThick) / 2 - M.latchThick;
+  assert.ok(near(level, 0.5665, 1e-3) && G.pause < G.touch && G.pause > level, String(G.pause));
+  assert.ok(near(G.pause, 0.5811, 1e-3) && near(L.latchAt(G.pause), 0.8057, 1e-3), String(L.latchAt(G.pause)));
   assert.equal(L.latchAt(0), 1);
   assert.equal(L.latchAt(G.touch + 0.01), 1);
   assert.equal(L.latchAt(G.open), 1);
@@ -589,10 +599,13 @@ test('card 6 (deadbolt): the door with the deadbolt out stops where the square t
   page.click('deadbolt-thrown-go');
   page.settle();
   const rows = rec.since(mark, 'deadbolt-thrown-section');
-  // The latch bolt is pushed in by the lip as the door comes near (as in 「ラッチボルト」).
+  // The latch bolt goes with the door as in 「ラッチボルト」 (the same rule).
+  // The door stops on the deadbolt just before the bevel of the latch bolt
+  // reaches the end of the lip, so the latch bolt is still all the way out.
   const L = page.window.LatchLatchTab;
   assert.ok(rows.every(o => o.rows.every(r => r.deadbolt === 1 && r.latch === L.latchAt(r.gap) && r.gap >= B.GAP.frame - 1e-9)));
-  assert.ok(rows.at(-1).rows[0].latch < 1);
+  assert.ok(B.GAP.frame > L.GAP.touch && B.GAP.frame - L.GAP.touch < 0.02, String(B.GAP.frame - L.GAP.touch));
+  assert.equal(rows.at(-1).rows[0].latch, 1);
   assert.ok(rows.every(o => o.rows.every(r => r.marks.link === undefined)));
   assert.ok(rows[0].rows[0].gap > B.GAP.frame + 0.1);
   const end = rows.at(-1);

@@ -36,7 +36,6 @@ const SPEC = {
   moving: '動いています。止まると、ここに結果が出ます。',
   wait: '動いている間は押せません。'
 };
-const IDLE = [SPEC.idle, 'Press a button to see the result here.'];
 const MOVING = [SPEC.moving, 'Moving. The result appears here when it stops.'];
 const lang = i => (i ? 'en' : 'ja');
 const TURN = 'deadbolt-thumbturn-turn', KEY = 'deadbolt-thumbturn-key', RESULT = 'deadbolt-thumbturn-result';
@@ -286,7 +285,7 @@ test('card 3: once the thumbturn has thrown the deadbolt, the key goes in and tu
   assert.deepEqual(copy(page.errors), []);
 });
 
-test('card 3: while it moves both buttons wait, with the line under them; the result keeps what it showed, unread, and the end is read once', () => {
+test('card 3: while it moves both buttons wait, with the line under them; the result shows the words of a movement with the tag of its start, unread, and the end is read once', () => {
   for (const i of [0, 1]) {
     const { page } = open({ lang: lang(i) });
     for (const button of [KEY, KEY, TURN, TURN]) {
@@ -302,9 +301,10 @@ test('card 3: while it moves both buttons wait, with the line under them; the re
       page.tick(500);
       const during = shown(page, RESULT);
       assert.equal(during.tag, before.tag, button);
-      // The words that asked for a press give way to the words of a move.
-      if (before.text === IDLE[i]) assert.equal(during.text, MOVING[i]);
-      else assert.equal(during.text, before.text, button);
+      // Every time, the words of a movement: the result of the turn before
+      // does not stay while the card moves again
+      // (tests/deadbolt-moving-words.test.cjs).
+      assert.equal(during.text, MOVING[i], button);
       untilStill(page);
       assert.equal(page.attr(RESULT + '-live', 'aria-live'), 'polite');
       assert.notEqual(shown(page, RESULT).text, before.text, button);

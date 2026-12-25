@@ -1,8 +1,11 @@
 'use strict';
 // The gap between the edge of a shut door and the frame (the strike, the
-// door stop) is never drawn as a way in from the outside: no leader of a
-// name or of a tag comes from the outside (up in every section) into that
-// gap, in any scene and in any frame of a movement. The bevel of a shut
+// door stop): apart from the plate of a push from the side (a part, drawn
+// in the gap of the figures that leave the door stop out), nothing is
+// drawn as a way in from the outside: no leader of a name or of a tag
+// comes from the outside (up in every section) into that gap, in any
+// scene and in any frame of a movement (the plate itself, with no arrow,
+// is checked in push-plate.test.cjs). The bevel of a shut
 // door that opens outward is shown by its dots alone, and the legends say
 // so. Checked on the figures as the page draws them, by their coordinates.
 const test = require('node:test');

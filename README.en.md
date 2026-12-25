@@ -105,7 +105,7 @@ The next three pictures repeat the movement of a card every three to four second
 - Compare the outside and the inside of the lock
 - Compare in a table how toilet doors open, and why: “A toilet at home”, “A toilet with a row of cubicles, such as at a station” and “A multipurpose toilet”. The door of this tab opens inward, as is common in toilets with a row of cubicles, and is drawn with a privacy lock that has a handle and a latch bolt, to show how the latch bolt moves (toilets with a row of cubicles also have privacy locks whose thumbturn throws a small deadbolt; a push from the side does not open that type)
 - Set the privacy lock and follow the steps of the emergency release, slot type and button type
-- See, as a principle, what happens when the bevel is pushed from the side (the force is shown only by a short arrow and its label)
+- See, as a principle, what happens when the bevel is pushed from the side. The drawing goes as far as a thin plate in the gap pushing the bevel and the latch bolt moving back in (a drawing of the principle, as knowledge for security and for emergencies)
 
 ### Learn
 
@@ -168,6 +168,7 @@ Compare "Turn the correct key from the outside", "Turn a wrong key from the outs
 In the Hook bolt tab, the two drawings move together.
 In the first card, "Turn the thumbturn" throws both bolts; the button then reads "Turn the thumbturn back", which takes both back into the lock case in the time it took to throw them (you can do this again and again).
 On a single sliding door, press "Pull the door the way it opens"; at the meeting stiles, press "Slide the doors sideways", then "Pull the two doors apart".
+With "Slide the doors sideways", both bolts stay in the strike and keep holding the doors, so each bolt in the drawing gets a circle and the tag Still held here.
 On the hinged door, increase the slider "How far it is pried apart" little by little and find where the straight deadbolt comes out.
 
 ### Follow the steps on a toilet door
@@ -178,7 +179,8 @@ The tags Occupied and "Won’t move" are red, and the tag Vacant is blue. Reader
 Use the emergency release ("Slot type" or "Button type"), and two steps follow one after the other.
 
 "Push from the side" shows that, with the lock of this tab, the door opens even though the indicator still says Occupied (with a privacy lock whose thumbturn throws a small deadbolt, a push from the side does not open the door).
-The screen shows only whether a bolt moves when a force reaches it.
+When you press it, a thin plate comes into the gap, pushes the bevel, the latch bolt moves back in, and the door opens, in that order.
+The screen shows only the principle: a plate pushing the bevel moves the latch bolt. The drawing is there as knowledge for security and for emergencies, and the tool does not deal with how to make such a plate or how to put one in.
 The last card compares "Opened with the emergency release" with "Pushed from the side". If the person inside is shut in, someone outside uses the emergency release. If there is none, tell the people around, such as the staff of the building, and call for help. A privacy lock can be released from outside with something like a coin, so it is not a security lock.
 
 ### Review a missed question
@@ -242,7 +244,7 @@ When a link opens a lesson card or a card of a tab, the address after # becomes 
 
 ## 🔬 Teaching values and limits
 
-- The doors and locks on screen are made up. Sizes and proportions are values chosen for teaching, with the thickness of the door as 1 (the deadbolt reaches 0.70 and the latch bolt 0.45, both 0.30 thick)
+- The doors and locks on screen are made up. Sizes and proportions are values chosen for teaching, with the thickness of the door as 1 (the deadbolt reaches 0.70 and the latch bolt 0.35, both 0.30 thick; all of the latch bolt that stands out past the faceplate is bevel)
 - No product sizes, angles or model numbers are used. The sections draw the edge of the door moving in a straight line and leave out the turn
 - The inside of the linkage (the cams), the inside of the cylinder and what holds the deadbolt are not drawn; the linkage is an empty box
 - The guard pin sits beside the flat side of the latch bolt. On real locks it may be beside it or above or below it
@@ -250,7 +252,7 @@ When a link opens a lesson card or a card of a tab, the address after # becomes 
 - The drawings of the hinged door (card 6 of the Hook bolt tab) leave out the door stop. The play of its hook (how far the door moves before the hook catches) is one step of the slider
 - The hand is named from the side where you pull the door open. Which side to look from differs between makers and kinds of doors
 - Each door has one lock. Some front doors have two
-- The push from the side is drawn only as a short arrow and its label just outside the bevel. The tool does not show ways to slip anything into the gap between a door and its frame, how to make a plate or its sizes, any path around the door stop, where a tool goes in, or how attacks on front door locks are done (card 16 lists only their names and the main countermeasures)
+- The drawings of a push from the side show the principle, as knowledge for security and for emergencies: the end of a thin plate, lying in the gap along the door edge, meets the bevel, and the latch bolt moves back in. They go no further, and they leave out the door stop. The tool does not deal with how to make a plate or its sizes, how to put one in, any path around the door stop, where tools go in, or how attacks on front door locks are done (card 16 lists only their names and the main countermeasures)
 - No names, model numbers, dimensions or photos of real products, and no text or drawings copied from other sources
 
 ## 🔗 Related tools
@@ -298,7 +300,7 @@ Card 21 lists these sources by title and link (no drawings or text are copied fr
 - Saved settings: only the language and the theme go into localStorage (prefix `latch-and-deadbolt-`). The angle of the door, the views of the 3D drawings, quiz answers and folded sections are not saved
 - No external libraries, CDNs, randomness or network requests. A meta CSP limits scripts and styles to the same origin, and no referrer is sent
 - External links: all open in a new tab with noopener and noreferrer
-- Left out: names, model numbers and dimensions of real products; ways to slip anything into the gap between a door and its frame, and how to make tools. Do not try slipping anything into the gaps of a door you use
+- Left out: names, model numbers and dimensions of real products. The drawings of a push from the side go only as far as the principle; the tool does not deal with how to make a plate or its sizes, how to put one in, or how to get past a door stop. Do not try slipping anything into the gaps of a door you use
 
 ## 🔤 Terms in Japanese and English
 
@@ -361,7 +363,7 @@ Run with Node.js 22 or later without installing any packages.
 npm test
 ```
 
-The tests check the rules of the lock (closing, the handle, the thumbturn, the key, a push from the side, the deadlatch, the strike opening, the hook bolt and dragging the door), the parts and lines of the drawings, the projection and drawing order of the 3D views, the cards and result texts of each tab, the 116 scenes, the links between the lessons and the quiz, the ways to review from the quiz results, where the focus goes back to, the questions asked before a press, the words on screen and the summary without JavaScript, the focus ring of the selected tab and the rules for print, the CSP, the saved values, external links, the published content, and what the script for print figures records in `manifest.json`.
+The tests check the rules of the lock (closing, the handle, the thumbturn, the key, a push from the side, the deadlatch, the strike opening, the hook bolt and dragging the door), the parts and lines of the drawings, the shape of the latch bolt and how it meets the strike, how the plate that pushes the bevel is drawn, the projection and drawing order of the 3D views, the cards and result texts of each tab, the 116 scenes, the links between the lessons and the quiz, the ways to review from the quiz results, where the focus goes back to, the questions asked before a press, the words on screen and the summary without JavaScript, the focus ring of the selected tab and the rules for print, the CSP, the saved values, external links, the published content, and what the script for print figures records in `manifest.json`.
 
 If Python, Playwright and Pillow are installed, these scripts take screenshots and check the screen.
 They do not install browsers or packages, and they block requests to anywhere but the local files.

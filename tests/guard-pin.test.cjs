@@ -118,8 +118,11 @@ test('card 14: the names of the parts in the first figure only; a guard pin in t
       assert.ok(Math.abs(pinTip(svg) - latchTip(svg)) < 0.5, at + ' ' + pinTip(svg) + ' / ' + latchTip(svg));
       const ring = svg.querySelector('[data-part="pin-ring"]');
       assert.ok(Math.abs(num(ring, 'cx') - pinTip(svg)) < 0.5, at);
-      const D = page.window.LatchDiagrams;
-      for (const t of svg.querySelectorAll('[data-part="pin-note-text"]')) assert.ok(num(t, 'x') + D.measure(t.textContent, num(t, 'font-size')) <= 360, at + ' ' + t.textContent);
+      // (By the width of the words as they are drawn, with 6 units to the
+      // edge of the figure: the free pin ends nearer the door than it did,
+      // so the English words fit on one line.)
+      const S = page.window.LatchSection;
+      for (const t of svg.querySelectorAll('[data-part="pin-note-text"]')) assert.ok(num(t, 'x') + S.wordWidth(t.textContent, num(t, 'font-size')) <= 360 - 6, at + ' ' + t.textContent);
       assert.equal(svg.querySelectorAll('[data-part="pin-note-text"]').map(t => t.textContent).join(' '), lang === 'ja' ? '穴に入った' : 'In the opening', at);
     }
     const foot = textOf(page.need('card-theory-14').querySelectorAll('p.small').map(p => p.innerHTML).join(' '));

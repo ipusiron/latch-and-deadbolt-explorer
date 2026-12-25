@@ -147,7 +147,9 @@ test('latch card 4: 扉を閉める closes the door as card 3 does: the lip push
   // bevel meets the lip, goes in, and is all the way out at the end.
   for (let k = 1; k < rows.length; k += 1) assert.ok(rows[k].gap <= rows[k - 1].gap + 1e-9, String(k));
   for (const r of rows) if (r.gap >= L.GAP.touch) assert.equal(r.latch, 1);
-  assert.ok(Math.min(...rows.map(r => r.latch)) < 0.35);
+  // At the most it goes in until its tip is level with the face of the strike.
+  const M = page.window.LatchCore.MODEL;
+  assert.ok(Math.abs(Math.min(...rows.map(r => r.latch)) - M.gap / M.latchOut) < 1e-6, String(Math.min(...rows.map(r => r.latch))));
   assert.deepEqual([rows.at(-1).gap, rows.at(-1).latch], [0, 1]);
   // The arrow of the closing door while it moves; the tag of the let-go
   // lever handle is gone from the first frame; the link stays thin.

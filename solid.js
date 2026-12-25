@@ -401,6 +401,16 @@
     });
     return out;
   }
+  // A section without sides of no length (two corners at one place): such a
+  // side would be a face of no area, with no way to say which way it faces.
+  // The corner that starts the side is the one left out, so the side after
+  // it keeps its name.
+  function trim(section) {
+    return section.filter(function (a, i) {
+      const b = section[(i + 1) % section.length];
+      return math.abs(b.x - a.x) > EPS || math.abs(b.z - a.z) > EPS;
+    });
+  }
   // A rectangle (w across, h up) round a point, turned by degrees: its
   // corners counterclockwise, starting at the lower right.
   function rect2(at, w, h, degrees) {
@@ -498,13 +508,18 @@
     wall('case-room', [[c0[0], c0[1], c1[2]], [c1[0], c0[1], c1[2]], [c1[0], c1[1], c1[2]], [c0[0], c1[1], c1[2]]], [0, 0, 1]);
     list.push(makePiece('faceplate', 'common', 'faceplate', boxFaces([-fp, -SHAPE.faceplate.y, -SHAPE.faceplate.z], [0, SHAPE.faceplate.y, SHAPE.faceplate.z])));
     // The latch bolt outside the faceplate: a section in (x, z) whose tip is
-    // cut at 45 degrees across the whole thickness on the side the door
-    // closes toward (the room for a door that opens outward). The flat side
-    // is the other one. The part inside the faceplate is not drawn.
+    // cut at a slant across the whole thickness on the side the door closes
+    // toward (the room for a door that opens outward). The flat side is the
+    // other one. The bevel starts at the face of the faceplate (MODEL.bevel
+    // is as long as MODEL.latchOut), so the section is a triangle: the flat
+    // side, the bevel, and the back that lies against the faceplate. (Were
+    // the bevel shorter, a fourth side named 'side' would run from the
+    // faceplate to where the bevel starts; trim() leaves it out at no
+    // length.) The part inside the faceplate is not drawn.
     const sign = swing === 'in' ? -1 : 1, t = M.latchThick / 2, out = M.latchOut;
-    let section = [{ x: 0, z: -sign * t, name: 'flat' }, { x: out, z: -sign * t, name: 'bevel' }, { x: out - M.bevel, z: sign * t, name: 'side' }, { x: 0, z: sign * t, name: 'back' }];
+    let section = trim([{ x: 0, z: -sign * t, name: 'flat' }, { x: out, z: -sign * t, name: 'bevel' }, { x: out - M.bevel, z: sign * t, name: 'side' }, { x: 0, z: sign * t, name: 'back' }]);
     const pulled = out * (1 - latchOut);
-    if (pulled > 0) section = clipX(section.map(function (p) { return { x: p.x - pulled, z: p.z, name: p.name }; }), 0);
+    if (pulled > 0) section = trim(clipX(section.map(function (p) { return { x: p.x - pulled, z: p.z, name: p.name }; }), 0));
     if (section.length >= 3) list.push(makePiece('latch-bolt', 'latch', 'latch', prismY(section, SHAPE.latch.y[0], SHAPE.latch.y[1], ['back'])));
     // The tail of the latch bolt with its spring (one piece: the coil is
     // drawn in two halves, behind and in front of the tail).
@@ -682,6 +697,14 @@
   // more: other places for the end of its leader line. clear: the small
   // end of a spindle, which the leaders of the other parts keep off (a
   // line that runs over it reads as pointing at it).
+  // A point on the bevel of the latch bolt as drawn (swing 'out'), at a
+  // height y: part 0 is where the bevel starts (at the faceplate, on the
+  // room side), 1 is the tip (on the flat side). From MODEL, so that the
+  // marks stay on the face when the shape of the latch bolt changes.
+  function onBevel(part, y) {
+    const M = C.MODEL, t = M.latchThick / 2;
+    return [tidy(M.latchOut - M.bevel * (1 - part)), y, tidy(t - 2 * t * part)];
+  }
   const PARTS = freeze({
     latch: [
       { id: 'case', num: 1, view: [30, 30], edges: true,
@@ -690,12 +713,25 @@
       { id: 'faceplate', num: 2, view: [60, 20], pieces: ['faceplate'],
         key: [{ piece: 'faceplate', face: 'px', at: [0, 1.22, 0.16] }, { piece: 'faceplate', face: 'px', at: [0, -1.22, -0.16] }],
         more: [{ piece: 'faceplate', face: 'pz', at: [-0.055, 1.20, 0.31] }, { piece: 'faceplate', face: 'nz', at: [-0.055, 1.20, -0.31] }, { piece: 'faceplate', face: 'py', at: [-0.055, 1.50, 0] }, { piece: 'faceplate', face: 'nx', at: [-0.11, 1.20, 0] }] },
+      // Seen level from the room side, the bevel is the one face of the latch
+      // bolt that shows (the top is edge on, the flat side is turned away):
+      // the line of the latch bolt then ends on the bevel, lower than the
+      // point of the bevel itself. Its points on the flat side and on the
+      // bevel are nearer the tip than the faceplate, which hides the half
+      // next to it when seen from the side of the lock case.
       { id: 'latch', num: 3, view: [30, 30], pieces: ['latch-bolt', 'latch-tail'],
-        key: [{ piece: 'latch-bolt', face: 'py' }], more: [{ piece: 'latch-bolt', face: 'flat' }, { piece: 'latch-bolt', face: 'side' }, { piece: 'latch-bolt', face: 'ny' }] },
+        key: [{ piece: 'latch-bolt', face: 'py' }],
+        more: [{ piece: 'latch-bolt', face: 'flat', at: [tidy(C.MODEL.latchOut * 0.65), 0.60, tidy(-C.MODEL.latchThick / 2)] }, { piece: 'latch-bolt', face: 'bevel', at: onBevel(0.65, 0.60) }, { piece: 'latch-bolt', face: 'ny' }] },
       // The bevel is marked high on its face and the flat side low on its
-      // face, so that their numbers run 4, 5 down the column.
-      { id: 'bevel', num: 4, view: [30, 30], pieces: ['latch-bolt'], faces: ['bevel'], key: [{ piece: 'latch-bolt', face: 'bevel', at: [0.30, 0.76, 0] }] },
-      { id: 'flat', num: 5, view: [150, 25], pieces: ['latch-bolt'], faces: ['flat'], key: [{ piece: 'latch-bolt', face: 'flat', at: [0.24, 0.42, -0.15] }] },
+      // face, so that their numbers run 4, 5 down the column (each in the
+      // middle of its face, between the faceplate and the tip). Seen from
+      // the side of the lock case, the faceplate hides the half of the latch
+      // bolt next to it: the line then ends near the tip, which still shows.
+      { id: 'bevel', num: 4, view: [30, 30], pieces: ['latch-bolt'], faces: ['bevel'],
+        key: [{ piece: 'latch-bolt', face: 'bevel', at: onBevel(0.5, 0.76) }], more: [{ piece: 'latch-bolt', face: 'bevel', at: onBevel(0.9, 0.76) }] },
+      { id: 'flat', num: 5, view: [150, 25], pieces: ['latch-bolt'], faces: ['flat'],
+        key: [{ piece: 'latch-bolt', face: 'flat', at: [tidy(C.MODEL.latchOut * 0.5), 0.42, tidy(-C.MODEL.latchThick / 2)] }],
+        more: [{ piece: 'latch-bolt', face: 'flat', at: [tidy(C.MODEL.latchOut * 0.9), 0.42, tidy(-C.MODEL.latchThick / 2)] }] },
       { id: 'spring', num: 6, view: [0, 15], coil: true, key: [{ piece: 'latch-tail', face: 'coil' }] },
       // The spindle alone is marked, not the hub it goes through (the round
       // part in the lock case, named in the legend): a learner would take
@@ -1099,9 +1135,12 @@
       const cands = spec.key.concat(spec.more || []).map(function (c) { return locate(f, c); }).filter(Boolean);
       const goods = cands.filter(function (e) { return e.facing && !e.hidden; });
       const pick = goods[0] || cands.find(function (e) { return e.facing; }) || cands[0];
+      // A part none of whose pieces is drawn (a bolt all the way in, which
+      // the cards never show) gets no number.
+      if (!pick) return null;
       // rank: the place in the order of its column (its point, at first).
       return { part: spec.id, num: spec.num, x: pick.point[0], y: pick.point[1], rank: pick.point[1], hidden: !goods.length, goods: goods };
-    });
+    }).filter(Boolean);
     // The faces of the ends of the spindles (PARTS: clear) that are seen:
     // the middle of the face is not under a face drawn later.
     const keep = [];

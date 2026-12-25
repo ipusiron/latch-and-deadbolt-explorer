@@ -295,8 +295,8 @@
           'A force from the side is one at right angles to the way the latch bolt moves in and out (in the drawing, from the outside toward the room side).'],
         ['非常解錠で開けると表示錠も外れますが、横から押されて開いた場合は、表示が「使用中」のまま残ります。',
           'Opening with the emergency release also takes off the privacy lock, but when the door opens because the bevel was pushed from the side, the indicator stays at Occupied.'],
-        ['ラッチボルトだけで閉まっている扉は、開く向きにかかわらず、斜面に力がかかれば開きます。守り方は、デッドラッチ（' + UI.lesson('11', '座学11〜14') + '）と戸当たり（' + UI.lesson('15', '座学15') + '）で見ます。',
-          'A door held only by its latch bolt opens when a force reaches the bevel, whichever way it swings. The deadlatch (' + UI.lesson('11', 'cards 11 to 14') + ') and the door stop (' + UI.lesson('15', 'card 15') + ') show how to guard it.']
+        ['ラッチボルトだけで閉まっている扉は、開く向きにかかわらず、斜面に力がかかれば開きます。守り方は、玄関などの錠に使われるデッドラッチ（' + UI.lesson('11', '座学11〜14') + '）と、戸当たり（' + UI.lesson('15', '座学15') + '）で見ます。',
+          'A door held only by its latch bolt opens when a force reaches the bevel, whichever way it swings. The deadlatch, used in locks of front doors and the like (' + UI.lesson('11', 'cards 11 to 14') + '), and the door stop (' + UI.lesson('15', 'card 15') + ') show how to guard it.']
       ],
       // The names in English, of the attack and of its guards (so that a
       // search in English finds the guards too): folded, under the text.
@@ -306,8 +306,14 @@
         ['守りの側の英語の呼び名は、デッドラッチがdeadlatchかdeadlocking latch、外開きの扉の隙間を覆うガードプレートがlatch guardです。',
           'On the side of the guards, a deadlatch is also called a deadlocking latch, and the guard plate that covers the gap of an outswing door is called a latch guard.']
       ] },
-      // The door stop is left out of the drawing, not out of real doors.
-      foot: [['矢印は、押す力の向きを示します。', 'The arrow shows the direction of the pushing force.'],
+      // What pushes in the drawing is a flat plate against the door edge
+      // (LatchSection, marks.force): the principle only. Why the drawing is
+      // here, and what is left out, in one paragraph. The door stop is left
+      // out of the drawing, not out of real doors.
+      foot: [['図の「板」は、扉の端に沿って隙間にある、まっすぐな薄い板です。板の端が斜面を押すと、ラッチボルトは扉の中へ引き込まれます。',
+        'The “Thin plate” in the drawing is a straight thin plate in the gap, lying along the door edge. When its end pushes on the bevel, the latch bolt moves back into the door.'],
+        ['この図が示すのは原理だけです。防犯と、緊急時に中の人を助け出すための知識として載せています。板の作り方や使い方は扱いません。',
+          'This drawing shows only the principle. It is here as knowledge for security and for emergencies, when someone inside has to be rescued. It does not deal with how to make or use such a plate.'],
         ['図はラッチボルトのまわりだけを拡大したもので、戸当たりは省いています（戸当たりは' + UI.lesson('15', '座学15') + 'で見ます）。実際の内開きの扉では、戸当たりが室外側から扉の端の隙間を覆っています。',
           'The drawing shows only the area around the latch bolt, enlarged, and leaves out the door stop (' + UI.lesson('15', 'card 15') + ' shows the door stop). On a real inswing door, the door stop covers the gap at the door edge from the outside.']] },
     { n: '11', title: ['デッドラッチの|仕組みと呼び名', 'How a deadlatch works, and its names'],
@@ -360,7 +366,11 @@
       // The two figures of the shut door leave the door stop out, as the
       // figures round the latch bolt do (card 15 shows it).
       foot: [['図はどれも内開きの扉で、斜面は室外側（上）を向いています。「受座の面で押されている」2枚は扉を閉めた状態で、戸当たりは省いています（戸当たりは' + UI.lesson('15', '座学15') + 'で見ます）。「押されていない」2枚は扉を開けた状態で、戸枠は描いていません。',
-        'Each drawing shows an inswing door, with the bevel facing the outside (up). In the two drawings “held in by the strike”, the door is shut and the door stop is left out (' + UI.lesson('15', 'card 15') + ' shows the door stop). In the two “not held in”, the door is open and the frame is not drawn.']] },
+        'Each drawing shows an inswing door, with the bevel facing the outside (up). In the two drawings “held in by the strike”, the door is shut and the door stop is left out (' + UI.lesson('15', 'card 15') + ' shows the door stop). In the two “not held in”, the door is open and the frame is not drawn.'],
+        // The plate of the two pushes (named 板 in the first figure), the
+        // arrows of the two handles, and where the names are.
+        ['「横から押す」の2枚で扉の端に沿っている細長い帯は、斜面を押す板です。「ハンドル」の2枚の矢印は、ラッチボルトが引き込まれる向きです。部品の名前は最初の図にだけ書き、ガードピンの名前はどの図にも書いています。',
+          'In the two “push from the side” drawings, the long strip along the door edge is the thin plate that pushes the bevel. In the two “handle” drawings, the arrow shows the way the latch bolt is pulled in. The parts are named in the first drawing only, and the guard pin in all four.']] },
     { n: '13', title: ['ラッチボルト・|デッドラッチ・|デッドボルトを|比べる', 'Comparing the latch bolt, the deadlatch and the deadbolt'],
       // Two points compared, one sentence each (the only key point in two).
       // What catches by itself first (no lock to forget, and the latch bolt
@@ -439,8 +449,8 @@
           'What you can check on your own door by eye, without tools, is listed on ' + UI.lesson('19', 'card 19') + '.']
       ] },
       notes: [['錠の守りは、製品を選んだときだけでなく、取り付けたときにも決まります。', 'How well a lock guards a door is decided not only when the product is chosen but also when it is fitted.']],
-      foot: [['図はどれも、内開きの扉を閉めた状態です。斜面の外の矢印は押す力の向き、ラッチボルトの上の矢印は引き込まれる向きです。太い輪は、扉を閉めたときにガードピンの先がある所です。',
-        'Each drawing shows a closed inswing door. The arrow outside the bevel shows the direction of the pushing force, and the arrow on the latch bolt the way it is pulled in. The thick ring shows where the tip of the guard pin is with the door shut.'],
+      foot: [['図はどれも、内開きの扉を閉めた状態です。扉の端に沿った細長い帯は、斜面を横から押す板です。ラッチボルトの上の矢印は、引き込まれる向きです。太い輪は、扉を閉めたときにガードピンの先がある所です。',
+        'Each drawing shows a closed inswing door. The long strip along the door edge is the thin plate that pushes the bevel from the side. The arrow on the latch bolt shows the way it is pulled in. The thick ring shows where the tip of the guard pin is with the door shut.'],
         // A guard pin in the opening is free (as with the door open, card
         // 11). The names of the parts are in the first figure only, so that
         // the other two show only what differs.
@@ -606,7 +616,7 @@
         // How many front doors have two locks is not said (no source).
         ['錠は1つにした（玄関の扉には、錠が2つ付いたものもある）', 'Each door has one lock (some front doors have two)'],
         ['トイレの表示錠の中の仕組みは省いた', 'The parts inside the privacy lock of the toilet are left out'],
-        ['横から押す図（' + UI.lesson('10', '座学10') + '・' + UI.lesson('14', '座学14') + '）は、ラッチボルトのまわりだけを拡大し、戸当たりを省いた（戸当たりは' + UI.lesson('15', '座学15') + '）', 'The drawings of a push from the side (' + UI.lesson('10', 'card 10') + ' and ' + UI.lesson('14', 'card 14') + ') show only the area around the latch bolt, enlarged, and leave out the door stop (see ' + UI.lesson('15', 'card 15') + ')']
+        ['横から押す図（' + UI.lesson('10', '座学10') + '・' + UI.lesson('14', '座学14') + '）は、ラッチボルトのまわりだけを拡大し、戸当たりを省いた。' + UI.lesson('12', '座学12') + 'の、扉を閉めた2枚の図も戸当たりを省いた（戸当たりは' + UI.lesson('15', '座学15') + '）', 'The drawings of a push from the side (' + UI.lesson('10', 'card 10') + ' and ' + UI.lesson('14', 'card 14') + ') show only the area around the latch bolt, enlarged, and leave out the door stop. The two drawings of ' + UI.lesson('12', 'card 12') + ' with the door closed leave out the door stop too (see ' + UI.lesson('15', 'card 15') + ')']
       ],
       sources: true }
   ];
@@ -750,7 +760,7 @@
     }) }],
     '10': [{ id: 'learn-10-push', name: 'fig-learn-10-push', draw: (svg, c) => section(svg, c, {
       title: c.t(['斜面に横から力がかかる（内開きの扉）', 'A force on the bevel from the side (inswing door)']),
-      desc: c.t(['閉まった内開きの扉で、室外側を向いた斜面のすぐ外に、押す力の矢印があります。', 'A closed inswing door, with the arrow of a push just outside the bevel, which faces the outside.']),
+      desc: c.t(['閉まった内開きの扉です。扉の端に沿って隙間にある板の端が、室外側を向いた斜面に当たっています。', 'A closed inswing door. A thin plate in the gap lies along the door edge, and its end rests on the bevel, which faces the outside.']),
       view: 'latch',
       rows: [row({ title: c.t(['内開きの扉（閉めた状態）', 'Inswing door (closed)']), marks: { force: 'side' } })]
     }) }],
@@ -765,14 +775,17 @@
     // 12: held in, the door is shut in its frame (the latch bolt in the
     // opening of the strike, the face of the strike against the guard pin);
     // not held in, the door is open (no frame).
-    '12': PINS.map(([pin, force]) => ({
+    '12': PINS.map(([pin, force], idx) => ({
       id: 'learn-12-' + pin + '-' + force, name: 'fig-learn-12-' + pin + '-' + force,
       draw: (svg, c) => {
         const text = PIN_TEXT[pin + '-' + force], result = C.deadlatch(pin, force);
         section(svg, c, {
           title: c.t(text.title),
-          desc: c.t(['デッドラッチの4通りの1つです。', 'One of the four cases of a deadlatch. ']) + c.t(PIN_STATE[pin]) + c.t(['結果：', 'Result: ']) + c.t(text.tag),
-          view: 'case', frame: pin === 'pressed',
+          desc: c.t(['デッドラッチの4通りの1つです。', 'One of the four cases of a deadlatch. ']) + c.t(PIN_STATE[pin]) +
+            (force === 'side' ? c.t(['扉の端に沿った板が、斜面を横から押しています。', 'A thin plate along the door edge pushes the bevel from the side. ']) : '') + c.t(['結果：', 'Result: ']) + c.t(text.tag),
+          // The parts are named in the first figure only; the guard pin, the
+          // theme, stays named in all four.
+          view: 'case', frame: pin === 'pressed', names: idx === 0 ? 'all' : 'pin',
           rows: [row({
             title: c.t(text.title), pin: pin, latch: result.latchMoves ? 0 : 1, pinMoves: result.pinMoves,
             marks: Object.assign(force === 'side' ? { force: 'side' } : { link: { from: 'spindle', active: true, move: 'in' } },
@@ -788,7 +801,7 @@
         const tag = c.t(test.latchMoves ? MOVES.moves : MOVES.still);
         section(svg, c, {
           title: c.t(STRIKE_TEXT[strike]),
-          desc: c.t(['内開きの扉を閉めて、斜面を横から押したところです。結果：', 'A closed inswing door with a push on the bevel from the side. Result: ']) + tag,
+          desc: c.t(['内開きの扉を閉めた状態です。扉の端に沿った板が、斜面を横から押しています。結果：', 'A closed inswing door. A thin plate along the door edge pushes the bevel from the side. Result: ']) + tag,
           view: 'latch',
           // The names of the parts in the first figure only: the other two
           // keep what differs (the ring and its words, the arrows, the tags).
