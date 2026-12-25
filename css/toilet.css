@@ -1,0 +1,28 @@
+/* The tab or part "toilet". Rules here are scoped under #panel-toilet or use
+   classes that start with "toilet-" (see base.css for the shared classes). */
+
+/* The front views of the lock (F5) and the sections keep their shape; on
+   wide screens they stop growing before they fill the card. */
+#panel-toilet .card>.stage.toilet-face{max-width:440px}
+#panel-toilet .card>.stage.toilet-cut{max-width:480px}
+
+/* Card 2: the knob and the handle from the front above the section, in
+   one white frame of the width of the sections. */
+.toilet-rig{display:grid;width:100%;max-width:480px;justify-self:center;background:#fff;border:1px solid var(--border);border-radius:10px;overflow:hidden}
+.toilet-rig>.stage{border:0;border-radius:0}
+.toilet-rig>.toilet-strip{border-bottom:1px solid #c5ced2}
+
+/* The long names of the buttons break only where the text allows (|). */
+#panel-toilet .btn-row>button,#panel-toilet .radio-row>button{word-break:keep-all;overflow-wrap:anywhere}
+
+/* Card 1, the fold of how toilet doors open: place by place on a phone,
+   one row a place from 600px (and in print). The place and how the door
+   opens break only where | allows; why is a sentence and wraps as text. */
+.toilet-swings-wide{display:none}
+@media(min-width:600px){
+  .toilet-swings-stack{display:none}
+  .toilet-swings-wide{display:block}
+}
+.toilet-swings-table th,.toilet-swings-table td.toilet-swings-how{word-break:keep-all;overflow-wrap:break-word}
+.toilet-swings-table tbody th[scope=rowgroup]{background:var(--soft);font-size:.875rem}
+.toilet-swings-stack th[scope=row]{width:5.5em;font-weight:600}

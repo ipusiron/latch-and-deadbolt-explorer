@@ -1,0 +1,52 @@
+/* The tab 「鎌デッドボルト」. Rules here are scoped under #panel-hook or use
+   classes that start with "hook-" (see base.css for the shared classes). */
+
+/* The whole view of the bypass sliding doors is as wide as the pairs of
+   figures above and below it. */
+#panel-hook .card>.hook-plan{width:100%;max-width:520px;justify-self:center}
+
+/* The tables in the folds break only at the marked places (<wbr>), and
+   anywhere only when a piece is wider than its column (anywhere, not
+   break-word: WebKit counts only anywhere when it sizes a table). */
+#panel-hook .card-table th,#panel-hook .card-table td{word-break:keep-all;overflow-wrap:anywhere}
+/* The table of the three cases: on wide screens the columns share the
+   width, so that the short words of the last column (鎌デッドボルト,
+   どちらも止まる) keep to one line. */
+@media(min-width:600px){
+  #hook-table .card-table{table-layout:fixed}
+  #hook-table .card-table th:first-child{width:18%}
+  #hook-table .card-table th:nth-child(2){width:32%}
+  #hook-table .card-table th:nth-child(3){width:28%}
+}
+/* On phones the columns get their share too, so that the last column
+   (鎌デッドボルト, 止まる) is not left a character wide. */
+@media(max-width:599.98px){
+  #hook-table .card-table{table-layout:fixed}
+  #hook-table .card-table th:first-child{width:17%}
+  #hook-table .card-table th:nth-child(2){width:33%}
+  #hook-table .card-table th:nth-child(3){width:26%}
+}
+/* On the narrowest phones (320px) the four columns fit only with
+   narrower padding: no column is cut or scrolled sideways. */
+@media(max-width:359px){
+  #hook-table .card-table th,#hook-table .card-table td{padding:.3rem .25rem}
+}
+.hook-fold-line{color:var(--muted)}
+
+/* Card 6: the value of the slider is a phrase; it takes a line of its own
+   under the name of the slider and may break between words. */
+#panel-hook .slider output{grid-column:1 / -1;grid-row:2;justify-self:start;white-space:normal;word-break:keep-all;overflow-wrap:anywhere}
+#panel-hook .slider input[type=range]{grid-row:3}
+
+/* Card 3: the note on how the hook is drawn from above, and under it the
+   two small frames (as it really is, as drawn here), on white paper like
+   every figure, in both themes. Not a .stage (the scenes of card 3 take
+   the plan alone as their figure). */
+.hook-turned{display:grid;gap:.5rem;grid-template-columns:minmax(0,1fr)}
+.hook-turned-fig{width:100%;max-width:24rem;justify-self:center;background:#fff;color:#172a33;border:1px solid var(--border);border-radius:10px;overflow:hidden}
+.hook-turned-fig svg{display:block;width:100%;height:auto}
+@media(forced-colors:active){.hook-turned-fig{forced-color-adjust:none}}
+
+@media print{
+  .hook-pair,.hook-plan,.hook-turned{break-inside:avoid}
+}

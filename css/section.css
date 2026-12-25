@@ -1,0 +1,8 @@
+/* The sections of the door edge and the strip of the controls (section.js).
+   The figures stay on white paper (base.css); in forced colors the chosen
+   part and its name take the system color of a selection, as in the 3D view. */
+@media(forced-colors:active){
+  .stage svg [data-part="pick-line"]{stroke:Highlight}
+  .stage svg .is-picked rect{fill:Highlight;stroke:Highlight}
+  .stage svg .is-picked text{fill:HighlightText}
+}

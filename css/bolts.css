@@ -1,0 +1,48 @@
+/* The tabs 「ラッチボルト」 and 「デッドボルト」 (latch.js, deadbolt.js).
+   Classes start with latch- or deadbolt-; the 3D view of group 1 has its
+   own sheet (solid.css). */
+
+/* The frame of the figures of group 2: one white frame of the same shape
+   in both tabs. The strip of the controls (F8) sits on top and the section
+   fills the rest; a card without the strip fills the frame with the
+   section alone. Each figure keeps its viewBox (it is scaled to fit and
+   centered): the strip 360x130 over a section 360x400, so 360:530. */
+.latch-rig,.deadbolt-rig{display:grid;grid-template-rows:auto minmax(0,1fr);width:100%;max-width:400px;justify-self:center;aspect-ratio:36 / 53;background:#fff;color:#172a33;border:1px solid var(--border);border-radius:10px;overflow:hidden}
+.latch-rig-one{grid-template-rows:minmax(0,1fr)}
+.latch-rig>.stage,.deadbolt-rig>.stage{min-height:0;border:0;border-radius:0}
+.latch-rig>.latch-strip,.deadbolt-rig>.deadbolt-strip{border-bottom:1px solid #c5ced2}
+.latch-rig>.latch-section svg,.deadbolt-rig>.deadbolt-section svg{height:100%}
+/* Under the frame: the strip is seen from the front and the section from
+   above (the outside up), as wide as the frame. */
+.latch-view-note,.deadbolt-view-note{width:100%;max-width:400px;justify-self:center;margin-top:-.3rem;color:var(--muted)}
+/* On a wide screen the frame grows with the height of the window, as far
+   as the frame, the line under it and the buttons still fit on one screen
+   under the tabs with the heading of the card (260px for the rest), from
+   400px up to 520px. */
+@media screen and (min-width:600px){
+  .latch-rig,.deadbolt-rig,.latch-view-note,.deadbolt-view-note{max-width:clamp(400px,calc((100vh - 260px) * 36 / 53),520px)}
+  @supports (height:100svh){
+    .latch-rig,.deadbolt-rig,.latch-view-note,.deadbolt-view-note{max-width:clamp(400px,calc((100svh - 260px) * 36 / 53),520px)}
+  }
+}
+
+/* Card 5 of 「デッドボルト」: the three ways to open, one under another on
+   phones and side by side from 600px. */
+#deadbolt-keys-choose{display:grid;grid-template-columns:minmax(0,1fr)}
+@media(min-width:600px){#deadbolt-keys-choose{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+/* The state diagram (F7) and the table in the folds of 「デッドボルト」. */
+.deadbolt-states{width:100%;max-width:420px}
+/* Words stay whole, and break inside only when one is wider than its
+   column (anywhere, so that WebKit also lets the table fit a 320px phone). */
+#deadbolt-table .card-table th{word-break:keep-all;overflow-wrap:anywhere}
+
+/* The names of the folds break only between words (| in the text). */
+#panel-latch .fold-box>summary,#panel-deadbolt .fold-box>summary{word-break:keep-all;overflow-wrap:anywhere}
+
+@media(forced-colors:active){
+  .latch-rig,.deadbolt-rig{forced-color-adjust:none;border-color:CanvasText}
+}
+@media print{
+  .latch-rig,.deadbolt-rig{break-inside:avoid;border-color:#74878f}
+}

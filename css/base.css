@@ -1,0 +1,322 @@
+/* The shared look of every tab. A tab's own rules go in css/<tab>.css,
+   scoped under #panel-<tab> or a class starting with the tab's id. */
+:root{color-scheme:light;--bg:#eef2f4;--surface:#fff;--soft:#e4ecf0;--text:#172a33;--muted:#4b5f68;--border:#74878f;--accent:#1f5a80;--on-accent:#fff;--focus:#005eae;--warn:#9b3e18;--warn-soft:#fbeee6;--shadow:0 8px 28px #122b3310;--tabs-h:52px;--pad:.375rem}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0f1c24;--surface:#182a33;--soft:#213a46;--text:#eef4f7;--muted:#b9c9d0;--border:#7e959e;--accent:#8cc6ea;--on-accent:#0d2231;--focus:#8abfff;--warn:#ffb28c;--warn-soft:#3d2a22;--shadow:none}
+@media(prefers-color-scheme:dark){:root:not([data-theme]){color-scheme:dark;--bg:#0f1c24;--surface:#182a33;--soft:#213a46;--text:#eef4f7;--muted:#b9c9d0;--border:#7e959e;--accent:#8cc6ea;--on-accent:#0d2231;--focus:#8abfff;--warn:#ffb28c;--warn-soft:#3d2a22;--shadow:none}}
+*{box-sizing:border-box}
+/* What is scrolled into view (a card, a fold, a figure, a focused control)
+   stops under the row of tabs, 8px below it. Below 19.8rem the tabs take
+   two rows (98px): the elements scrolled to add the difference (46px). */
+html{scroll-padding-top:calc(var(--tabs-h) + 8px)}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI","Meiryo",sans-serif;font-size:1rem;line-height:1.6;line-break:strict}
+button,input,select{font:inherit}
+button,a,input,select,summary{touch-action:manipulation}
+button,select{min-height:44px;min-width:44px;border:1px solid var(--border);border-radius:9px;background:var(--surface);color:var(--text);padding:.45rem .75rem;line-height:1.35}
+button{cursor:pointer}
+button:disabled,button[aria-disabled=true]{cursor:default;opacity:.5}
+:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+a{color:var(--accent);overflow-wrap:anywhere}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(.875rem,4.4vw,1.6rem);line-height:1.25}
+h2,h3,legend,.group-head,.card-head,.subtitle{word-break:keep-all;overflow-wrap:anywhere}
+svg{display:block;max-width:100%}
+.nowrap{white-space:nowrap}
+/* A link to a lesson card inside a sentence (UI.lesson): its hit area is
+   44px tall, and wider than the words by .3rem on each side (the negative
+   margins keep the words where they are); inline padding does not move
+   the lines. */
+.lesson-link{padding:.85rem .3rem;margin-inline:-.3rem;font-weight:700}
+/* The way back on a card of a tab opened from a lesson card or a quiz
+   question (a link to a scene; app.js puts it under the heading). */
+.scene-back{display:inline-flex;align-items:center;justify-self:start;min-height:44px;padding:0 .8rem;border:1px solid var(--accent);border-radius:9px;font-weight:700;text-decoration:none}
+.scene-back:hover{background:var(--soft)}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.small{font-size:.875rem;color:var(--muted)}
+
+/* Header */
+header{padding:.25rem .75rem;background:var(--surface);border-bottom:1px solid var(--border)}
+.header-inner{max-width:1120px;margin:auto;display:grid;grid-template-columns:1fr minmax(0,auto) 1fr;align-items:center;gap:.5rem}
+.header-copy{grid-column:2;display:grid;min-width:0;text-align:center}
+.header-actions{grid-column:3;justify-self:end;display:flex;gap:.25rem}
+.header-actions button{padding:0 .3rem}
+.subtitle{color:var(--muted);font-size:clamp(.75rem,2.9vw,.875rem);line-height:1.35;text-wrap:balance}
+.icon-button{font-size:1.25rem;width:44px;padding:0}
+/* ゆっくり: a switch (aria-pressed) with the check mark of the chosen
+   buttons. Its words never break; with reduced motion nothing moves, so it
+   is not shown. */
+.header-actions .slow-button{padding:0 .5rem;font-size:.875rem;font-weight:700;white-space:nowrap}
+/* Off, the room of the check mark (1em and its .2em margin) is shared out
+   on both sides, so the words stand in the middle and the button keeps its
+   width when the mark comes. */
+.header-actions .slow-button[aria-pressed=false]::before{display:none}
+.header-actions .slow-button[aria-pressed=false]{padding-inline:calc(.5rem + .6em)}
+/* What a press of ゆっくり changed, for a few seconds just under the row of
+   tabs (app.js), so that it covers no tab. It stands over the page, so
+   nothing below it moves; empty, it has no box (the live region stays in
+   the page). Its top: the bottom of .header-inner, the bottom padding and
+   the border of the header, the top padding of main, the row of tabs
+   (--note-tabs: one row; two rows below 19.8rem) and a small gap. When the
+   page is scrolled, it goes under the row of tabs, which stays on top. */
+.header-inner{position:relative}
+.slow-note{position:absolute;--note-tabs:var(--tabs-h);top:calc(100% + .5rem + 1px + var(--note-tabs) + .4rem);right:0;z-index:4;max-width:100%;padding:.3rem .7rem;border:2px solid var(--accent);border-radius:9px;background:var(--surface);color:var(--text);font-size:.875rem;font-weight:700;line-height:1.4;word-break:keep-all;overflow-wrap:anywhere;box-shadow:0 2px 8px rgb(0 0 0 / .18);pointer-events:none}
+.slow-note:empty{padding:0;border:0;box-shadow:none}
+
+/* Main and the tabs. The seven tabs stay on one row down to 320px:
+   4px padding, no gap, neighbors overlap by 1px, each at least 44px. */
+main{max-width:1120px;margin:auto;padding:.25rem var(--pad) 1rem;display:grid;gap:.75rem}
+.tabs{position:sticky;top:0;z-index:5;display:flex;margin:0 calc(-1 * var(--pad));padding:4px;background:var(--bg)}
+.tabs [role=tab]{flex:1 1 0;min-width:0;min-height:44px;margin-inline-start:-1px;padding:.2rem .125rem;border:1px solid var(--border);border-radius:0;background:var(--surface);color:var(--text);font-size:.75rem;line-height:1.25;word-break:keep-all;text-align:center;-webkit-hyphenate-character:"-";hyphenate-character:"-"}
+/* keep-all is for the Japanese names. WebKit does not break a word at its
+   soft hyphen under keep-all, so the short English name Dead-bolt stayed on
+   one line and ran out of its tab below 390px. */
+html:lang(en) .tabs [role=tab]{word-break:normal}
+.tabs [role=tab]:first-child{margin-inline-start:0;border-radius:9px 0 0 9px}
+.tabs [role=tab]:last-child{border-radius:0 9px 9px 0}
+.tabs [role=tab][aria-selected=true]{position:relative;z-index:1;background:var(--accent);color:var(--on-accent);border-color:var(--text);box-shadow:inset 0 0 0 1px var(--text)}
+.tabs [role=tab]:focus-visible{position:relative;z-index:2;outline-offset:-3px}
+/* The selected tab is the one that takes the focus (one tab stop for the
+   row): on its dark ground the ring of the focus is drawn in the color of
+   its words, a little further in (white on #1f5a80, 7.4:1; dark #0d2231 on
+   #8cc6ea in the dark theme, 8.8:1). */
+.tabs [role=tab][aria-selected=true]:focus-visible{outline-color:var(--on-accent);outline-offset:-5px}
+.tab-short{display:none}
+/* Below 600px, where the names are 12px: トイレのドア shows as トイレ (the
+   part in .tab-wide is left out), and 確認問題 always takes two lines (an
+   empty block, .tab-br, breaks the line after 確認). The names read aloud
+   and the headings of the panels keep the full names. */
+.tab-br{display:none}
+@media screen and (max-width:599.98px){
+  .tab-wide{display:none}
+  .tab-br{display:block}
+}
+
+/* Panels, groups and cards */
+.panel{display:grid;gap:1rem;min-width:0}
+.panel[hidden]{display:none}
+.tab-guide{font-size:.9375rem;line-height:1.55;max-width:760px;width:100%;justify-self:center}
+.group{display:grid;gap:.6rem;min-width:0}
+.group-head{display:flex;align-items:center;gap:.5rem;max-width:760px;width:100%;justify-self:center;font-size:1.05rem;line-height:1.4}
+.group-num{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;min-width:1.75rem;height:1.75rem;border-radius:6px;background:var(--accent);color:var(--on-accent);font-size:.9rem}
+.cards{display:grid;gap:1rem;min-width:0;grid-template-columns:minmax(0,1fr)}
+.card{width:100%;max-width:760px;justify-self:center;padding:.75rem;border:1px solid var(--border);border-radius:14px;background:var(--surface);box-shadow:var(--shadow);display:grid;gap:.7rem;min-width:0;grid-template-columns:minmax(0,1fr);align-content:start}
+.card-head{display:flex;align-items:center;gap:.55rem;font-size:1.05rem;line-height:1.4}
+.card-head:focus{outline:none}
+.card-head:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+.num{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;width:1.75rem;height:1.75rem;border:2px solid var(--accent);border-radius:50%;color:var(--accent);font-size:.9rem;font-weight:700}
+/* The round number of a card of a tab is a link to the card in its first
+   state: the number is underlined, and the link is 44px square round the
+   same circle (the negative margins keep the heading where it was). */
+.num-link{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;margin:calc((1.75rem - 44px) / 2);border-radius:50%;text-decoration:none}
+.num-link .num{text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:2px}
+.num-link:hover .num{background:var(--soft)}
+.num-link:focus-visible{outline-offset:-6px}
+.lead{font-size:.9375rem;line-height:1.6}
+.note{font-size:.875rem;line-height:1.55}
+
+/* Figures: white paper in both themes. The viewBox of each figure keeps
+   its shape. */
+.stage{min-width:0;background:#fff;color:#172a33;border:1px solid var(--border);border-radius:10px;overflow:hidden;--focus:#005eae}
+.stage svg{display:block;width:100%;height:auto}
+.card>.stage{width:100%;max-width:560px;justify-self:center}
+.stage svg:focus{outline:none}
+.stage svg:focus-visible{outline:3px solid var(--focus);outline-offset:-3px}
+.stage-grid{display:grid;gap:.5rem;grid-template-columns:minmax(0,1fr)}
+/* Two figures compared (a straight deadbolt and a hook bolt): one above
+   the other at every width, so that each is drawn large; the title of each
+   is the heading above it (not drawn in the figure). */
+.pair{display:grid;gap:.75rem;grid-template-columns:minmax(0,1fr)}
+.card>.pair{width:100%;max-width:520px;justify-self:center}
+.pair-item{margin:0;display:grid;gap:.3rem;min-width:0}
+/* The title of each figure is as large as the heading of a card, so that
+   it reads before the names drawn in the figure. */
+.pair-title{font-size:1.0625rem;font-weight:700;line-height:1.4}
+@media(min-width:540px){.stage-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:600px){.pair-title{font-size:1.125rem}}
+/* .is-scene-target marks the figure of a scene (for saving figures); it
+   draws nothing. A figure that a scene of 座学 points to takes the focus,
+   and its frame shows it while it keeps the focus. */
+.stage svg.is-scene-target:focus{outline:3px solid var(--focus);outline-offset:-3px}
+
+/* Controls */
+.controls{display:flex;flex-wrap:wrap;gap:.5rem}
+.controls>button{flex:1 1 auto}
+.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-weight:700}
+.btn-row,.radio-row{display:flex;flex-wrap:wrap;gap:.4rem}
+.btn-row>button,.radio-row>button{flex:1 1 auto}
+/* Names of parts: two columns on phones (a name breaks only at | before a
+   bracket), wider columns from 600px. The samples of lines show from 600px. */
+.names{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem}
+.name-button{position:relative;display:flex;align-items:center;gap:.35rem;min-width:0;text-align:start;padding:.3rem .45rem}
+.name-num{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;width:1.25rem;height:1.25rem;border:1.5px solid currentColor;border-radius:50%;font-size:.75rem;font-weight:700}
+.name-text{min-width:0;font-size:.8125rem;line-height:1.3;word-break:keep-all;overflow-wrap:anywhere}
+.names .swatch{display:none}
+@media(min-width:600px){.names{grid-template-columns:repeat(auto-fill,minmax(11rem,1fr))}.name-text{font-size:.875rem}.names .swatch{display:block}}
+/* A chosen button: filled, a heavier frame and a check mark (never color
+   alone). Choosing never moves anything: the frame is an inset shadow,
+   the room of the mark is kept on every button of the set, and on a name
+   the mark sits on the corner. */
+button[aria-pressed]::before,button[role=radio]::before{content:"\2713";content:"\2713" / "";display:inline-block;width:1em;margin-inline-end:.2em;visibility:hidden}
+button[aria-pressed=true]::before,button[role=radio][aria-checked=true]::before{visibility:visible}
+button[aria-pressed=true],button[role=radio][aria-checked=true]{background:var(--accent);border-color:var(--text);box-shadow:inset 0 0 0 1px var(--text);color:var(--on-accent)}
+.name-button::before{position:absolute;top:-.45rem;left:-.45rem;width:1.15rem;height:1.15rem;margin:0;border-radius:50%;background:var(--text);color:var(--surface);font-size:.7rem;line-height:1.15rem;text-align:center}
+.name-button[aria-pressed=true] .name-num{background:var(--on-accent);color:var(--accent)}
+.slider{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:.1rem .6rem}
+.slider label{font-weight:700;font-size:.875rem}
+.slider output{font-size:.875rem;font-variant-numeric:tabular-nums;white-space:nowrap}
+.slider input[type=range]{grid-column:1 / -1;width:100%;min-height:44px;margin:0;accent-color:var(--accent)}
+.why{min-height:1.3em;margin-block:-.55rem -.45rem;font-size:.8125rem;line-height:1.3;color:var(--muted)}
+@media(hover:hover){button:not(:disabled):not([aria-disabled=true]):not([aria-pressed=true]):not([aria-selected=true]):not([role=radio][aria-checked=true]):not(.primary):hover{background:var(--soft)}}
+
+/* The result: every text it can show lies hidden in one place, so the
+   box keeps the height of the longest one and nothing below moves. */
+.result{display:grid;padding:.55rem .75rem;border-left:4px solid var(--accent);border-radius:0 9px 9px 0;background:var(--soft)}
+.result>*{grid-area:1 / 1;min-width:0}
+.result-sizer{display:grid;visibility:hidden}
+.result-sizer>*{grid-area:1 / 1}
+.result-variant,.result-live{display:grid;gap:.35rem;align-content:start}
+.result-text{font-size:.9375rem;line-height:1.55}
+.result-text.is-idle{color:var(--muted)}
+/* Before its button is pressed (and while it moves from there), the words
+   that ask for the button stand in the middle of the room kept for the
+   longest result, so that the room reads as the place of the result. */
+.result.is-waiting>.result-live{align-content:center}
+.tag{justify-self:start;padding:.05rem .5rem;border:1.5px solid currentColor;border-radius:6px;font-size:.8125rem;font-weight:700;line-height:1.55}
+.tag[hidden]{display:none}
+.compare{display:grid}
+.compare>*{grid-area:1 / 1;min-width:0}
+.compare-sizer{display:grid;visibility:hidden}
+.compare-sizer>*{grid-area:1 / 1}
+.compare-variant,.compare-live{display:grid;gap:.4rem;align-content:start}
+.compare.is-idle>.compare-sizer{display:none}
+.compare-idle,.compare-moving{font-size:.875rem;line-height:1.55;color:var(--muted)}
+.compare-idle[hidden],.compare-moving[hidden]{display:none}
+/* While the card moves, the room of the comparison is kept (its height
+   does not change), and the quiet words stand at its top, where the
+   reason will come (in its middle, the room above them looked empty, as
+   if something had failed to show). */
+.compare.is-moving>.compare-live{align-content:start}
+.compare.is-moving>.compare-live>.pros-cons{display:none}
+.explain{font-size:.875rem;line-height:1.55}
+.explain b,.pros-cons b{margin-inline-end:.5rem}
+.explain[hidden],.pros-cons p[hidden]{display:none}
+.pros-cons{display:grid;gap:.35rem;font-size:.875rem;line-height:1.55}
+.pros-cons p{padding:.3rem .7rem;border-radius:9px;background:var(--soft)}
+.pros-cons .con{background:var(--warn-soft)}
+.pros-cons b{color:var(--accent)}
+.pros-cons .con b{color:var(--warn)}
+
+/* Folds, legends, lists, tables */
+.folds{display:grid;gap:.25rem;max-width:760px;width:100%;justify-self:center}
+.fold-box{border-top:1px solid var(--border)}
+summary{min-height:44px;padding:.6rem 0;font-weight:700;cursor:pointer}
+.fold{display:grid;gap:.6rem;padding-bottom:.75rem;min-width:0}
+/* The way back on a fold opened by a link (under its summary). */
+.fold-box>.scene-back{margin-bottom:.6rem}
+.legend{display:grid;gap:.35rem;margin:0;padding:0;list-style:none;font-size:.875rem}
+.legend li{display:flex;align-items:center;gap:.5rem}
+.swatch{flex:0 0 auto;width:28px;height:18px;background:#fff;border-radius:3px}
+.plain-list{display:grid;gap:.25rem;margin:0;padding-left:1.2rem;font-size:.875rem}
+.table-wrap{min-width:0;overflow-x:auto}
+.card-table{width:100%;border-collapse:collapse;font-size:.8125rem;line-height:1.45}
+.card-table caption{text-align:start;font-weight:700;color:var(--muted);padding-bottom:.2rem}
+.card-table th,.card-table td{border:1px solid var(--border);padding:.3rem .4rem;text-align:start;vertical-align:top}
+.card-table thead th{background:var(--soft)}
+.external{display:inline-flex;align-items:center;gap:.25rem;min-height:44px}
+.new-tab{flex:0 0 auto}
+
+/* The way on at the end of a tab (次は「◯◯」タブへ), as wide as the
+   column of the cards; the arrow is not read aloud. */
+.next-tab{display:grid;max-width:760px;width:100%;justify-self:center}
+.next-tab-button{width:100%;font-weight:700;word-break:keep-all;overflow-wrap:anywhere}
+.next-tab-button::after{content:"\2192";content:"\2192" / "";margin-inline-start:.45em}
+
+/* Footer and help */
+footer{max-width:1120px;margin:1rem auto 0;padding:1.5rem 1rem 2rem;text-align:center;border-top:1px solid var(--border);font-size:.875rem;display:grid;gap:.3rem}
+.footer-links{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0 .5rem}
+.footer-links a{min-height:44px;min-width:44px;display:inline-flex;align-items:center;justify-content:center}
+.footer-separator{display:none}
+@media(min-width:390px){.footer-links{flex-direction:row}.footer-separator{display:block;flex:0 0 auto;height:1em;border-left:1px solid var(--border)}}
+dialog{width:min(680px,calc(100% - 2rem));max-height:85dvh;border:1px solid var(--border);border-radius:14px;padding:1.25rem;background:var(--surface);color:var(--text)}
+dialog::backdrop{background:#081820a6}
+.dialog-head{display:flex;justify-content:space-between;align-items:center;gap:1rem;margin-bottom:1rem}
+.help-sections{display:grid;gap:1.2rem}
+.help-sections section{display:grid;gap:.4rem}
+.help-sections ul{display:grid;gap:.3rem;margin:0;padding-left:1.2rem}
+.terms{display:grid;gap:.4rem;margin:0}
+.terms div{display:grid;gap:.05rem}
+.terms dt{font-weight:700}
+.terms dd{margin:0;font-size:.9375rem}
+
+/* Wider screens */
+@media(min-width:420px){:root{--pad:.75rem}}
+@media(min-width:600px){:root{--pad:1.5rem}main{gap:1rem}.card{padding:1.1rem 1.3rem}.tabs [role=tab]{font-size:.875rem}}
+
+/* The names of the tabs follow the width of #app (also with a scrollbar or
+   larger text): short names below 48rem, the full names from there (they
+   need about 750px in English, and about 736px for 鎌デッドボルト where kana
+   are full width). Below 19.8rem the tabs wrap into 4 + 3. */
+@media screen{
+  #app{container-type:inline-size}
+  @container (max-width:47.99rem){
+    .tab-long{display:none}
+    .tab-short{display:inline}
+  }
+  /* Below 37.5rem the name and the four buttons (ゆっくり, the language,
+     the theme and the help) do not fit side by side: the buttons take a
+     row of their own under the name, all four in one line. With reduced
+     motion ゆっくり is not shown, and the three others stay beside the name. */
+  @media(prefers-reduced-motion:no-preference){
+    @container (max-width:37.49rem){
+      .header-inner{grid-template-columns:minmax(0,1fr);gap:.3rem}
+      .header-copy,.header-actions{grid-column:1;justify-self:center}
+    }
+  }
+  /* There the note stands in the middle (under the row of tabs). */
+  @container (max-width:37.49rem){
+    .slow-note{left:0;margin-inline:auto;width:fit-content}
+  }
+  /* One row of seven tabs narrower than 54px: a short name keeps to
+     three characters a line (鎌デッドボルト as 鎌, its short name). */
+  @container (min-width:19.81rem) and (max-width:23.99rem){
+    .tab-mid{display:none}
+  }
+  @container (max-width:19.8rem){
+    .tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px}
+    .tabs [role=tab],.tabs [role=tab]:first-child,.tabs [role=tab]:last-child{margin:0;border-radius:9px}
+    .card,.fold-box,.stage,.learn-grid{scroll-margin-top:46px}
+    .slow-note{--note-tabs:98px}
+    .header-inner{grid-template-columns:minmax(0,1fr)}
+    .header-copy,.header-actions{grid-column:1;justify-self:center}
+  }
+}
+
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;animation:none!important;transition:none!important}.header-actions .slow-button{display:none}}
+@media(forced-colors:active){
+  .tabs [role=tab][aria-selected=true],button[aria-pressed=true],button[role=radio][aria-checked=true],.primary{forced-color-adjust:none;background:Highlight;border-color:Highlight;color:HighlightText}
+  .tabs [role=tab][aria-selected=true]:focus-visible{outline-color:HighlightText}
+  button[aria-disabled=true]{opacity:1;border-style:dashed;color:GrayText}
+  .stage,.swatch{forced-color-adjust:none}
+  .tag{border-color:CanvasText}
+  .scene-back{border-color:LinkText}
+}
+@media print{
+  :root,:root[data-theme="dark"]{color-scheme:light;--bg:#fff;--surface:#fff;--soft:#eef2f4;--text:#172a33;--muted:#4b5f68;--border:#74878f;--accent:#1f5a80;--on-accent:#fff;--warn:#9b3e18;--warn-soft:#fbeee6;--shadow:none}
+  .tabs,.header-actions,.slow-note,.controls,.btn-row,.radio-row,.slider,.why,.next-tab,.scene-back,footer{display:none!important}
+  .card{break-inside:avoid;box-shadow:none}
+  /* A heading stays with what follows it. The first card of a tab may
+     break between its parts, so that the first page does not hold only
+     the title, the guide and the heading of the group (a first card taller
+     than what is left of the page would go whole to the next page); its
+     figures, results and tables do not break. That card is laid out as a
+     block for print (Chromium does not break it as a grid), with the same
+     gap between its parts and its figures in the middle. */
+  .group-head,.card-head{break-after:avoid}
+  .panel .group:first-of-type>.cards>.card:first-child{display:block;break-inside:auto}
+  .panel .group:first-of-type>.cards>.card:first-child>*+*{margin-top:.7rem}
+  .panel .group:first-of-type>.cards>.card:first-child>*{margin-inline:auto}
+  .stage,.pair-item,.result,.compare,.table-wrap{break-inside:avoid}
+  .num-link .num{text-decoration:none}
+  /* A heading or a figure that a scene gave the focus is not printed with
+     the thick line of the focus. */
+  :focus,:focus-visible{outline:none!important}
+}

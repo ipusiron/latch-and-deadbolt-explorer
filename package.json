@@ -1,0 +1,9 @@
+{
+  "name": "latch-and-deadbolt-explorer",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Explore how the shape of a bolt's tip and the direction of a force decide whether a door opens: latch bolts, deadbolts, hook bolts and toilet door locks.",
+  "scripts": { "test": "node --test tests/*.test.cjs" },
+  "engines": { "node": ">=22" },
+  "license": "MIT"
+}

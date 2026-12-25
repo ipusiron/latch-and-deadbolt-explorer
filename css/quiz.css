@@ -1,0 +1,104 @@
+/* The tab 「確認問題」. Rules here are scoped under #panel-quiz or use classes
+   that start with "quiz-" (see base.css for the shared classes). One
+   question shows at a time; the others and the other sections are hidden. */
+#panel-quiz [hidden]{display:none!important}
+#panel-quiz{--quiz-ok:#11643d;--quiz-ok-bg:#dcf7e7;--quiz-no:#aa1e32;--quiz-no-bg:#ffe4e8}
+:root[data-theme="dark"] #panel-quiz{--quiz-ok:#73edaf;--quiz-ok-bg:#123d31;--quiz-no:#ffa1ab;--quiz-no-bg:#4c242e}
+@media(prefers-color-scheme:dark){:root:not([data-theme]) #panel-quiz{--quiz-ok:#73edaf;--quiz-ok-bg:#123d31;--quiz-no:#ffa1ab;--quiz-no-bg:#4c242e}}
+
+/* The question number, the progress and the score so far. */
+.quiz-nav{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;max-width:760px;width:100%;justify-self:center}
+.quiz-picker{display:inline-flex;align-items:center;gap:.4rem;font-weight:700;font-size:.9rem}
+.quiz-nav progress{flex:1 1 4rem;min-width:36px;height:1rem;accent-color:var(--accent)}
+.quiz-progress-text,.quiz-remaining{font-weight:700;font-size:.9rem}
+.quiz-remaining{overflow-wrap:anywhere}
+@media(max-width:599px){.quiz-remaining{flex-basis:100%}}
+.quiz-intro{max-width:760px;width:100%;justify-self:center;font-size:.9375rem;line-height:1.55}
+.quiz-intro:focus{outline:none}
+.quiz-intro:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+
+/* The choices: a number, ✓ or × in the circle, never color alone. The
+   shared check mark of pressed buttons is not used here. */
+.quiz-options{display:grid;gap:.4rem}
+.quiz-option{display:flex;align-items:center;gap:.5rem;width:100%;text-align:start;font-size:.96rem}
+#panel-quiz .quiz-option::before{content:none}
+.quiz-choice{min-width:0;word-break:keep-all;overflow-wrap:anywhere}
+.quiz-mark{display:inline-flex;align-items:center;justify-content:center;flex:0 0 1.5em;height:1.5em;border:1px solid currentColor;border-radius:50%;font-weight:700;line-height:1}
+#panel-quiz .quiz-option[aria-disabled=true]{opacity:1;cursor:default}
+.quiz-option[data-mark=correct]{--verdict:var(--quiz-ok);--wash:var(--quiz-ok-bg)}
+.quiz-option[data-mark=wrong]{--verdict:var(--quiz-no);--wash:var(--quiz-no-bg)}
+#panel-quiz .quiz-option:is([data-mark=wrong],[data-mark=correct]){background:var(--wash);color:var(--verdict);border-color:currentColor;box-shadow:inset 0 0 0 1px currentColor}
+#panel-quiz .quiz-option:is([data-mark=wrong],[data-mark=correct]) .quiz-mark{background:var(--verdict);color:var(--surface);border-color:var(--verdict)}
+#panel-quiz .quiz-option[data-mark=none][aria-disabled=true]{color:var(--muted)}
+
+/* The four messages share one place: the place keeps the height of the
+   longest one, so the link to the lesson and the buttons under the card
+   never move. The colored box is that of the message shown, as tall as
+   its words: a short hint does not stand in a tall box with its lower
+   part empty (the rest of the place stays empty, under the box). */
+.quiz-result{display:grid;font-size:.875rem;line-height:1.55}
+.quiz-result>*{grid-area:1 / 1;align-self:start;visibility:hidden;padding:.75rem .85rem;border-inline-start:4px solid transparent;border-radius:.45rem;background:var(--soft)}
+.quiz-card[data-result=right] .quiz-result{--verdict:var(--quiz-ok);--wash:var(--quiz-ok-bg)}
+.quiz-card:is([data-result=wrong],[data-result=again]) .quiz-result{--verdict:var(--quiz-no);--wash:var(--quiz-no-bg)}
+.quiz-card:not([data-result=none]) .quiz-result>*{background:var(--wash);color:var(--verdict);border-inline-start-color:var(--verdict)}
+.quiz-wait{color:var(--muted)}
+/* Under the explanation: the card of a tab that shows the same (a link). */
+.quiz-try{display:block;margin-top:.4rem;color:var(--text)}
+.quiz-card[data-result=none] .quiz-wait,.quiz-card[data-result=right] .quiz-right,.quiz-card[data-result=wrong] .quiz-wrong,.quiz-card[data-result=again] .quiz-again{visibility:visible}
+.quiz-review{display:inline-flex;align-items:center;justify-self:start;min-height:44px;font-weight:700}
+
+/* Back and forward. */
+.quiz-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem;max-width:760px;width:100%;justify-self:center}
+.quiz-actions button{word-break:keep-all;overflow-wrap:anywhere;text-wrap:balance}
+.quiz-actions button[hidden]+button{grid-column:1 / -1}
+/* Why the next button cannot be pressed yet, under the buttons. */
+.quiz-next-why{max-width:760px;width:100%;justify-self:center;margin-top:-.25rem;color:var(--muted)}
+
+/* The results and the restart. */
+.quiz-end{display:grid;justify-items:start;gap:.5rem}
+.quiz-summary{min-width:0;width:100%}
+.quiz-results-title{margin-bottom:.35rem;font-size:1.05rem}
+.quiz-score{font-weight:700;word-break:keep-all;overflow-wrap:anywhere;text-wrap:balance;scroll-margin-bottom:1rem}
+.quiz-score:focus{outline:none}
+.quiz-score:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+.quiz-recap{margin-top:.5rem;white-space:pre-line;overflow-wrap:anywhere}
+/* Under the numbers: where to go over each question missed at least once
+   (its lesson card, and a card of a tab), then the next step. */
+.quiz-review-box{margin-top:.5rem}
+.quiz-review-list{margin:.1rem 0 0;padding-inline-start:0;list-style:none;overflow-wrap:anywhere}
+.quiz-review-item{padding-block:.3rem;line-height:1.5}
+.quiz-next-step{margin-top:1rem;line-height:2;overflow-wrap:anywhere}
+#quiz-resume{margin-top:.65rem;width:100%;max-width:24rem;overflow-wrap:anywhere}
+#quiz-storage{margin-top:.6rem}
+@media(min-width:600px){.quiz-end{grid-template-columns:minmax(0,1fr) auto;align-items:center}}
+
+/* The small figure of a question (7 and 16), between the question and the
+   choices: narrower than the figures of the tabs, and still wide enough on
+   a phone for its words (11px or more). */
+.quiz-figure{display:grid;gap:.3rem;margin:0;width:100%;max-width:22.5rem;justify-self:center}
+.quiz-figure-note{color:var(--muted)}
+
+/* The sheet to print (the 20 questions, then the answers on a page of
+   their own): never on screen. */
+.quiz-print{display:none}
+
+@media(forced-colors:active){
+  #panel-quiz .quiz-option[data-mark=wrong]{border-style:dashed}
+  .quiz-card:not([data-result=none]) .quiz-result>*{border-inline-start-color:CanvasText}
+}
+@media print{
+  .quiz-nav,.quiz-actions,#quiz-reset,#quiz-resume{display:none!important}
+  /* In print, the sheet takes the place of the quiz on screen. */
+  #panel-quiz>:not(.quiz-print){display:none!important}
+  #panel-quiz .quiz-print{display:grid;gap:.5rem;font-size:.9375rem;line-height:1.5}
+  .quiz-print-title{font-size:1.15rem}
+  .quiz-print-section{margin-top:.5rem;font-size:1rem}
+  .quiz-print-list,.quiz-print-choices{margin:0;padding:0;list-style:none;display:grid;gap:.6rem}
+  .quiz-print-choices{gap:.15rem;padding-inline-start:1.2rem}
+  .quiz-print-q,.quiz-print-a{break-inside:avoid}
+  .quiz-print-q{display:grid;gap:.3rem}
+  .quiz-print-mark{display:inline-flex;align-items:center;justify-content:center;width:1.4em;height:1.4em;margin-inline-end:.4em;border:1px solid currentColor;border-radius:50%;font-size:.85em;font-weight:700}
+  .quiz-print .quiz-figure{justify-self:start;max-width:20rem}
+  .quiz-print-answers{break-before:page;display:grid;gap:.5rem}
+  .quiz-print-why{font-size:.875rem}
+}

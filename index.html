@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="description" content="玄関やトイレのドアを戸枠に留める棒（閂）の動きを、図を動かして確かめるシミュレーターです。扉をドラッグして開きと勝手を見分け、ラッチボルトとデッドボルトを立体の図で回して形を見てから、レバーハンドル・サムターン・鍵で動かします。鎌錠に使う鎌デッドボルトとまっすぐなデッドボルトを引き戸と開き戸で並べて比べ、トイレの扉の表示錠と非常解錠の手順もたどれます。座学では、デッドラッチ・受座・戸当たりによる防犯の仕組みと、シリンダーの仕組みを扱う関連ツールを紹介します。20問の確認問題もあります。">
+  <title>Latch and Deadbolt Explorer — 閂（かんぬき）の先の形でわかるラッチとデッドボルトの仕組み</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="canonical" href="https://ipusiron.github.io/latch-and-deadbolt-explorer/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Latch and Deadbolt Explorer">
+  <meta property="og:description" content="玄関やトイレのドアを戸枠に留める棒（閂）の動きを、図を動かして確かめるシミュレーターです。扉をドラッグして開きと勝手を見分け、ラッチボルトとデッドボルトを立体の図で回して形を見てから、レバーハンドル・サムターン・鍵で動かします。鎌錠に使う鎌デッドボルトとまっすぐなデッドボルトを引き戸と開き戸で並べて比べ、トイレの扉の表示錠と非常解錠の手順もたどれます。座学では、デッドラッチ・受座・戸当たりによる防犯の仕組みと、シリンダーの仕組みを扱う関連ツールを紹介します。20問の確認問題もあります。">
+  <meta property="og:url" content="https://ipusiron.github.io/latch-and-deadbolt-explorer/">
+  <meta property="og:image" content="https://ipusiron.github.io/latch-and-deadbolt-explorer/assets/screenshot1.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/solid.css">
+  <link rel="stylesheet" href="css/section.css">
+  <link rel="stylesheet" href="css/door.css">
+  <link rel="stylesheet" href="css/bolts.css">
+  <link rel="stylesheet" href="css/hook.css">
+  <link rel="stylesheet" href="css/toilet.css">
+  <link rel="stylesheet" href="css/learn.css">
+  <link rel="stylesheet" href="css/quiz.css">
+  <script defer src="core.js"></script>
+  <script defer src="draw.js"></script>
+  <script defer src="ui.js"></script>
+  <script defer src="solid.js"></script>
+  <script defer src="section.js"></script>
+  <script defer src="door.js"></script>
+  <script defer src="latch.js"></script>
+  <script defer src="deadbolt.js"></script>
+  <script defer src="hook.js"></script>
+  <script defer src="toilet.js"></script>
+  <script defer src="learn.js"></script>
+  <script defer src="quiz.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <div id="app"></div>
+  <noscript><h1>Latch and Deadbolt Explorer</h1>
+    <section lang="ja">
+      <h2>閂（かんぬき）の先の形でわかるラッチとデッドボルトの仕組み</h2>
+      <p>JavaScriptを有効にすると、扉と錠の図を動かせます。</p>
+      <p>扉を戸枠に留めている棒を、閂（かんぬき）と呼びます。このツールでは、玄関やトイレの扉の閂がどう動くかを、図を動かして確かめます。</p>
+      <p>棒の先の形と、棒にかかる力の向きで、扉が開くか閉まったままかが決まることがわかります。</p>
+      <h3>7つのタブ</h3>
+      <ul>
+        <li>ドアまわり：扉と戸枠のまわりの部品の名前を確かめ、扉をドラッグで開け閉めして、外開きと内開き、右勝手と左勝手の違いを見ます。</li>
+        <li>ラッチボルト：扉を閉めるだけで掛かるラッチボルトの形を立体の図で見たあと、扉を閉めたときとレバーハンドルを操作したときに、ラッチボルトがどう動くかを試します。</li>
+        <li>デッドボルト：鍵やサムターンで出し入れするデッドボルトの形を立体の図で見たあと、サムターン・合う鍵・レバーハンドルで何が動くかを試します。</li>
+        <li>鎌デッドボルト：先が鎌のように曲がった鎌デッドボルトと、まっすぐなデッドボルトに同じ力をかけ、引き戸と開き戸で違いを比べます。</li>
+        <li>トイレのドア：トイレの扉を外と内から見比べ、表示錠（ひょうじじょう）と、外から開けるための非常解錠（ひじょうかいじょう）を見ます。</li>
+        <li>座学：21枚のカードで、扉と錠の仕組みを順に確かめます。</li>
+        <li>確認問題：20問の3択で、タブと座学の要点を確かめます。</li>
+      </ul>
+      <h3>言葉</h3>
+      <dl>
+        <dt>閂（かんぬき）</dt><dd>扉と戸枠の境界をまたいで、扉を留める棒をまとめた呼び名です。このツールでは説明のために、ラッチボルトとデッドボルトの2本を閂と呼びます。</dd>
+        <dt>ラッチボルト</dt><dd>先の片側が斜面、反対側が平らな棒です。バネで押し出されていて、扉を閉めるだけで受座の穴に入ります。</dd>
+        <dt>デッドボルト</dt><dd>先が四角い棒です。鍵かサムターンで出し入れし、最後まで出ると錠箱の中で支えられて、押されても引っ込みません。</dd>
+        <dt>仮締まり（かりじまり）・本締まり（ほんじまり）</dt><dd>ラッチボルトだけが受座に入って扉が閉じている状態が仮締まり（アンロック状態）、デッドボルトも受座に入った状態が本締まり（ロック状態）です。仮締まりは空締まり（からじまり）とも呼びます。</dd>
+        <dt>デッドラッチ</dt><dd>ラッチボルトが横から押し戻されないように、小さな棒（ガードピン）で止める錠です。</dd>
+        <dt>受座（うけざ）</dt><dd>受座は戸枠に付く金具で、棒が入る穴があります。</dd>
+        <dt>戸当たり（とあたり）</dt><dd>閉めた扉が当たって止まる所です。</dd>
+        <dt>勝手（右勝手・左勝手）</dt><dd>このツールでは、扉を手前に引いて開ける側から見て、蝶番が右にあれば右勝手、左にあれば左勝手とします。</dd>
+      </dl>
+      <p>くわしくは、README（<a href="https://github.com/ipusiron/latch-and-deadbolt-explorer/blob/main/README.md" target="_blank" rel="noopener noreferrer">日本語</a>・<a href="https://github.com/ipusiron/latch-and-deadbolt-explorer/blob/main/README.en.md" target="_blank" rel="noopener noreferrer">英語</a>）を読んでください。</p>
+    </section>
+    <section lang="en">
+      <h2>How the shape of a bolt's tip explains latches and deadbolts</h2>
+      <p>Turn on JavaScript to move the drawings of the doors and locks.</p>
+      <p>A bolt holds a door to its frame. In this tool, you move the drawings to see how the bolts in a front door and a toilet door work.</p>
+      <p>You will see how the shape of a bolt's tip and the direction of a force decide whether the door opens or stays shut.</p>
+      <h3>The seven tabs</h3>
+      <ul>
+        <li>Door and frame: Check the names of the parts around a door and its frame, drag the door open and shut, and see how outward and inward opening, and right-hand and left-hand doors, differ.</li>
+        <li>Latch bolt: See the shape of the latch bolt, which catches when you just close the door, in a 3D view. Then try how it moves when you close the door and when you operate the lever handle.</li>
+        <li>Deadbolt: See the shape of the deadbolt, which a key or a thumbturn moves in and out, in a 3D view. Then try what the thumbturn, the correct key and the lever handle move.</li>
+        <li>Hook bolt: Apply the same force to a hook bolt, whose tip curves like a sickle, and to a straight deadbolt, and compare them on sliding and hinged doors.</li>
+        <li>Toilet door: Compare a toilet door from the outside and from the inside, and see its privacy lock and the emergency release for opening it from outside.</li>
+        <li>Learn: Go through how doors and locks work in 21 cards.</li>
+        <li>Quiz: Check the main points of the tabs and the lessons with 20 questions of three choices.</li>
+      </ul>
+      <h3>Words</h3>
+      <dl>
+        <dt>Bolt</dt><dd>Any bar that crosses from a door into its frame to hold the door shut. This tool uses the Japanese word for it, kannuki, for both the latch bolt and the deadbolt.</dd>
+        <dt>Latch bolt</dt><dd>A bolt with a bevel on one side of its tip and a flat side on the other. A spring pushes it out, and it goes into the strike opening when you just close the door.</dd>
+        <dt>Deadbolt</dt><dd>A bolt with a square tip. A key or a thumbturn moves it in and out; once it is all the way out, it is held inside the lock case, and pushing on it does not move it back.</dd>
+        <dt>Latched and deadbolted</dt><dd>Latched means only the latch bolt is in the strike (unlocked). Deadbolted means the deadbolt is in the strike as well (locked).</dd>
+        <dt>Deadlatch</dt><dd>A lock that uses a small pin (the guard pin) to stop the latch bolt from being pushed back from the side.</dd>
+        <dt>Strike</dt><dd>The strike is the metal plate on the frame, with an opening for the bolts.</dd>
+        <dt>Door stop</dt><dd>Where a closed door rests against the frame.</dd>
+        <dt>Handing (right-hand and left-hand)</dt><dd>In this tool, seen from the side where you pull the door toward you to open it, a door with its hinges on the right is right-hand, and one with its hinges on the left is left-hand.</dd>
+      </dl>
+      <p>There is more in the README (<a href="https://github.com/ipusiron/latch-and-deadbolt-explorer/blob/main/README.md" target="_blank" rel="noopener noreferrer">Japanese</a>, <a href="https://github.com/ipusiron/latch-and-deadbolt-explorer/blob/main/README.en.md" target="_blank" rel="noopener noreferrer">English</a>).</p>
+    </section>
+  </noscript>
+</body>
+</html>

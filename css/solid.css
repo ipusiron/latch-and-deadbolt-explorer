@@ -1,0 +1,66 @@
+/* The 3D view (figure S) and its two cards in the tabs 「ラッチボルト」 and
+   「デッドボルト」. Rules use classes that start with "solid-" (see base.css
+   for the shared classes). */
+
+/* The figure keeps its shape (4:5, the viewBox 480 x 600) and is at most
+   520px wide. A drag across it turns the solid; a drag up or down scrolls
+   the page, and two fingers zoom the page. */
+.card>.solid-stage{max-width:520px}
+.solid-stage svg{aspect-ratio:4/5;touch-action:pan-y pinch-zoom;cursor:grab;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.solid-stage svg.is-dragging{cursor:grabbing}
+/* While a view button turns the figure, the result says so in the quiet
+   color of the words before a button is pressed. */
+.result-text.solid-turning{color:var(--muted)}
+/* The cards with the names: on a short phone the figure, the result and
+   the names do not fit on one screen, so below 540px the figure is kept
+   to what the height leaves (not below 226px) and the card is a little
+   tighter, so that the figure, the sentence of a chosen part and the name
+   pressed show together (on a screen about 790px tall, as a phone 844px
+   tall shows a page, they fit in both languages). The shape and the
+   viewBox stay. */
+@media screen and (max-width:539.98px){
+  .card.solid-names{gap:.4rem}
+  .card.solid-names>.solid-stage{max-width:min(100%,max(226px,calc((100vh - 400px)*.8)))}
+  @supports (height:100svh){.card.solid-names>.solid-stage{max-width:min(100%,max(226px,calc((100svh - 400px)*.8)))}}
+}
+
+/* The four view buttons on one row from 320px, two lines of a name at
+   most; the check mark of the chosen one sits on its upper left corner,
+   above the words, so choosing moves nothing. It is the round mark of
+   the name buttons (a small mark alone in the corner was hard to see),
+   kept off the next button and the row above. In English the names are longer: two rows of two on narrow
+   screens. */
+.solid-card .btn-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.3rem}
+.solid-card .btn-row>button{position:relative;min-width:0;padding:.3rem .2rem;font-size:.8125rem;line-height:1.25;word-break:keep-all;overflow-wrap:normal}
+.solid-card .btn-row>button::before{position:absolute;top:-.6rem;left:-.2rem;width:1rem;height:1rem;margin:0;border-radius:50%;background:var(--text);color:var(--surface);font-size:.65rem;line-height:1rem;text-align:center}
+@media(max-width:439.98px){html:lang(en) .solid-card .btn-row{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:.75rem}}
+/* The buttons can always be pressed (a press during a turn starts a new
+   turn from where it is), so their reason line stays empty. */
+.solid-card .why{display:none}
+.solid-note{margin-top:-.2rem}
+/* The fixed line under the result of cards 1 (「真上から」 is the view of
+   the sections of 3 to 6): it shows in every view, so no empty band is
+   left under the result, and nothing below moves. */
+.solid-top-note{margin-top:-.2rem}
+/* The sentence on the finger is for touch screens: a screen with a mouse
+   (it can hover, and points finely) does not show it. */
+@media (hover:hover) and (pointer:fine){.solid-touch{display:none}}
+@media print{.solid-touch{display:none}}
+
+/* Reduced motion: the turns by the buttons and names jump to their end
+   (solid.js, through LatchUI.play); a drag still turns the solid. */
+@media(forced-colors:active){
+  .solid-stage .pick-line{stroke:Highlight}
+  .solid-stage [data-part="badge"][data-selected="true"]{fill:Highlight}
+  .solid-stage [data-part="badge-number"][data-selected="true"]{fill:HighlightText}
+}
+/* Printed: the figure as it is turned now; the view buttons go (base.css
+   hides .btn-row), the names stay as a plain list so that the numbers in
+   the figure can be read. */
+@media print{
+  .solid-stage svg{cursor:auto}
+  .solid-card .names{gap:.1rem .75rem}
+  .solid-card .name-button{min-height:0;padding:.1rem 0;border:0;border-radius:0;background:none;box-shadow:none;color:inherit}
+  .solid-card .name-button::before{display:none}
+  .solid-card .name-button[aria-pressed=true] .name-num{background:none;color:inherit}
+}

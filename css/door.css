@@ -1,0 +1,77 @@
+/* The tab "door". Rules here are scoped under #panel-door or use
+   classes that start with "door-" (see base.css for the shared classes). */
+
+/* Under the guide: what a bolt (閂) is, and the link to card 01 of 座学
+   (on a line of its own, 44px tall to tap). */
+#panel-door .door-bolt-note{margin:0;font-size:.9375rem;line-height:1.55;max-width:760px;width:100%;justify-self:center}
+#panel-door .door-bolt-link{display:flex;align-items:center;width:fit-content;max-width:100%;min-height:44px;color:var(--accent);font-weight:700}
+
+/* The size of the figures: the front view keeps its room for the names;
+   the plans and the section stay smaller on wide screens. */
+#panel-door .card>.door-front-stage{max-width:540px}
+#panel-door .card>.door-plan-stage{max-width:440px}
+#panel-door .card>.door-edge-stage{max-width:420px}
+
+/* Parts of a figure switched on and off with a class (the place where the
+   closed door was, the ring where the door hits the stop). */
+#panel-door .door-off{display:none}
+
+/* Card 3: the door is dragged by the round mark or the band round the
+   board; elsewhere the figure lets the page scroll and zoom. */
+#door-plan{touch-action:pan-y pinch-zoom;-webkit-user-select:none;user-select:none}
+#door-plan [data-door-drag],#door-plan [data-door-drag] *{touch-action:none;cursor:grab}
+#door-plan.is-dragging,#door-plan.is-dragging [data-door-drag],#door-plan.is-dragging [data-door-drag] *{cursor:grabbing}
+
+/* Card 5: the viewer and the texts fade out while the figure turns. */
+#panel-door .door-fade{transition:opacity .15s}
+#panel-door .door-turning .door-fade{opacity:0}
+/* Card 4, the half turn the first time its plan comes into sight: while
+   the plan stands the way up of cards 2 and 3, only its caption, the
+   spaces and the tag show (the person, the side and the hinges come with
+   the plan of card 4 once it has turned). The texts fade out during the
+   turn, as in card 5. */
+#panel-door .door-intro [data-part="viewer"],#panel-door .door-intro [data-part="viewer-left"],#panel-door .door-intro [data-part="viewer-right"],
+#panel-door .door-intro [data-part="viewpoint"],#panel-door .door-intro [data-part="hinge-text"]{visibility:hidden}
+
+/* Names in the front view of card 1. On narrow screens only the chosen
+   name is drawn, and numbers stand for the other parts (the name buttons
+   carry the same numbers); wide screens and print show all the names.
+   The section of card 6 shows all its names at every width. */
+#door-front-view .door-num{display:none}
+@media screen and (max-width:539.98px){
+  #door-front-view .door-name:not(.is-picked){display:none}
+  #door-front-view .door-num:not(.is-picked){display:inline}
+}
+@media screen and (min-width:540px){#door-m1-names .name-num{display:none}}
+@media print{#door-m1-names .name-num{display:none}}
+
+/* On a short phone screen the front view of card 1 is held to a width
+   that leaves room for its result and its names below it (the shape of
+   the figure never changes; 250px keeps its smallest text at 11px). */
+@media screen and (max-width:539.98px){
+  #panel-door #card-door-front,#panel-door #card-door-edge{gap:.4rem}
+  #panel-door .card>.door-front-stage{width:min(100%,max(250px,calc((100svh - 356px) * 1.2)))}
+}
+/* Card 6: its nine names in three columns on a phone wide enough for
+   them (from 24rem, the longest piece of a name, （じょうばこ）, fits whole
+   in a column and every button stays 44px tall), so that the figure, the
+   result and the name pressed fit on one screen. Below that, two columns. */
+@media screen and (min-width:24rem) and (max-width:599.98px){
+  #door-m6-names{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+
+/* The four combinations: the grid of four plans and its two lines. */
+#panel-door .door-four{min-width:0}
+
+/* Forced colors: the figures stay on white paper (base.css), so the door
+   keeps its dark outline (heavier) and the system color marks what can be
+   dragged and where the door hits the stop. */
+@media(forced-colors:active){
+  #panel-door .door-board{stroke-width:3.4}
+  #panel-door .door-grip circle:not([data-hit]){stroke:Highlight;stroke-width:2.2}
+  #panel-door .door-grip circle:last-child{fill:Highlight}
+  #panel-door .door-hit{stroke:Highlight;stroke-width:4}
+}
+@media print{
+  #panel-door .card>.door-front-stage,#panel-door .card>.door-plan-stage,#panel-door .card>.door-edge-stage{max-width:480px}
+}
