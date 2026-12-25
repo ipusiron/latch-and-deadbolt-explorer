@@ -6,10 +6,11 @@
 // above the shoulders, drawn upright, in the plans of the handing (cards 4
 // and 5, the four combinations, 座学03) and in 座学15, clear of every word.
 // And the half turn of card 4 (an outswing door) the first time its plan
-// comes into sight: from the way up of cards 2 and 3 to its own, once.
+// comes into sight: from the way up of cards 2 and 3 to its own, once; and
+// the button もう一度回す on the plan, which shows it again at each press.
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { boot, load, svgIn, copy } = require('./harness.cjs');
+const { boot, load, svgIn, copy, read } = require('./harness.cjs');
 
 const num = (node, name) => Number(node.getAttribute(name));
 const rectOf = r => [num(r, 'x'), num(r, 'y'), num(r, 'x') + num(r, 'width'), num(r, 'y') + num(r, 'height')];
@@ -660,6 +661,347 @@ test('card 4 with ゆっくり: the hold and the half turn take three times as l
   assert.deepEqual([turnOf(a), turnOf(b)], [180, 180]);
   // Halfway through the turn: the same picture at three times the time
   // (270 degrees: it turns clockwise, from 180 to 360).
+  quick.tick(566);
+  slow.tick(1666);
+  assert.deepEqual([a.classList.contains('door-turning'), b.classList.contains('door-turning')], [true, true]);
+  assert.ok(Math.abs(turnOf(a) - 270) < 0.5 && Math.abs(turnOf(b) - 270) < 0.5, turnOf(a) + ' ' + turnOf(b));
+  quick.tick(500);
+  assert.equal(atRest(a), true);
+  slow.tick(500);
+  assert.equal(b.classList.contains('door-turning'), true);
+  slow.tick(1000);
+  assert.equal(atRest(b), true);
+  assert.deepEqual(copy(quick.errors.concat(slow.errors)), []);
+});
+
+// ---- Card 4: the button もう一度回す on the plan, the half turn again.
+
+const REPLAY = 'door-m4-replay';
+// The button, as plain values.
+function replayFacts(page) {
+  const b = page.need(REPLAY), stage = b.closest('.stage');
+  return {
+    text: b.textContent, name: b.getAttribute('aria-label'), type: b.getAttribute('type'), cls: b.getAttribute('class'),
+    replay: b.hasAttribute('data-replay'), hidden: Boolean(b.hidden), card: b.closest('.card') ? b.closest('.card').id : null,
+    // In the frame of the plan of card 4, after the figure (read after it).
+    onPlan: Boolean(stage) && stage.querySelector('svg') === page.need('door-hinge-plan') && stage.children.indexOf(b) === stage.children.length - 1,
+    // Not one of the controls of the card (the card keeps its two radio buttons).
+    inControl: Boolean(b.closest('.radio-row, .controls, .btn-row, .names, .slider'))
+  };
+}
+// What the press must leave as it is: the state, the results, the names
+// read aloud, the live regions.
+function cardFour(page) {
+  const svg = page.need('door-hinge-plan');
+  return {
+    result: page.text('door-m4-result'), live: page.attr('door-m4-result-live', 'aria-live'), said: said(svg),
+    hinges: ['door-m4-right', 'door-m4-left'].map(id => page.attr(id, 'aria-checked')),
+    swings: ['door-m2-out', 'door-m2-in'].map(id => page.attr(id, 'aria-checked')),
+    hinge: svg.querySelector('[data-part="hinge"]').getAttribute('data-hinge'),
+    view: page.text('door-m5-result'),
+    lives: page.need('panel-door').querySelectorAll('[aria-live], [role="status"]').length
+  };
+}
+// The result of card 4 wholly under the screen (800px high), the tabs at
+// the top, anything else in sight.
+const resultBelow = node => {
+  const box = (top, bottom) => ({ top, bottom, left: 0, right: 390, width: 390, height: bottom - top, x: 0, y: top });
+  if (node.classList && node.classList.contains('tabs')) return box(0, 52);
+  if (node.classList && node.classList.contains('result') && node.closest('#card-door-hinge')) return box(900, 990);
+  return null;
+};
+
+test('card 4: the button もう一度回す lies on the plan of a door that opens outward (not one that opens inward); its name read aloud holds its words and says what turns, from where', () => {
+  const words = { ja: ['もう一度回す', '2・3の図の向きから、図をもう一度回す'], en: ['Replay', 'Replay the turn from the way up of cards 2 and 3'] };
+  for (const lang of ['ja', 'en']) {
+    const page = boot({ lang, hash: '#door', reduce: false });
+    const f = replayFacts(page);
+    assert.deepEqual([f.text, f.name], words[lang], lang);
+    assert.equal(f.name.includes(f.text), true, lang);
+    assert.deepEqual([f.type, f.cls, f.replay, f.card, f.onPlan, f.inControl, f.hidden], ['button', 'door-replay', true, 'card-door-hinge', true, false, false], lang);
+    // A door that opens inward does not turn: no button. It stays hidden
+    // when the page is built again in the other language, and comes back
+    // with a door that opens outward.
+    page.click('door-m2-in');
+    page.settle();
+    assert.equal(page.need(REPLAY).hidden, true, lang);
+    page.click('language');
+    assert.equal(page.need(REPLAY).hidden, true, lang);
+    page.click('door-m2-out');
+    page.settle();
+    assert.equal(page.need(REPLAY).hidden, false, lang);
+    assert.deepEqual(copy(page.errors), [], lang);
+  }
+  // Opened on an inward door (the scene of card 4), and in the first state
+  // of an outward door (the scene of card 5).
+  const inward = boot({ lang: 'ja', hash: '#handing-in-right', reduce: false });
+  assert.equal(inward.need(REPLAY).hidden, true);
+  const outward = boot({ lang: 'en', hash: '#door-view-start', reduce: false });
+  assert.equal(outward.need(REPLAY).hidden, false);
+  assert.deepEqual(copy(inward.errors.concat(outward.errors)), []);
+});
+
+test('card 4: a press on もう一度回す shows the half turn again: the way up of cards 2 and 3, 0.7 s still, half round clockwise in 0.9 s, the plan of card 4; nothing else changes, the focus stays on the button, the page does not scroll', () => {
+  for (const lang of ['ja', 'en']) {
+    for (const hinge of ['right', 'left']) {
+      const where = lang + ' ' + hinge;
+      const page = boot({ lang, hash: '#door', reduce: false, inject: watcher, height: 800, rect: resultBelow });
+      if (hinge === 'left') page.click('door-m4-left');
+      page.settle();
+      const svg = page.need('door-hinge-plan');
+      const before = cardFour(page), scrolled = page.scrolled.length;
+      page.need(REPLAY).focus();
+      page.click(REPLAY);
+      // At once: the way up of cards 2 and 3 (the outside at the top, the
+      // tag on one line; the person, the side and the hinges hidden by the
+      // class), read aloud as the plan of card 4 all the same.
+      assert.deepEqual([svg.classList.contains('door-intro'), svg.classList.contains('door-turning'), turnOf(svg), topSpace(svg)], [true, false, 180, 'outside'], where);
+      assert.equal(svg.querySelector('[data-part="orient"]').getAttribute('data-turned'), 'false', where);
+      assert.deepEqual(copy(said(svg)), copy(before.said), where);
+      assert.equal(page.window.LatchUI.playing(), 1, where);
+      // Still for 0.7 s.
+      page.tick(600);
+      assert.deepEqual([turnOf(svg), svg.classList.contains('door-turning')], [180, false], where);
+      // Then half round clockwise: 270 degrees halfway through the turn (1.15 s).
+      page.tick(566);
+      assert.equal(svg.classList.contains('door-turning'), true, where);
+      assert.ok(Math.abs(turnOf(svg) - 270) < 0.5, where + ' ' + turnOf(svg));
+      assert.deepEqual(copy(said(svg)), copy(before.said), where);
+      // Still turning just before 1.6 s, ended at 1.7 s: the plan of card 4.
+      page.tick(400);
+      assert.equal(svg.classList.contains('door-turning'), true, where);
+      page.tick(134);
+      assert.equal(atRest(svg), true, where);
+      assert.equal(page.window.LatchUI.playing(), 0, where);
+      // Nothing else changed: the state, the results, the names read aloud,
+      // the live regions (nothing is announced). The focus stayed on the
+      // button, and nothing was scrolled into sight.
+      assert.deepEqual(copy(cardFour(page)), copy(before), where);
+      assert.equal(page.active.id, REPLAY, where);
+      page.settle();
+      assert.equal(page.scrolled.length, scrolled, where);
+      assert.deepEqual(copy(page.errors), [], where);
+    }
+  }
+});
+
+test('card 4: もう一度回す can be pressed again and again; pressed while the plan is still or turning, it starts again from the way up of cards 2 and 3', () => {
+  const page = boot({ lang: 'ja', hash: '#door', reduce: false });
+  const svg = page.need('door-hinge-plan');
+  for (const at of [300, 1000]) {
+    page.click(REPLAY);
+    page.tick(at);
+    assert.equal(svg.classList.contains('door-turning'), at > 700, String(at));
+    page.click(REPLAY);
+    // Back to the start: the way up of cards 2 and 3, one movement (not two).
+    assert.deepEqual([svg.classList.contains('door-intro'), svg.classList.contains('door-turning'), turnOf(svg), topSpace(svg)], [true, false, 180, 'outside'], String(at));
+    assert.equal(page.window.LatchUI.playing(), 1, String(at));
+    // The whole time again: still 0.6 s after the second press, turning at 1.15 s.
+    page.tick(600);
+    assert.deepEqual([turnOf(svg), svg.classList.contains('door-turning')], [180, false], String(at));
+    page.tick(566);
+    assert.equal(svg.classList.contains('door-turning'), true, String(at));
+    assert.ok(Math.abs(turnOf(svg) - 270) < 0.5, String(at));
+    page.settle();
+    assert.equal(atRest(svg), true, String(at));
+    assert.equal(page.window.LatchUI.playing(), 0, String(at));
+  }
+  // Once it has ended, each press turns it again.
+  for (let i = 0; i < 3; i += 1) {
+    page.click(REPLAY);
+    assert.equal(svg.classList.contains('door-intro'), true, String(i));
+    page.settle();
+    assert.equal(atRest(svg), true, String(i));
+  }
+  assert.deepEqual(copy(page.errors), []);
+});
+
+test('card 4: もう一度回す before or during the first half turn gives the first one up: never two half turns at once, and none by itself afterwards', () => {
+  // Before: the plan half in sight, waiting the way up of cards 2 and 3.
+  const waiting = boot({ lang: 'ja', hash: '#door', reduce: false, inject: watcher });
+  const plan = waiting.need('door-hinge-plan');
+  sightAt(waiting, 0.3);
+  assert.deepEqual([plan.classList.contains('door-intro'), waiting.window.LatchUI.playing()], [true, 0]);
+  waiting.click(REPLAY);
+  assert.equal(waiting.window.LatchUI.playing(), 1);
+  // Far enough in sight for the first half turn: it does not start.
+  inSight(waiting);
+  assert.equal(waiting.window.LatchUI.playing(), 1);
+  waiting.tick(600);
+  assert.deepEqual([turnOf(plan), plan.classList.contains('door-turning')], [180, false]);
+  waiting.settle();
+  assert.equal(atRest(plan), true);
+  sightAt(waiting, 0);
+  inSight(waiting);
+  assert.deepEqual([turning(plan), waiting.window.LatchUI.playing()], [false, 0]);
+  // While the first one holds or turns: the button starts its own from the start.
+  for (const at of [300, 1000]) {
+    const page = boot({ lang: 'en', hash: '#door', reduce: false, inject: watcher });
+    const svg = page.need('door-hinge-plan');
+    inSight(page);
+    page.tick(at);
+    page.click(REPLAY);
+    assert.deepEqual([svg.classList.contains('door-intro'), svg.classList.contains('door-turning'), turnOf(svg), page.window.LatchUI.playing()], [true, false, 180, 1], String(at));
+    page.tick(600);
+    assert.deepEqual([turnOf(svg), svg.classList.contains('door-turning')], [180, false], String(at));
+    page.settle();
+    assert.equal(atRest(svg), true, String(at));
+    // Out of sight and in again: no half turn by itself any more.
+    sightAt(page, 0);
+    inSight(page);
+    assert.deepEqual([turning(svg), page.window.LatchUI.playing()], [false, 0], String(at));
+    assert.deepEqual(copy(page.errors), [], String(at));
+  }
+  assert.deepEqual(copy(waiting.errors), []);
+});
+
+test('card 4: anything else pressed or changed while もう一度回す turns ends it at once with the plan of card 4; a new height alone does not', () => {
+  const numLink = page => page.document._fire(page.need('card-door-hinge').querySelector('a.num-link'), 'click', { button: 0, clientX: 0, clientY: 0 });
+  const ends = {
+    hinge: page => { page.click('door-m4-left'); },
+    'another card': page => { page.click('door-m1-door'); },
+    'round number': numLink,
+    fold: page => { page.click('door-four-summary'); },
+    scene: page => { page.hash('#door-front'); },
+    tab: page => { page.click('tab-latch'); },
+    language: page => { page.click('language'); },
+    theme: page => { page.click('theme'); },
+    slow: page => { page.click('slow'); },
+    help: page => { page.click('help-open'); },
+    beforeprint: page => { page.winEvent('beforeprint'); },
+    print: page => { page.window.matchMedia('print').listeners.forEach(fn => fn({ matches: true })); },
+    width: page => { page.window.innerWidth = 600; page.winEvent('resize'); },
+    reduce: page => { page.env.reduce = true; page.window.matchMedia('(prefers-reduced-motion: reduce)').listeners.forEach(fn => fn({ matches: true })); }
+  };
+  for (const [what, end] of Object.entries(ends)) {
+    for (const at of [300, 1000]) {
+      const page = boot({ lang: 'ja', hash: '#door', reduce: false, inject: watcher });
+      page.click(REPLAY);
+      page.tick(at);
+      end(page);
+      const svg = page.need('door-hinge-plan');
+      assert.equal(atRest(svg), true, what + ' at ' + at);
+      assert.equal(page.window.LatchUI.playing(), 0, what + ' at ' + at);
+      // The button still turns it again (not with reduced motion, where it
+      // is not shown; not from another tab or under the help).
+      if (!['reduce', 'tab', 'help'].includes(what)) {
+        page.click(REPLAY);
+        assert.equal(page.need('door-hinge-plan').classList.contains('door-intro'), true, what);
+        page.settle();
+        assert.equal(atRest(page.need('door-hinge-plan')), true, what);
+      }
+      assert.deepEqual(copy(page.errors), [], what);
+    }
+  }
+  // Card 2 chooses inward: the half turn ends, the plan of an inward door
+  // (the outside at the top, never turned) and no button.
+  const swing = boot({ lang: 'ja', hash: '#door', reduce: false });
+  swing.click(REPLAY);
+  swing.tick(1000);
+  swing.click('door-m2-in');
+  const inward = swing.need('door-hinge-plan');
+  assert.deepEqual([turning(inward), turnOf(inward), topSpace(inward), swing.need(REPLAY).hidden], [false, 0, 'outside', true]);
+  swing.settle();
+  assert.equal(swing.window.LatchUI.playing(), 0);
+  // A new height alone (a phone hides its address bar as the page scrolls)
+  // does not end it.
+  const tall = boot({ lang: 'ja', hash: '#door', reduce: false });
+  tall.click(REPLAY);
+  tall.tick(1000);
+  tall.window.innerHeight = 700;
+  tall.winEvent('resize');
+  assert.equal(tall.need('door-hinge-plan').classList.contains('door-turning'), true);
+  tall.settle();
+  assert.equal(atRest(tall.need('door-hinge-plan')), true);
+  assert.deepEqual(copy(swing.errors.concat(tall.errors)), []);
+});
+
+test('card 4: the CSS lays もう一度回す on the plan under its band, and shows it neither with reduced motion nor in print; with forced colors it takes the system colors', () => {
+  const css = read('css/door.css');
+  // (The CSS is compared by true or false: a failure does not print the file.)
+  const has = re => re.test(css);
+  // In the frame of the plan, under the band (54 of the 354 units of the
+  // figure's height, 7 more below it) and centered at x = 225 of the 360.
+  assert.equal(has(/#panel-door #card-door-hinge>\.door-plan-stage\{position:relative;container:door-hinge-plan \/ inline-size\}/), true, 'the frame');
+  assert.equal(has(/#panel-door \.door-replay\{position:absolute;top:calc\(100% \* 61 \/ 354\);left:calc\(100% \* 225 \/ 360\);transform:translateX\(-50%\);[^}]*\}/), true, 'the place');
+  const page = boot({ lang: 'ja', hash: '#door', reduce: false });
+  assert.equal(page.attr('door-hinge-plan', 'viewBox'), '0 -54 360 354');
+  // Hidden for an inward door, not shown with reduced motion, not printed.
+  assert.equal(has(/#panel-door \.door-replay\[hidden\]\{display:none\}/), true, 'hidden');
+  assert.equal(has(/@media\(prefers-reduced-motion:reduce\)\{#panel-door \.door-replay\{display:none\}\}/), true, 'reduced motion');
+  // The rules in the last block of a media query (the blocks of several lines).
+  const block = start => { const i = css.lastIndexOf(start); return i < 0 ? '' : css.slice(i, css.indexOf('\n}', i)); };
+  assert.equal(/#panel-door \.door-replay\{display:none!important\}/.test(block('@media print{\n')), true, 'print');
+  // The figure keeps its colors with forced colors; the button does not.
+  assert.equal(/#panel-door \.door-replay\{forced-color-adjust:auto\}/.test(block('@media(forced-colors:active){\n')), true, 'forced colors');
+  // With reduced motion a press would move nothing (the button is not shown there).
+  const still = boot({ lang: 'ja', hash: '#door', reduce: true });
+  still.click(REPLAY);
+  assert.deepEqual([atRest(still.need('door-hinge-plan')), still.window.LatchUI.playing()], [true, 0]);
+  assert.deepEqual(copy(page.errors.concat(still.errors)), []);
+});
+
+// Larger text (a reader's own font size): the button grows with the text
+// (rem), the plan and its names only with the width of the figure, so on a
+// narrow figure the button would cover the caption and the name of the
+// space at the top (室内, which tells the way up). The frame of the plan of
+// card 4 is a container: narrower than 14.5rem (Japanese) or 16.2rem
+// (English, whose caption and name are longer), the button stands under
+// the plan in the middle of the frame. Only its place and margins change,
+// so hidden, reduced motion and print still keep it out. At the default
+// size (16px) the frame is 16.25rem or wider (260px at a 300px screen),
+// so the button stays on the plan there. (Measured in three browsers at
+// 16 to 32px; scripts/capture-panels.py checks it: replay_large.)
+test('card 4: with larger text, もう一度回す leaves a plan too narrow for it and stands under it, in the middle of the frame; at the default size it stays on the plan', () => {
+  const css = read('css/door.css');
+  const block = start => { const i = css.indexOf(start); return i < 0 ? '' : css.slice(i, css.indexOf('\n}', i)); };
+  const ja = block('@container door-hinge-plan (max-width:14.5rem){'), en = block('@container door-hinge-plan (max-width:16.2rem){');
+  assert.equal(/#panel-door #card-door-hinge>\.door-plan-stage\{position:relative;container:door-hinge-plan \/ inline-size\}/.test(css), true, 'the container');
+  assert.equal(/#panel-door \.door-replay\{position:relative;top:auto;left:50%;margin:\.4rem 0 \.5rem;vertical-align:top\}/.test(ja), true, 'Japanese');
+  assert.equal(/#panel-door \.door-replay:lang\(en\)\{position:relative;top:auto;left:50%;margin:\.4rem 0 \.5rem;vertical-align:top\}/.test(en), true, 'English');
+  // After the rule that lays it on the plan (the same weight wins by order);
+  // display is never set there (hidden, reduced motion and print keep it out).
+  assert.equal(css.indexOf('@container door-hinge-plan') > css.indexOf('#panel-door .door-replay{position:absolute'), true, 'order');
+  assert.equal(/display/.test(ja + en), false, 'display');
+  // Under 16.25rem, the frame at the default size on a 300px screen
+  // (300 - 2 x 6 of the page - 2 x 12 of the card - 2 x 1 of the card's
+  // border - 2 x 1 of the frame's border = 260px).
+  const limits = [...css.matchAll(/@container door-hinge-plan \(max-width:([\d.]+)rem\)/g)].map(m => Number(m[1]));
+  assert.deepEqual(limits, [14.5, 16.2]);
+  assert.equal(limits.every(v => v < 260 / 16), true);
+  // The button lies in the frame, after the drawing (it flows under it there).
+  const page = boot({ lang: 'ja', hash: '#door', reduce: false });
+  const stage = page.need('door-hinge-plan').parentNode;
+  assert.deepEqual(stage.children.map(n => n.localName + (n.id ? '#' + n.id : '')), ['svg#door-hinge-plan', 'button#' + REPLAY]);
+  assert.deepEqual(copy(page.errors), []);
+});
+
+test('card 4 without IntersectionObserver (an older browser): もう一度回す still shows the half turn', () => {
+  const page = boot({ lang: 'en', hash: '#door', reduce: false });
+  assert.equal(typeof page.window.IntersectionObserver, 'undefined');
+  const svg = page.need('door-hinge-plan');
+  assert.equal(atRest(svg), true);
+  page.click(REPLAY);
+  assert.deepEqual([svg.classList.contains('door-intro'), turnOf(svg), page.window.LatchUI.playing()], [true, 180, 1]);
+  page.tick(1166);
+  assert.equal(svg.classList.contains('door-turning'), true);
+  assert.ok(Math.abs(turnOf(svg) - 270) < 0.5, String(turnOf(svg)));
+  page.settle();
+  assert.equal(atRest(svg), true);
+  assert.deepEqual(copy(page.errors), []);
+});
+
+test('card 4 with ゆっくり: the half turn of もう一度回す takes three times as long, through the same pictures', () => {
+  const quick = boot({ lang: 'ja', hash: '#door', reduce: false });
+  const slow = boot({ lang: 'ja', hash: '#door', reduce: false });
+  slow.click('slow');
+  quick.click(REPLAY);
+  slow.click(REPLAY);
+  const a = quick.need('door-hinge-plan'), b = slow.need('door-hinge-plan');
+  // 0.7 s still, then 0.9 s; with ゆっくり 2.1 s, then 2.7 s.
+  quick.tick(600);
+  slow.tick(1800);
+  assert.deepEqual([turnOf(a), turnOf(b), a.classList.contains('door-turning'), b.classList.contains('door-turning')], [180, 180, false, false]);
   quick.tick(566);
   slow.tick(1666);
   assert.deepEqual([a.classList.contains('door-turning'), b.classList.contains('door-turning')], [true, true]);

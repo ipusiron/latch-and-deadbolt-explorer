@@ -273,6 +273,111 @@ test('card 2: the swing, its result, and 結果の説明・よい点・困る点
   assert.deepEqual(copy(page.errors), []);
 });
 
+// Card 2: why its plan shows the door stop on both jambs. The stop runs
+// along three sides of the frame (上枠 and the two 縦枠, named as parts of
+// 戸枠); seen from above, only the two side pieces show.
+const STOPS = {
+  ja: '戸当たりは、戸枠の上枠（うわわく）と左右の縦枠の3方にあります。真上から見たこの図では、左右の2か所に見えます。',
+  en: 'The door stop runs along the top and both sides of the frame. Seen from above, it shows on both sides.'
+};
+test('card 2: right under the frame of its plan, outside it, the note that the door stop is on three sides of the frame and shows on both sides from above', () => {
+  for (const lang of ['ja', 'en']) {
+    const page = boot({ lang });
+    const card = page.need('card-door-swing'), note = page.need('door-m2-stops');
+    // In the flow of the card: right after the frame of the figure (read
+    // after it), before the radio buttons; not inside the frame nor the
+    // figure (the figure saved for print stays as it was).
+    const kids = card.children.map(n => n.id || n.className.split(' ')[0]);
+    assert.deepEqual(kids.slice(kids.indexOf('stage'), kids.indexOf('stage') + 3), ['stage', 'door-m2-stops', 'door-m2-swing'], lang + ' ' + kids.join(','));
+    assert.equal(note.localName, 'p', lang);
+    assert.equal(note.className, 'note door-m2-stops', lang);
+    assert.equal(note.closest('.stage') === null, true, lang);
+    assert.equal(note.textContent, STOPS[lang], lang);
+    // The figure says nothing more than before.
+    assert.equal(page.$('door-swing-plan').textContent.includes(lang === 'ja' ? '3方' : 'three sides'), false, lang);
+    assert.equal(page.$('door-swing-plan').textContent.includes(lang === 'ja' ? '上枠' : 'both sides of the frame'), false, lang);
+    // The plan does show the stop on both jambs, as the note says: one on
+    // the jamb of the hinges, one on the jamb of the lock.
+    const stops = page.$('door-swing-plan').querySelectorAll('[data-part="door-stop"] rect');
+    assert.equal(stops.length, 2, lang);
+    const xs = stops.map(r => Number(r.getAttribute('x'))).sort((a, b) => a - b);
+    const jambs = page.$('door-swing-plan').querySelectorAll('[data-part="frame"]').map(r => Number(r.getAttribute('x'))).sort((a, b) => a - b);
+    assert.equal(xs[0] < 180 && xs[1] > 180 && jambs.length === 2 && jambs[0] < 180 && jambs[1] > 180, true, lang + ' ' + xs + ' ' + jambs);
+    assert.deepEqual(copy(page.errors), [], lang);
+  }
+  const ja = boot({ lang: 'ja' }), note = ja.need('door-m2-stops');
+  // The words of the tool: 戸当たり, 戸枠 (上枠 and 縦枠 named as its parts,
+  // with the reading of 上枠), 扉 (no ドア), two sentences of one comma each,
+  // no brackets in brackets, and the reading and the counts never broken.
+  assert.equal(STOPS.ja.split('。').filter(Boolean).length, 2);
+  assert.equal(STOPS.ja.split('。').filter(Boolean).every(s => (s.match(/、/g) || []).length <= 1), true);
+  assert.equal(/（[^）]*（/.test(STOPS.ja), false);
+  assert.equal(/ドア|戸当り|境目/.test(STOPS.ja), false);
+  assert.equal(STOPS.ja.replace('戸枠の上枠（うわわく）と左右の縦枠', '').replace(/戸枠/g, '').includes('枠'), false);
+  assert.deepEqual(note.querySelectorAll('.nowrap').map(n => n.textContent), ['上枠（うわわく）', '縦枠', '3方', '2か所']);
+  // In English, the word of the tool (door stop), and no Japanese.
+  assert.equal(STOPS.en.includes('door stop'), true);
+  assert.equal(/[ぁ-んァ-ヶ一-龠、。（）]/.test(STOPS.en), false);
+  // A fact about the frame only: nothing on the gap round the stop, tools,
+  // ways in or makers (the things the tool does not show).
+  for (const t of [STOPS.ja, STOPS.en]) assert.equal(/隙間|差し込|道具|届|すり抜|gap|tool|insert|reach|slip/i.test(t), false, t);
+  // As wide as the figure, right under its frame, in the quieter color.
+  const css = read('css/door.css');
+  assert.equal(/#panel-door \.card>\.door-plan-stage\{max-width:440px\}/.test(css), true);
+  assert.equal(/#panel-door \.door-m2-stops\{width:100%;max-width:440px;justify-self:center;margin-top:-\.3rem;color:var\(--muted\)\}/.test(css), true);
+  assert.deepEqual(copy(ja.errors), []);
+});
+
+// Names in brackets: the reading of a name (蝶番（ちょうつがい）) never
+// breaks inside its brackets, and the line breaks only before them (no
+// line starts with the closing bracket). Card 1 numbers its names on narrow
+// screens: there the number stands at the start of the first line and a
+// second line starts under it, so that the longest reading, （ちょうつがい）
+// (8 full-width characters, 104px at 13px), has the whole width of the
+// button at 320px (it had 95px right of the number).
+test('names: a reading in brackets never breaks inside, the line breaks only before it; card 1 on narrow screens gives the reading the whole button', () => {
+  const page = boot({ lang: 'ja' });
+  for (const id of C.TAB_IDS) page.click('tab-' + id);
+  let readings = 0;
+  for (const button of page.document.getElementById('app').querySelectorAll('.name-button')) {
+    const textNode = button.querySelector('.name-text'), words = textNode.textContent;
+    for (const m of words.matchAll(/（[^（）]*）/g)) {
+      readings += 1;
+      const kept = textNode.querySelectorAll('.nowrap').map(n => n.textContent);
+      assert.equal(kept.includes(m[0]), true, button.id + ' ' + m[0]);
+      // A place to break right before the brackets (the <wbr> of |).
+      const html = textNode.innerHTML, at = html.indexOf('<span class="nowrap">' + m[0] + '</span>');
+      assert.equal(at > 0 && html.slice(0, at).endsWith('<wbr>'), true, button.id + ' ' + html);
+    }
+  }
+  // 蝶番・吊元・戸先 (card 1), 木口・錠箱・受座・箱受 (card 6), 連動部 twice (card 2 of the bolt tabs).
+  assert.equal(readings, 9);
+  assert.equal(page.need('door-m1-hinge').querySelector('.name-text').innerHTML, '蝶番<wbr><span class="nowrap">（ちょうつがい）</span>');
+  assert.equal(page.need('door-m1-hinge-side').querySelector('.name-text').innerHTML, '吊元<wbr><span class="nowrap">（つりもと）</span>');
+  // Card 1, where its names carry numbers (screens under 540px): one grid
+  // cell for the number and the words, the number at the start of the first
+  // line (as tall as the line), the words 1.6rem in (the width of the
+  // number and the gap of the button), a second line from the left.
+  const base = read('css/base.css'), css = read('css/door.css');
+  const width = /\.name-num\{[^}]*width:([\d.]+)rem/.exec(base), gap = /\.name-button\{[^}]*gap:([\d.]+)rem/.exec(base);
+  const font = /\.name-text\{[^}]*font-size:([\d.]+)rem;line-height:([\d.]+)/.exec(base);
+  assert.deepEqual([width && width[1], gap && gap[1], font && font[1], font && font[2]], ['1.25', '.35', '.8125', '1.3']);
+  const narrow = css.split('@media screen and (max-width:539.98px){').slice(1).map(s => s.slice(0, s.indexOf('\n}'))).find(s => s.includes('#door-m1-names')) || '';
+  assert.equal(narrow.includes('#door-m1-names .name-button{display:grid;grid-template-columns:minmax(0,1fr);align-content:center}'), true);
+  assert.equal(narrow.includes('#door-m1-names .name-num,#door-m1-names .name-text{grid-area:1 / 1}'), true);
+  assert.equal(narrow.includes('#door-m1-names .name-num{align-self:start;justify-self:start;margin-block:calc((.8125rem * 1.3 - 1.25rem) / 2)}'), true);
+  assert.equal(narrow.includes('#door-m1-names .name-text{text-indent:1.6rem}'), true);
+  assert.equal(Math.abs(Number(width[1]) + Number(gap[1]) - 1.6) < 1e-9, true);
+  // The browser check of the layout looks for such breaks in every tab
+  // (scripts/capture-panels.py: breaks), and the READMEs and CLAUDE.md say so.
+  const panels = read('scripts/capture-panels.py');
+  assert.equal(['  breaks ', 'out.breaks.push', "result['breaks']", "'breaks', 'errors'"].every(s => panels.includes(s)), true);
+  assert.equal(read('README.md').includes('括弧の中で折れ'), true);
+  assert.equal(read('README.en.md').includes('break inside the brackets'), true);
+  assert.equal(read('CLAUDE.md').includes('`breaks`'), true);
+  assert.deepEqual(copy(page.errors), []);
+});
+
 test('card 2 moves: closes (0.4 s), the hinges and the stop fade in on the other side with the door shut, opens (0.8 s); pressed again it goes on from there', () => {
   const page = boot({ lang: 'ja' });
   page.click('door-m2-in');
@@ -764,11 +869,19 @@ test('E2: the door touches the stop when shut; hinges on the opening side, stop 
     const wall = 150, up = Number(hinge.getAttribute('cy')) < wall;
     assert.equal(up, swing === 'out');
     for (const r of stops.querySelectorAll('rect')) assert.equal(Number(r.getAttribute('y')) + Number(r.getAttribute('height')) / 2 < wall, swing === 'in');
-    // The end of the arc at 90 degrees is on the opening side.
+    // The end of the arc at 90 degrees is on the opening side: the tip of
+    // its head is where the lock side of the door is at 90 degrees (across
+    // from the pin of the hinges), and the arc stops at the base of the
+    // head, on the circle round the pin.
     const d = svg.querySelector('[data-part="swing-arc"] path').getAttribute('d').trim().split(/\s+/);
-    const endY = Number(d.at(-1));
+    const tip = svg.querySelector('[data-part="swing-arc"] polygon').getAttribute('points').trim().split(/\s+/)[0].split(',').map(Number);
+    const endX = Number(d.at(-2)), endY = Number(d.at(-1));
     assert.equal(endY < wall, swing === 'out');
-    assert.ok(Math.abs(Number(d.at(-2)) - g.hx) < 0.01);
+    assert.equal(tip[1] < wall, swing === 'out');
+    assert.ok(Math.abs(tip[0] - g.hx) < 0.01);
+    assert.ok(Math.abs(tip[1] - (g.hy + g.sign * g.U)) < 0.01);
+    assert.ok(Math.abs(Math.hypot(endX - g.hx, endY - g.hy) - g.U) < 0.02);
+    assert.ok(endX > g.hx + 5, 'the arc stops before the tip');
     // The place of the closed door shows only while the door is open; the ring only when blocked.
     assert.equal(off(svg.querySelector('[data-part="closed-position"]')), true);
     assert.equal(off(svg.querySelector('[data-part="hit-mark"]')), true);
@@ -798,7 +911,7 @@ test('E2 in card 2 has no drag mark; E2 and E3 use flat fills, no gradients, no 
 test('black and white: the wall, the door and the frame differ by fill or pattern; the dotted lines differ from the lock case', () => {
   const page = boot({ lang: 'ja' });
   const D = page.window.LatchDiagrams;
-  for (const id of ['door-plan', 'door-hinge-plan', 'door-front-view']) {
+  for (const id of ['door-plan', 'door-hinge-plan']) {
     const svg = page.$(id);
     const fillOf = part => svg.querySelector('[data-part="' + part + '"]').getAttribute('fill');
     const wall = fillOf('wall'), door = fillOf('door'), frame = fillOf('frame');
@@ -808,6 +921,11 @@ test('black and white: the wall, the door and the frame differ by fill or patter
     if (/^#/.test(door)) assert.ok(Math.abs(D.luma(door) - D.luma(wall)) >= 40, id);
     else assert.match(door, /pattern-grain\)$/);
   }
+  // The front view of card 1 has no wall (see the tests of E1): its door
+  // and its frame differ by pattern.
+  const front = page.$('door-front-view');
+  assert.match(front.querySelector('[data-part="door"]').getAttribute('fill'), /pattern-grain\)$/);
+  assert.match(front.querySelector('[data-part="frame"]').getAttribute('fill'), /pattern-hatch\)$/);
   const svg = page.$('door-plan');
   assert.equal(svg.querySelector('[data-part="swing-arc"] path').getAttribute('stroke-dasharray'), D.LINE.before.dash);
   assert.equal(svg.querySelector('[data-part="closed-position"]').getAttribute('stroke-dasharray'), D.LINE.before.dash);
@@ -1094,24 +1212,26 @@ test('E1: the cylinder and the thumbturn are under the handle, as the deadbolt i
     for (let x = F.rose.x; x <= F.rose.x + F.lever; x += 2) assert.ok(near([x, F.rose.y], a, b) > 5, 'clear of the lever at ' + x);
   }
   assert.ok(Math.hypot(pts.at(-1)[0] - F.cylinder.x, pts.at(-1)[1] - F.cylinder.y) <= F.cylinder.r + 1, 'it ends on the cylinder');
-  // The names on the room side start right of the wall, as those on the
-  // outside end left of it (they no longer start on the band of the wall);
-  // in English they start 3 units out (the white edging of the letters stays
-  // off the edge of the wall), and the thumbturn is one word in one line,
-  // fitted to the room up to the edge of the figure.
-  const roomWall = svg.querySelector('[data-part="wall"][data-side="room"]');
-  const wallRight = Number(roomWall.getAttribute('x')) + Number(roomWall.getAttribute('width'));
+  // The names on the room side start right of the frame, as those on the
+  // outside end left of it: with their white edging (2 units), clear of the
+  // line of the frame (0.7 units each way) by 3 units or more. In English
+  // they start 2 units further out, and the thumbturn is one word in one
+  // line, fitted to the room up to the edge of the figure.
+  const frameOf = (s, side) => s.querySelector('[data-part="frame"][data-side="' + side + '"]');
+  const roomFrame = frameOf(svg, 'room'), outFrame = frameOf(svg, 'outside');
+  const frameRight = num(roomFrame, 'x') + num(roomFrame, 'width'), frameLeft = num(outFrame, 'x');
   for (const part of ['handle', 'thumbturn']) {
-    for (const t of svg.querySelectorAll('.door-name[data-name="' + part + '"][data-side="room"] text')) assert.ok(Number(t.getAttribute('x')) > wallRight, part);
+    for (const t of svg.querySelectorAll('.door-name[data-name="' + part + '"][data-side="room"] text')) assert.ok(num(t, 'x') - 2 >= frameRight + 0.7 + 3, part);
   }
+  for (const t of svg.querySelectorAll('.door-name[data-side="outside"] text[text-anchor="end"]')) assert.ok(num(t, 'x') + 2 <= frameLeft - 0.7 - 1, t.textContent + ' ends left of the frame');
   const en = boot({ lang: 'en' });
   const enTurn = en.$('door-front-view').querySelectorAll('.door-name[data-name="thumbturn"][data-side="room"] text');
   assert.deepEqual(enTurn.map(t => t.textContent), ['Thumbturn']);
   assert.equal(enTurn[0].getAttribute('lengthAdjust'), 'spacingAndGlyphs');
   assert.equal(Number(enTurn[0].getAttribute('font-size')), 16);
   for (const t of en.$('door-front-view').querySelectorAll('.door-name[data-side="room"][data-name="handle"] text, .door-name[data-side="room"][data-name="thumbturn"] text')) {
-    const x = Number(t.getAttribute('x')), w = Number(t.getAttribute('textLength')) || en.window.LatchDiagrams.measure(t.textContent, 16);
-    assert.ok(x - 2 > wallRight + 0.7, t.textContent + ' clear of the edge of the wall');
+    const x = num(t, 'x'), w = num(t, 'textLength') || en.window.LatchDiagrams.measure(t.textContent, 16);
+    assert.ok(x - 2 >= frameRight + 0.7 + 3, t.textContent + ' clear of the frame');
     assert.ok(x + w + 2 <= 360, t.textContent + ' with its white edging inside the figure');
   }
   // Every name stays inside the figure.
@@ -1151,12 +1271,261 @@ test('E1: the dark card of a chosen name never covers the chosen part (both lang
       const picked = svg.querySelectorAll('[data-part="picked"] path').filter((p, i) => i % 2 === 1).map(p => box(p.getAttribute('d')));
       assert.ok(picked.length, part);
       const areas = part === 'frame' ? picked.flatMap(b => [{ x0: b.x0, x1: b.x0 + 6, y0: b.y0, y1: b.y1 }, { x0: b.x1 - 6, x1: b.x1, y0: b.y0, y1: b.y1 }, { x0: b.x0, x1: b.x1, y0: b.y0, y1: b.y0 + 6 }]) : picked;
+      // Nor does it reach either frame (its line, 0.7 units each way, and the
+      // card's own line, 0.75): beside a long name (シリンダー, サムターン with
+      // full-width kana) the card is cut short, not moved over the frame.
+      const frames = svg.querySelectorAll('[data-part="frame"]').map(f => {
+        const x0 = Number(f.getAttribute('x')), y0 = Number(f.getAttribute('y'));
+        return { x0: x0 - 1.45, y0: y0 - 1.45, x1: x0 + Number(f.getAttribute('width')) + 1.45, y1: y0 + Number(f.getAttribute('height')) + 1.45 };
+      });
+      assert.equal(frames.length, 2);
       for (const card of svg.querySelectorAll('.door-name.is-picked rect')) {
         const r = { x0: Number(card.getAttribute('x')), y0: Number(card.getAttribute('y')) };
         r.x1 = r.x0 + Number(card.getAttribute('width')); r.y1 = r.y0 + Number(card.getAttribute('height'));
         for (const a of areas) assert.ok(!meets(r, a), lang + ' ' + part + ': the dark card is clear of the part');
+        for (const f of frames) assert.ok(!meets(r, f), lang + ' ' + part + ': the dark card is clear of the frame');
+        assert.ok(r.x0 >= 1 && r.x1 <= 359, lang + ' ' + part + ': inside the figure');
       }
       page.click('door-m1-' + part);
+    }
+    assert.deepEqual(copy(page.errors), []);
+  }
+});
+
+// ---- E1, the two views apart (no wall round the frame).
+// The box of a rect (x0, y0, x1, y1), the points of each piece of a path
+// (M, L, H, V, A and Q: the end points), the ends of a line.
+const rectBox = el => [num(el, 'x'), num(el, 'y'), num(el, 'x') + num(el, 'width'), num(el, 'y') + num(el, 'height')];
+function pathPieces(d) {
+  const pieces = [];
+  let x = 0, y = 0, now = null;
+  for (const m of d.matchAll(/([MLHVAQZ])\s*([^MLHVAQZ]*)/g)) {
+    const v = m[2].trim().split(/\s+/).filter(Boolean).map(Number);
+    if (m[1] === 'Z') continue;
+    if (m[1] === 'M') { now = []; pieces.push(now); }
+    if (m[1] === 'H') x = v[0]; else if (m[1] === 'V') y = v[0]; else { x = v[v.length - 2]; y = v[v.length - 1]; }
+    now.push([x, y]);
+  }
+  return pieces;
+}
+const boxOf = pts => [Math.min(...pts.map(p => p[0])), Math.min(...pts.map(p => p[1])), Math.max(...pts.map(p => p[0])), Math.max(...pts.map(p => p[1]))];
+const sameBox = (a, b, tol = 0.01) => a.every((v, i) => Math.abs(v - b[i]) <= tol);
+// The two segments cross (each has an end on either side of the other).
+const crossing = (a, b, c, d) => {
+  const s = (p, q, r) => (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]);
+  return s(a, b, c) * s(a, b, d) < 0 && s(c, d, a) * s(c, d, b) < 0;
+};
+// The segment meets the box (an end inside, or it crosses a side).
+const throughBox = (p, q, b) => {
+  const inside = r => r[0] > b[0] && r[0] < b[2] && r[1] > b[1] && r[1] < b[3];
+  if (inside(p) || inside(q)) return true;
+  const c = [[b[0], b[1]], [b[2], b[1]], [b[2], b[3]], [b[0], b[3]]];
+  return c.some((r, i) => crossing(p, q, r, c[(i + 1) % 4]));
+};
+// How far a point is from a segment.
+const fromSegment = (pt, a, b) => {
+  const dx = b[0] - a[0], dy = b[1] - a[1], t = Math.max(0, Math.min(1, ((pt[0] - a[0]) * dx + (pt[1] - a[1]) * dy) / (dx * dx + dy * dy)));
+  return Math.hypot(a[0] + t * dx - pt[0], a[1] + t * dy - pt[1]);
+};
+
+test('E1: no wall round the frame (nor its gray), the frame keeps its outline, and the floor line runs only a little toward the other view', () => {
+  for (const lang of ['ja', 'en']) {
+    const page = boot({ lang });
+    const D = page.window.LatchDiagrams;
+    const svg = page.$('door-front-view');
+    assert.equal(svg.querySelectorAll('[data-part="wall"]').length, 0, lang);
+    assert.equal(svg.all().filter(n => n.getAttribute && String(n.getAttribute('fill')).toLowerCase() === D.MATERIALS.wall.fill).length, 0, lang + ': no gray of the wall');
+    for (const side of ['outside', 'room']) {
+      const frame = svg.querySelector('[data-part="frame"][data-side="' + side + '"]');
+      // The outline of the frame: a thin dark line all round.
+      assert.equal(frame.getAttribute('stroke'), D.INK, side);
+      assert.ok(num(frame, 'stroke-width') >= 1 && num(frame, 'stroke-width') <= 1.6, side);
+      const [x0, , x1] = rectBox(frame);
+      const l = svg.querySelector('[data-part="floor"][data-side="' + side + '"]');
+      const ends = [num(l, 'x1'), num(l, 'x2')].sort((a, b) => a - b);
+      const outer = side === 'outside' ? x0 - ends[0] : ends[1] - x1, inner = side === 'outside' ? ends[1] - x1 : x0 - ends[0];
+      assert.ok(Math.abs(outer - 12) < 0.01, lang + ' ' + side + ': 12 units past the outer edge of the frame');
+      assert.ok(inner > 0 && inner <= 6, lang + ' ' + side + ': a little past the inner edge (' + inner + ')');
+      assert.equal(num(l, 'y1'), num(frame, 'y') + num(frame, 'height'), side + ': at the foot of the frame');
+    }
+    assert.deepEqual(copy(page.errors), []);
+  }
+});
+
+test('E1: the two views stand apart, so that the names under each door and its caption belong to it at a glance', () => {
+  for (const lang of ['ja', 'en']) {
+    const page = boot({ lang });
+    const D = page.window.LatchDiagrams;
+    const svg = page.$('door-front-view');
+    const of = (part, side) => svg.querySelector('[data-part="' + part + '"][data-side="' + side + '"]');
+    const fo = rectBox(of('frame', 'outside')), fr = rectBox(of('frame', 'room'));
+    const dO = rectBox(of('door', 'outside')), dR = rectBox(of('door', 'room'));
+    // The room view is the mirror image of the outside view.
+    assert.ok(sameBox([360 - fr[2], fr[1], 360 - fr[0], fr[3]], fo) && sameBox([360 - dR[2], dR[1], 360 - dR[0], dR[3]], dO), lang + ': mirror images');
+    // The outer edges of the frames stay where they were (88 and 272: the
+    // names beside them fill the figure at 16 units); the space between the
+    // frames is 40 units or more (it was 32, all of it the band of the wall,
+    // and 8 units between the two walls).
+    assert.equal(fo[0], 88);
+    const gap = fr[0] - fo[2];
+    assert.ok(gap >= 40, lang + ': the frames ' + gap + ' apart');
+    // The floor lines: 32 units or more apart (they were 4).
+    const ends = side => { const l = of('floor', side); return [Math.min(num(l, 'x1'), num(l, 'x2')), Math.max(num(l, 'x1'), num(l, 'x2'))]; };
+    assert.ok(ends('room')[0] - ends('outside')[1] >= 32, lang + ': the floor lines');
+    // Still the shape of a front door: a little narrower than before (64
+    // units), more than a third of its height.
+    const wide = dO[2] - dO[0], high = dO[3] - dO[1];
+    assert.ok(wide < 64 && wide / high > 1 / 3, lang + ': the door ' + wide + ' x ' + high);
+    // The names under the doors, by their estimated width (D.measure, a
+    // little wide for Latin letters). 吊元 is in the middle of its bracket,
+    // 戸先 at most 6 units outward from the middle of its bracket; within a
+    // view, 6 units or more between the two names; between the views, the
+    // two names of 吊元 are at least twice as far apart (before, 24 units
+    // against 20 in Japanese).
+    const tag = (part, side) => svg.querySelector('.door-name[data-name="' + part + '"][data-side="' + side + '"]');
+    const span = g => {
+      const texts = g.querySelectorAll('text'), w = Math.max(...texts.map(t => D.measure(t.textContent, 16))), x = num(texts[0], 'x');
+      assert.ok(texts.every(t => t.getAttribute('text-anchor') === 'middle' && num(t, 'font-size') === 16));
+      return [x - w / 2, x + w / 2, x];
+    };
+    const middle = g => { const b = boxOf(pathPieces(g.querySelector('[data-part="bracket"]').getAttribute('d'))[0]); return (b[0] + b[2]) / 2; };
+    const names = side => ({ lock: span(tag('lock-side', side)), hinge: span(tag('hinge-side', side)) });
+    const o = names('outside'), r = names('room');
+    for (const [side, set] of [['outside', o], ['room', r]]) {
+      assert.ok(Math.abs(set.hinge[2] - middle(tag('hinge-side', side))) < 0.01, lang + ' ' + side + ': 吊元 in the middle of its bracket');
+      const out = side === 'outside' ? middle(tag('lock-side', side)) - set.lock[2] : set.lock[2] - middle(tag('lock-side', side));
+      assert.ok(out >= 0 && out <= 6, lang + ' ' + side + ': 戸先 a little outward (' + out + ')');
+    }
+    const within = Math.min(o.hinge[0] - o.lock[1], r.lock[0] - r.hinge[1]), between = r.hinge[0] - o.hinge[1];
+    assert.ok(within >= 6, lang + ': within a view ' + within);
+    assert.ok(between >= 2 * within, lang + ': between the views ' + between + ' against ' + within);
+    assert.ok(o.hinge[1] < 180 && r.hinge[0] > 180, lang);
+    // The numbers in place of these names (narrow screens) stand in the
+    // middle of their brackets.
+    for (const side of ['outside', 'room']) {
+      for (const name of ['lock-side', 'hinge-side']) {
+        const g = svg.querySelector('.door-num[data-name="' + name + '"][data-side="' + side + '"]');
+        assert.ok(Math.abs(num(g.querySelector('[data-part="num-circle"]'), 'cx') - middle(g)) < 0.01, lang + ' ' + side + ' ' + name + ': the number');
+      }
+    }
+    // The captions: the one from outside ends at the inner edge of its frame,
+    // the one from the room side starts at the inner edge of its frame, so
+    // that the space between the frames stays open down to the bottom; both
+    // fit in the figure. (The English caption from the room side is drawn
+    // 142 to 148 units wide in Chromium, Firefox and WebKit; D.measure
+    // takes it much wider.)
+    const cap = side => svg.querySelector('[data-part="caption"][data-side="' + side + '"]');
+    assert.equal(cap('outside').getAttribute('text-anchor'), 'end');
+    assert.equal(num(cap('outside'), 'x'), fo[2]);
+    assert.equal(cap('room').getAttribute('text-anchor'), 'start');
+    assert.equal(num(cap('room'), 'x'), fr[0]);
+    for (const side of ['outside', 'room']) assert.equal(num(cap(side), 'font-size'), 16);
+    if (lang === 'ja') {
+      assert.ok(fo[2] - D.measure(cap('outside').textContent, 16) >= 2 && fr[0] + D.measure(cap('room').textContent, 16) <= 358, lang);
+    } else {
+      assert.ok(fo[2] - D.measure(cap('outside').textContent, 16) >= 2, lang);
+      assert.ok(358 - fr[0] >= 150, lang + ': space for the caption from the room side');
+    }
+    assert.deepEqual(copy(page.errors), []);
+  }
+});
+
+test('E1: the thick line of each name button outlines its part where the part is drawn, in both views', () => {
+  const page = boot({ lang: 'ja' });
+  const svg = () => page.$('door-front-view');
+  const outlines = () => svg().querySelectorAll('[data-part="picked"] path').filter(p => p.getAttribute('stroke-width') === '3').map(p => pathPieces(p.getAttribute('d')));
+  const rectOf = (part, side) => rectBox(svg().querySelector('[data-part="' + part + '"][data-side="' + side + '"]'));
+  const pick = part => { if (page.attr('door-m1-' + part, 'aria-pressed') !== 'true') page.click('door-m1-' + part); return outlines(); };
+  const doors = { outside: rectOf('door', 'outside'), room: rectOf('door', 'room') };
+  // The door, and the frame (its outer edge and the door's edge) in each view.
+  let lines = pick('door');
+  assert.equal(lines.length, 2);
+  for (const side of ['outside', 'room']) assert.ok(lines.some(l => l.length === 1 && sameBox(boxOf(l[0]), doors[side])), 'door ' + side);
+  lines = pick('frame');
+  for (const side of ['outside', 'room']) {
+    assert.ok(lines.some(l => l.length === 2 && sameBox(boxOf(l[0]), rectOf('frame', side)) && sameBox(boxOf(l[1]), doors[side])), 'frame ' + side);
+  }
+  // Each hinge (seen from outside only): a box round it, 3 units or less wider.
+  const hinges = svg().querySelectorAll('[data-part="hinge"] path').filter(p => p.getAttribute('fill') !== 'none').map(p => boxOf(pathPieces(p.getAttribute('d'))[0]));
+  assert.equal(hinges.length, 3);
+  lines = pick('hinge');
+  assert.equal(lines.length, 3);
+  for (const h of hinges) {
+    assert.ok(lines.some(l => { const b = boxOf(l[0]); return b[0] <= h[0] && b[1] <= h[1] && b[2] >= h[2] && b[3] >= h[3] && b[0] >= h[0] - 3 && b[2] <= h[2] + 3; }), 'hinge at ' + h);
+  }
+  // The hinge side and the lock side: a line along that edge of each door,
+  // top to bottom (the hinge side is right from outside, left from the room).
+  const edgeAt = (lns, x, door) => lns.some(l => { const b = boxOf(l[0]); return Math.abs(b[0] - x) < 0.01 && Math.abs(b[2] - x) < 0.01 && Math.abs(b[1] - door[1]) < 0.01 && Math.abs(b[3] - door[3]) < 0.01; });
+  lines = pick('hinge-side');
+  assert.ok(edgeAt(lines, doors.outside[2], doors.outside) && edgeAt(lines, doors.room[0], doors.room), 'hinge side');
+  // The hinges are on that edge, and its brackets end on it.
+  for (const h of hinges) assert.ok(h[0] < doors.outside[2] && h[2] > doors.outside[2]);
+  lines = pick('lock-side');
+  assert.ok(edgeAt(lines, doors.outside[0], doors.outside) && edgeAt(lines, doors.room[2], doors.room), 'lock side');
+  for (const [part, side, edge] of [['hinge-side', 'outside', doors.outside[2]], ['hinge-side', 'room', doors.room[0]], ['lock-side', 'outside', doors.outside[0]], ['lock-side', 'room', doors.room[2]]]) {
+    const b = boxOf(pathPieces(svg().querySelector('.door-name[data-name="' + part + '"][data-side="' + side + '"] [data-part="bracket"]').getAttribute('d'))[0]);
+    assert.ok((Math.abs(b[0] - edge) < 0.01 || Math.abs(b[2] - edge) < 0.01) && Math.abs(b[2] - b[0] - 12) < 0.01, part + ' ' + side + ': its bracket ends on the edge');
+    assert.ok(b[0] >= Math.min(doors[side][0], doors[side][2]) - 0.01 && b[2] <= Math.max(doors[side][0], doors[side][2]) + 0.01, part + ' ' + side + ': under the door');
+  }
+  // The handle (both views): round the rose and the lever.
+  lines = pick('handle');
+  assert.equal(lines.length, 2);
+  for (const side of ['outside', 'room']) {
+    const g = svg().querySelector('[data-part="handle"][data-side="' + side + '"]');
+    const lever = boxOf(pathPieces(g.querySelectorAll('path').find(p => p.getAttribute('fill') !== 'none').getAttribute('d'))[0]);
+    const rose = g.querySelectorAll('circle')[1], rb = [num(rose, 'cx') - num(rose, 'r'), num(rose, 'cy') - num(rose, 'r'), num(rose, 'cx') + num(rose, 'r'), num(rose, 'cy') + num(rose, 'r')];
+    assert.ok(lines.some(l => { const b = boxOf(l[0]); return [lever, rb].every(p => b[0] <= p[0] + 0.01 && b[1] <= p[1] + 0.01 && b[2] >= p[2] - 0.01 && b[3] >= p[3] - 0.01); }), 'handle ' + side);
+  }
+  // The cylinder and the thumbturn: a ring round each, on its middle.
+  for (const part of ['cylinder', 'thumbturn']) {
+    lines = pick(part);
+    assert.equal(lines.length, 1, part);
+    const c = svg().querySelector('[data-part="' + part + '"]').querySelectorAll('circle')[1];
+    const b = boxOf(lines[0][0]), r = (b[2] - b[0]) / 2;
+    assert.ok(Math.abs((b[0] + b[2]) / 2 - num(c, 'cx')) < 0.01 && r > num(c, 'r') && r <= num(c, 'r') + 3, part);
+  }
+  assert.deepEqual(copy(page.errors), []);
+});
+
+test('E1: no leader or bracket crosses another, and none runs through a name or a number (names and numbers, both languages, every part chosen)', () => {
+  for (const lang of ['ja', 'en']) {
+    const page = boot({ lang });
+    const D = page.window.LatchDiagrams;
+    for (const part of [null, 'door', 'frame', 'hinge', 'hinge-side', 'lock-side', 'handle', 'cylinder', 'thumbturn']) {
+      if (part) page.click('door-m1-' + part);
+      const svg = page.$('door-front-view');
+      for (const kind of ['door-name', 'door-num']) {
+        const groups = svg.querySelectorAll('.' + kind);
+        const segs = [], boxes = [];
+        groups.forEach((g, i) => {
+          for (const p of g.querySelectorAll('path')) {
+            if (p.getAttribute('stroke') !== D.INK) continue;
+            pathPieces(p.getAttribute('d')).forEach(pts => { for (let k = 1; k < pts.length; k += 1) segs.push({ owner: i, what: g.getAttribute('data-part') + ' ' + g.getAttribute('data-side'), a: pts[k - 1], b: pts[k] }); });
+          }
+          // The words of a name (12 units up, 3 down from the line), or the circle of a number.
+          for (const t of g.querySelectorAll('text')) {
+            if (kind === 'door-num') continue;
+            const w = num(t, 'textLength') || D.measure(t.textContent, 16), x = num(t, 'x'), anchor = t.getAttribute('text-anchor') || 'start';
+            const left = anchor === 'start' ? x : anchor === 'end' ? x - w : x - w / 2;
+            boxes.push({ owner: i, what: t.textContent, b: [left, num(t, 'y') - 12, left + w, num(t, 'y') + 3] });
+          }
+          for (const c of g.querySelectorAll('[data-part="num-circle"]')) boxes.push({ owner: i, what: 'number ' + g.getAttribute('data-part'), circle: [num(c, 'cx'), num(c, 'cy'), num(c, 'r')] });
+        });
+        assert.ok(segs.length >= 9, kind);
+        const where = lang + ' ' + (part || 'none') + ' ' + kind + ': ';
+        for (let i = 0; i < segs.length; i += 1) {
+          for (let j = i + 1; j < segs.length; j += 1) {
+            if (segs[i].owner === segs[j].owner) continue;
+            assert.ok(!crossing(segs[i].a, segs[i].b, segs[j].a, segs[j].b), where + segs[i].what + ' / ' + segs[j].what);
+          }
+          for (const box of boxes) {
+            if (box.owner === segs[i].owner) continue;
+            if (box.circle) assert.ok(fromSegment(box.circle, segs[i].a, segs[i].b) > box.circle[2] + 2, where + segs[i].what + ' near ' + box.what);
+            else assert.ok(!throughBox(segs[i].a, segs[i].b, box.b), where + segs[i].what + ' through ' + box.what);
+          }
+        }
+      }
+      if (part) page.click('door-m1-' + part);
     }
     assert.deepEqual(copy(page.errors), []);
   }

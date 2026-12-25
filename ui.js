@@ -204,11 +204,13 @@
   }
 
   // The frame of one figure (an empty SVG drawn later with LatchDiagrams).
-  // spec: { id, figure ('fig-…', the name used to save it), cls }
+  // spec: { id, figure ('fig-…', the name used to save it), cls, over
+  // (markup after the SVG, inside the frame: a button that the CSS of the
+  // tab lays on the figure, such as もう一度回す of card 4 of ドアまわり) }
   function stage(spec) {
     checkId(spec.id, 'A figure');
     if (!/^fig-[a-z0-9-]+$/.test(String(spec.figure))) throw new RangeError('A figure name starts with fig-: ' + spec.figure);
-    return '<div class="stage' + (spec.cls ? ' ' + esc(spec.cls) : '') + '"><svg id="' + spec.id + '" class="figure" data-figure="' + spec.figure + '" role="img" focusable="false"></svg></div>';
+    return '<div class="stage' + (spec.cls ? ' ' + esc(spec.cls) : '') + '"><svg id="' + spec.id + '" class="figure" data-figure="' + spec.figure + '" role="img" focusable="false"></svg>' + (spec.over || '') + '</div>';
   }
   // Several figures in a grid (two columns from 540px, one below).
   function stageGrid(stages, cls) { return '<div class="stage-grid' + (cls ? ' ' + esc(cls) : '') + '">' + stages.join('') + '</div>'; }
@@ -224,24 +226,54 @@
   // radio buttons, a set of names, a slider, or a main button.
 
   function why(id) { return '<p class="why" id="' + checkId(id, 'A reason line') + '"></p>'; }
+  // A button whose words change with the state of its card (…を回す and
+  // …を逆に回す, 扉を開ける and 扉を閉める): words holds the sets of words by
+  // name, shown names the set shown now. Every set lies in one place, the
+  // ones not used now hidden from sight and from the reader (aria-hidden;
+  // base.css .word-sets), so that the button keeps the height of the
+  // longest set when the words change and nothing under it moves; the name
+  // read aloud is the words shown. setWords shows another set.
+  function wordSets(ctx, words, shown) {
+    if (!Object.prototype.hasOwnProperty.call(words, shown)) throw new RangeError('No set of words named ' + shown);
+    return ' data-words="' + esc(shown) + '"><span class="word-sets">' + Object.keys(words).map(function (name) {
+      return '<span data-set="' + esc(name) + '"' + (name === shown ? '' : ' aria-hidden="true"') + '>' + html(tr(ctx, words[name])) + '</span>';
+    }).join('') + '</span>';
+  }
+  function setWords(ctx, id, shown) {
+    const node = ctx.$(id), sets = Array.prototype.slice.call(node.querySelectorAll('.word-sets>[data-set]'));
+    if (!sets.some(function (set) { return set.getAttribute('data-set') === shown; })) throw new RangeError('No set of words named ' + shown + ' on ' + id);
+    node.setAttribute('data-words', shown);
+    sets.forEach(function (set) {
+      if (set.getAttribute('data-set') === shown) set.removeAttribute('aria-hidden');
+      else set.setAttribute('aria-hidden', 'true');
+    });
+  }
+  // The words of a button: one label, or sets of words (words, shown).
+  function inside(ctx, spec) { return spec.words ? wordSets(ctx, spec.words, spec.shown) : '>' + html(tr(ctx, spec.label)); }
   // The main button. It becomes 最初に戻す when the movement ends; while
   // it moves it cannot be pressed, and the line under it says why.
   // spec: { id, label, why } (why: false for a button that can always be
-  // pressed, such as a switch: no reason line is made).
+  // pressed, such as a switch: no reason line is made), or words and shown
+  // in place of label (a button that says what it does now; see wordSets).
   function primary(spec, ctx) {
     checkId(spec.id, 'A button');
     const reason = spec.why === false ? '' : spec.id + '-why';
-    return '<div class="controls"><button type="button" id="' + spec.id + '" class="primary"' + (reason ? ' aria-describedby="' + reason + '"' : '') + '>' + html(tr(ctx, spec.label)) + '</button></div>' + (reason ? why(reason) : '');
+    return '<div class="controls"><button type="button" id="' + spec.id + '" class="primary"' + (reason ? ' aria-describedby="' + reason + '"' : '') + inside(ctx, spec) + '</button></div>' + (reason ? why(reason) : '');
   }
   // A set of buttons. pressed: true marks the last one pressed
   // (aria-pressed). spec: { id, label, items: [{ id, label }], pressed, now,
-  // why } (why: false for buttons that can always be pressed).
+  // why } (why: false for buttons that can always be pressed). An item can
+  // hold words and shown in place of label (see wordSets), but not in a set
+  // marked as pressed: such words turn to the next step once the button is
+  // pressed, so the mark (and the name read aloud with it, …, pressed)
+  // would sit on what has not been done. A toggle keeps its name.
   function buttons(spec, ctx) {
     checkId(spec.id, 'A set of buttons');
+    if (spec.pressed && spec.items.some(function (item) { return item.words; })) throw new RangeError('A set marked as pressed holds no button whose words change: ' + spec.id);
     const reason = spec.why === false ? '' : spec.id + '-why';
     return '<div class="btn-row" role="group" id="' + spec.id + '" aria-label="' + attr(tr(ctx, spec.label)) + '">' + spec.items.map(function (item) {
       return '<button type="button" id="' + checkId(item.id, 'A button') + '"' + (reason ? ' aria-describedby="' + reason + '"' : '') +
-        (spec.pressed ? ' aria-pressed="' + (item.id === spec.now ? 'true' : 'false') + '"' : '') + '>' + html(tr(ctx, item.label)) + '</button>';
+        (spec.pressed ? ' aria-pressed="' + (item.id === spec.now ? 'true' : 'false') + '"' : '') + inside(ctx, item) + '</button>';
     }).join('') + '</div>' + (reason ? why(reason) : '');
   }
   // Radio buttons: one stop for the Tab key, the arrow keys move.
@@ -253,6 +285,16 @@
       return '<button type="button" role="radio" id="' + checkId(item.id, 'A radio button') + '" aria-checked="' + (item.id === spec.now ? 'true' : 'false') + '" tabindex="' + (item.id === focus ? 0 : -1) + '">' + html(tr(ctx, item.label)) + '</button>';
     }).join('') + '</div>';
   }
+  // A name never breaks inside its brackets (a reading such as
+  // （ちょうつがい）, a note such as （中は省略））: the line may break only
+  // before them (at |), never inside, so that no line starts with the
+  // closing bracket alone. A text that already marks its own range (nw) is
+  // left as it is.
+  function keepBrackets(value) {
+    const s = String(value);
+    if (s.indexOf(NW) >= 0) return s;
+    return s.replace(/（[^（）]*）/g, function (part) { return NW + part.replace(/\|/g, '') + WN; });
+  }
   // Names of parts: press to choose (aria-pressed), press again to clear.
   // spec: { id, label, items: [{ id, label, num, swatch }], now }
   function names(spec, ctx) {
@@ -260,7 +302,7 @@
     return '<div class="names" role="group" id="' + spec.id + '" aria-label="' + attr(tr(ctx, spec.label)) + '">' + spec.items.map(function (item) {
       return '<button type="button" class="name-button" id="' + checkId(item.id, 'A name') + '" aria-pressed="' + (item.id === spec.now ? 'true' : 'false') + '">' +
         (item.num ? '<span class="name-num">' + esc(item.num) + '</span>' : '') + (item.swatch ? swatch(item.swatch) : '') +
-        '<span class="name-text">' + html(tr(ctx, item.label)) + '</span></button>';
+        '<span class="name-text">' + html(keepBrackets(tr(ctx, item.label))) + '</span></button>';
     }).join('') + '</div>';
   }
   // A slider with its label and the value shown. spec: { id, label, min,
@@ -344,7 +386,7 @@
   function folds(list) { return '<div class="folds">' + list.join('') + '</div>'; }
 
   // Small samples of the lines and patterns (the same as in the figures).
-  const INK = '#222a30';
+  const INK = '#222a30', MARK = '#cf222e';
   const SWATCHES = {
     wall: '<rect x="1" y="1" width="26" height="16" fill="#a5abaf" stroke="' + INK + '" stroke-width="1.4"/>',
     hatch: '<rect x="1" y="1" width="26" height="16" fill="#fff" stroke="' + INK + '" stroke-width="1.4"/><path d="M1 9 L9 1 M1 17 L17 1 M9 17 L25 1 M17 17 L27 7" stroke="#4f5b62" stroke-width="1.1"/>',
@@ -360,8 +402,10 @@
     arc: '<path d="M3 17 A 11 11 0 0 1 15 6" fill="none" stroke="' + INK + '" stroke-width="1.2" stroke-dasharray="2 3"/><polygon points="23,6 15,2.4 15,9.6" fill="' + INK + '"/>',
     before: '<rect x="3" y="3" width="22" height="12" fill="none" stroke="' + INK + '" stroke-width="1.2" stroke-dasharray="2 3"/>',
     drag: '<circle cx="14" cy="9" r="6.5" fill="none" stroke="' + INK + '" stroke-width="1"/><circle cx="14" cy="9" r="3.6" fill="' + INK + '"/>',
-    hit: '<circle cx="14" cy="9" r="6.5" fill="none" stroke="' + INK + '" stroke-width="3"/>',
-    stop: '<circle cx="14" cy="9" r="6.5" fill="none" stroke="' + INK + '" stroke-width="2"/>',
+    // The marks (draw.js MARK and ring/stopMark): the red line on its white
+    // edge, as heavy as in the figures (the thick ring, then the circle).
+    hit: '<circle cx="14" cy="9" r="6.5" fill="none" stroke="#fff" stroke-width="7.2"/><circle cx="14" cy="9" r="6.5" fill="none" stroke="' + MARK + '" stroke-width="4"/>',
+    stop: '<circle cx="14" cy="9" r="6.5" fill="none" stroke="#fff" stroke-width="6"/><circle cx="14" cy="9" r="6.5" fill="none" stroke="' + MARK + '" stroke-width="2.8"/>',
     // The figure of a person (draw.js viewer): the shoulders, the head above.
     viewer: '<path d="M4.7 17 V14.3 C4.7 12 8 10.3 14 10.3 C20 10.3 23.3 12 23.3 14.3 V17 Z" fill="#fff" stroke="' + INK + '" stroke-width="1.5"/><circle cx="14" cy="5" r="4" fill="#fff" stroke="' + INK + '" stroke-width="1.5"/>',
     case: '<rect x="3" y="3" width="22" height="12" fill="none" stroke="' + INK + '" stroke-width="1.8" stroke-dasharray="8 5"/>',
@@ -653,7 +697,7 @@
     result: result, idle: idle, compare: compare, fold: fold, folds: folds,
     swatch: swatch, SWATCHES: Object.freeze(Object.keys(SWATCHES)), legend: legend, list: list, table: table, external: external,
     setText: setText, setRich: setRich, setResult: setResult, live: live, holdResult: holdResult, endResult: endResult, setCompare: setCompare,
-    isBusy: isBusy, onPress: onPress, setPrimary: setPrimary, setBusy: setBusy,
+    isBusy: isBusy, onPress: onPress, setPrimary: setPrimary, setBusy: setBusy, setWords: setWords,
     bindRadios: bindRadios, setChecked: setChecked, bindNames: bindNames, setPressed: setPressed, trackFold: trackFold,
     SLOW: SLOW, ease: ease, play: play, playing: playing, onIdle: onIdle, later: later
   });

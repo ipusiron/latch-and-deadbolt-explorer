@@ -86,6 +86,59 @@ test('controls: buttons, radio buttons, names, a slider and the main button', ()
   assert.equal(box.querySelectorAll('button').length, 7);
 });
 
+// A button whose words change with its card (…を回す and …を逆に回す, 扉を
+// 開ける and 扉を閉める): every set of words in one place, the ones not used
+// now hidden from sight and from the reader, so the button keeps the height
+// of the longest set. One way for the main button and for a set of buttons.
+test('sets of words: a button holds every set in one place, shows one, and setWords shows another; the style keeps the room of the longest', () => {
+  const { UI, ctx, mount, win } = setup();
+  const words = { open: ['レバーハンドルを|操作して|扉を開ける', 'Operate the lever handle and open the door'], shut: ['扉を閉める', 'Close the door'] };
+  const primary = UI.primary({ id: 'test-handle', words, shown: 'open' }, ctx);
+  assert.equal(primary, '<div class="controls"><button type="button" id="test-handle" class="primary" aria-describedby="test-handle-why" data-words="open"><span class="word-sets">' +
+    '<span data-set="open">レバーハンドルを<wbr>操作して<wbr>扉を開ける</span><span data-set="shut" aria-hidden="true">扉を閉める</span></span></button></div><p class="why" id="test-handle-why"></p>');
+  const items = [
+    { id: 'test-turn', words: { out: ['サムターンを回す', 'Turn the thumbturn'], back: ['サムターンを逆に回す', 'Turn the thumbturn back'] }, shown: 'back' },
+    { id: 'test-plain', label: ['ふつうのボタン', 'A plain button'] }];
+  const set = UI.buttons({ id: 'test-ways', label: ['回す部品', 'What you turn'], items }, { lang: 'en' });
+  assert.ok(set.includes('<button type="button" id="test-turn" aria-describedby="test-ways-why" data-words="back"><span class="word-sets"><span data-set="out" aria-hidden="true">Turn the thumbturn</span><span data-set="back">Turn the thumbturn back</span></span></button>'));
+  assert.ok(set.includes('<button type="button" id="test-plain" aria-describedby="test-ways-why">A plain button</button>'));
+  // Never the mark of the one pressed with words that change: they turn to
+  // the next step, and the mark would sit on what has not been done.
+  assert.equal(set.includes('aria-pressed'), false);
+  assert.throws(() => UI.buttons({ id: 'test-marked', label: ['回す部品', 'What you turn'], pressed: true, now: null, items }, ctx), { name: 'RangeError' });
+  assert.throws(() => UI.primary({ id: 'test-none', words, shown: 'gone' }, ctx), { name: 'RangeError' });
+  mount(primary);
+  const node = win.document.getElementById('test-handle');
+  const look = () => [node.getAttribute('data-words')].concat(node.querySelectorAll('.word-sets>span').map(s => s.getAttribute('data-set') + ':' + s.getAttribute('aria-hidden')));
+  UI.setWords(ctx, 'test-handle', 'shut');
+  assert.deepEqual(look(), ['shut', 'open:true', 'shut:null']);
+  UI.setWords(ctx, 'test-handle', 'open');
+  assert.deepEqual(look(), ['open', 'open:null', 'shut:true']);
+  assert.throws(() => UI.setWords(ctx, 'test-handle', 'gone'), { name: 'RangeError' });
+  assert.deepEqual(look(), ['open', 'open:null', 'shut:true']);
+  // The style: one cell of a grid for every set, the hidden ones keep their room.
+  const css = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'css', 'base.css'), 'utf8');
+  for (const rule of ['.word-sets{display:grid;min-width:0}', '.word-sets>span{grid-area:1 / 1;align-self:center}', '.word-sets>[aria-hidden=true]{visibility:hidden}']) assert.equal(css.includes(rule), true, rule);
+});
+
+test('names: the words in brackets (a reading, a note) never break inside; the line may break only before them', () => {
+  const { UI, ctx } = setup();
+  const names = UI.names({ id: 'test-names', label: ['部品', 'Parts'], items: [
+    { id: 'test-n1', label: ['蝶番|（ちょうつがい）', 'Hinge'], num: 3 },
+    { id: 'test-n2', label: ['連動部|（中は|省略）', 'Linkage (inside not shown)'] },
+    { id: 'test-n3', label: ['錠箱' + UI.nw('（じょうばこ）'), 'Lock case'] },
+    { id: 'test-n4', label: ['フロント', 'Faceplate'] }] }, ctx);
+  assert.equal(names.includes('<span class="name-text">蝶番<wbr><span class="nowrap">（ちょうつがい）</span></span>'), true);
+  // A | inside the brackets is no place to break.
+  assert.equal(names.includes('<span class="name-text">連動部<wbr><span class="nowrap">（中は省略）</span></span>'), true);
+  // A name that marks its own range is left as it is (no range in a range).
+  assert.equal(names.includes('<span class="name-text">錠箱<span class="nowrap">（じょうばこ）</span></span>'), true);
+  assert.equal(names.includes('<span class="name-text">フロント</span>'), true);
+  // English names keep their own breaks.
+  assert.equal(UI.names({ id: 'test-en', label: 'x', items: [{ id: 'test-e1', label: ['連動部|（中は省略）', 'Linkage (inside not shown)'] }] }, { lang: 'en' })
+    .includes('<span class="name-text">Linkage (inside not shown)</span>'), true);
+});
+
 test('the result keeps the height of its longest text: every text lies hidden in the sizer', () => {
   const { UI, ctx, mount } = setup();
   const html = UI.result({ id: 'test-res', variants: [{ text: ['扉は閉まっています。', 'Shut.'], tag: ['閉まっている', 'Shut'] }, { text: ['扉は室外側へ90度開いています。', 'Open 90.'], tag: ['開いている', 'Open'] }], now: { text: ['扉は閉まっています。', 'Shut.'], tag: ['閉まっている', 'Shut'] } }, ctx);

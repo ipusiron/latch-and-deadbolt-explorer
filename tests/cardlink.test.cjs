@@ -104,7 +104,7 @@ test('the number keeps its look: the circle as before, the number underlined, th
   assert.match(css, /@media print\{[\s\S]*\.num-link \.num\{text-decoration:none\}/);
 });
 
-test('the help and the READMEs say that the number gives the address of the card; the READMEs list the 115 scenes', () => {
+test('the help and the READMEs say that the number gives the address of the card; the READMEs list the 116 scenes', () => {
   const ja = boot({ lang: 'ja' }), en = boot({ lang: 'en' });
   assert.ok(ja.need('help').textContent.includes('タブのカードの番号の丸を押すと、そのカードが最初の状態に戻り、アドレスの#がそのカードの名前になります。'));
   assert.ok(en.need('help').textContent.includes('Press the round number of a card in a tab to set that card back to its first state; the address after # becomes the name of that card.'));
@@ -112,8 +112,8 @@ test('the help and the READMEs say that the number gives the address of the card
     const text = read(name);
     for (const scene of C.SCENE_NAMES.filter(n => !/^theory-/.test(n))) assert.ok(text.includes('`' + scene + '`'), name + ' ' + scene);
   }
-  assert.match(read('README.md'), /ドアまわり（16）[\s\S]*ラッチボルト（19）[\s\S]*デッドボルト（20）[\s\S]*鎌デッドボルト（15）[\s\S]*トイレのドア（17）[\s\S]*座学（28）/);
-  assert.match(read('README.en.md'), /Door and frame \(16\)[\s\S]*Latch bolt \(19\)[\s\S]*Deadbolt \(20\)[\s\S]*Hook bolt \(15\)[\s\S]*Toilet door \(17\)[\s\S]*Learn \(28\)/);
+  assert.match(read('README.md'), /ドアまわり（16）[\s\S]*ラッチボルト（19）[\s\S]*デッドボルト（21）[\s\S]*鎌デッドボルト（15）[\s\S]*トイレのドア（17）[\s\S]*座学（28）/);
+  assert.match(read('README.en.md'), /Door and frame \(16\)[\s\S]*Latch bolt \(19\)[\s\S]*Deadbolt \(21\)[\s\S]*Hook bolt \(15\)[\s\S]*Toilet door \(17\)[\s\S]*Learn \(28\)/);
 });
 
 test('the scenes ending in -legend-fold open the fold 図の見方（線と模様） of their tab, under the tabs with its heading focused; printing opens the folds and closes them after', () => {

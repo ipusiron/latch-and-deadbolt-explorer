@@ -16,7 +16,8 @@ const CARDS = [
   ['latch', 'latch-handle-go', 'latch-handle-result'],
   ['latch', 'latch-swing-go', 'latch-swing-result'],
   ['latch', 'latch-reversed-go', 'latch-reversed-result'],
-  ['deadbolt', 'deadbolt-thumbturn-go', 'deadbolt-thumbturn-result'],
+  ['deadbolt', 'deadbolt-thumbturn-turn', 'deadbolt-thumbturn-result'],
+  ['deadbolt', 'deadbolt-thumbturn-key', 'deadbolt-thumbturn-result'],
   ['deadbolt', 'deadbolt-handle-go', 'deadbolt-handle-result'],
   ['deadbolt', 'deadbolt-keys-correct', 'deadbolt-keys-result'],
   ['deadbolt', 'deadbolt-keys-wrong', 'deadbolt-keys-result'],
@@ -134,14 +135,19 @@ test('before a press, the words that ask for it stand in the middle of the room 
   assert.match(css, /\.result-sizer\{display:grid;visibility:hidden\}/);
   const page = boot({ lang: 'ja', reduce: true, hash: '#deadbolt' });
   const box = id => page.need(id);
-  // A card with buttons: waiting before, not after, waiting again from the start.
-  assert.equal(box('deadbolt-thumbturn-result').classList.contains('is-waiting'), true);
-  page.click('deadbolt-thumbturn-go');
+  // A card with buttons: waiting before, not after, waiting again from the
+  // start (card 6, with 最初に戻す; card 3 turns its deadbolt back instead).
+  assert.equal(box('deadbolt-thrown-result').classList.contains('is-waiting'), true);
+  page.click('deadbolt-thrown-go');
   page.settle();
+  assert.equal(box('deadbolt-thrown-result').classList.contains('is-waiting'), false);
+  page.click('deadbolt-thrown-go');
+  page.settle();
+  assert.equal(box('deadbolt-thrown-result').classList.contains('is-waiting'), true);
+  assert.equal(box('deadbolt-thumbturn-result').classList.contains('is-waiting'), true);
+  page.click('deadbolt-thumbturn-turn');
+  page.click('deadbolt-thumbturn-turn');
   assert.equal(box('deadbolt-thumbturn-result').classList.contains('is-waiting'), false);
-  page.click('deadbolt-thumbturn-go');
-  page.settle();
-  assert.equal(box('deadbolt-thumbturn-result').classList.contains('is-waiting'), true);
   // The cards whose names you press wait for a name in the same way (quiet color, middle).
   assert.equal(box('deadbolt-parts-result').classList.contains('is-waiting'), true);
   assert.equal(page.need('deadbolt-parts-result-text').classList.contains('is-idle'), true);

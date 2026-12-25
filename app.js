@@ -60,7 +60,8 @@
       ['マスターキー', 'Master key', '1本で、決まった範囲の何枚もの扉を開けられる鍵です。錠のピンに切れ目を足すと、1つの錠を何本かの決まった鍵で開けられるようになります（' + UI.lesson('20', '座学20') + '）。', 'A key that opens a chosen group of doors. Extra breaks added to the pins of a lock let it open with several chosen keys (' + UI.lesson('20', 'card 20 in the Learn tab') + ').']
     ] },
     { title: ['動かし方', 'How to use'], items: [
-      ['カードを上から順に読み、ボタンを押します。主なボタンは、動き終わると「最初に戻す」に変わります。', 'Read the cards from the top and press the buttons. The main button of a card changes to “Start over” when the movement ends.'],
+      ['カードを上から順に読み、ボタンを押します。多くのカードでは、主なボタンが動き終わると「最初に戻す」に変わります。サムターン・鍵・つまみを回すカードでは「…を逆に回す」、レバーハンドルで扉を開けるカードでは「扉を閉める」に変わり、押すと元の状態に戻ります。',
+        'Read the cards from the top and press the buttons. In many cards, the main button changes to “Start over” when the movement ends. In the cards that turn a thumbturn or a key, it changes to “Turn … back”, and in the card that opens the door with the lever handle, to “Close the door”; pressing it then takes the card back to where it started.'],
       ['画面の上の「ゆっくり」を押すと、カードの動きが3倍の時間をかけて進み、途中の様子を見やすくなります。もう一度押すか、ページを開き直すと、ふつうの速さに戻ります。押したときは、タブの並びのすぐ下に数秒だけ、変わったことを知らせる文が出ます。',
         'Press Slow at the top of the page to make the movements of the cards take three times as long, so that you can follow each step. Press it again, or open the page again, to go back to the usual speed. Each press shows a short note just under the row of tabs for a few seconds, saying what has changed.'],
       ['スライダーは、左右の矢印キーでも動きます。', 'A slider also moves with the left and right arrow keys.'],
@@ -655,6 +656,10 @@
     // (A button of a moving card cannot be pressed; the press then only
     // waits for the end of that movement, as the first one did.)
     dropPress();
+    // A button that only plays the movement of a figure again (data-replay:
+    // もう一度回す of card 4 of ドアまわり) changes no result: nothing is
+    // brought into sight after it, and the reader keeps watching the figure.
+    if (button.hasAttribute('data-replay')) return;
     press = { card: card, button: button, at: clock(), names: Boolean(button.closest('.names')) };
     if (UI.playing()) press.wait = true;
     else showPressed();

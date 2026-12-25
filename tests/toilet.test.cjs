@@ -21,10 +21,10 @@ const SPEC = {
     // be blocked by a person who has collapsed inside.
     '外側の非常解錠の溝やボタンは、外から表示錠を外すためのものです。中で人が倒れたときや、中の人が自分で開けられなくなったとき（閉じ込め）に使います。内開きの扉は、中で倒れた人に当たって開きにくいことがあります。' +
       '溝の型は硬貨などで回し、ボタンの型は細い物で押します。',
-    '扉を開けたまま内側のつまみを回し、表示を「在室」にしてあります。この扉を閉めます。',
+    '扉を開けたまま内側のつまみを回し、表示を「使用中」にしてあります。この扉を閉めます。',
     // What a push from the side is: its direction, in words as in the figure.
     'ラッチボルトの斜面は、扉を閉めるときに受座の舌に押されて引っ込む面で、内開きの扉では外側を向いています。「横から押す」とは、ラッチボルトが出入りする向きと直角に交わる向き（図では外側から内側へ）の力が、この斜面にかかることです。',
-    '「在室」の扉を、非常解錠で開けた場合と、横から押された場合で比べます。'
+    '「使用中」の扉を、非常解錠で開けた場合と、横から押された場合で比べます。'
   ],
   controls: {
     sides: ['内側を見る', '外側を見る'],
@@ -36,18 +36,20 @@ const SPEC = {
   },
   results: {
     inside: '内側には、ハンドルと、表示錠を掛けるつまみがあります。',
-    outside: '外側には、ハンドルと、在室か空きかを示す表示と、非常解錠の溝かボタンがあります。',
-    privacy: '表示が「在室」に変わり、外からハンドルを操作しても、ラッチボルトは引き込まれなくなりました。',
+    outside: '外側には、ハンドルと、使用中か空きかを示す表示と、非常解錠の溝かボタンがあります。',
+    privacy: '表示が「使用中」に変わり、外からハンドルを操作しても、ラッチボルトは引き込まれなくなりました。',
+    // The knob turned back (the same button, pressed again).
+    privacyBack: '表示が「空き」に戻り、外からハンドルを操作すると、ラッチボルトが引き込まれるようになりました。',
     groove: '硬貨で溝を回すと表示が「空き」に戻り、ハンドルを操作すると扉が開きました。',
     button: '細い物でボタンを押すと表示が「空き」に戻り、ハンドルを操作すると扉が開きました。',
     empty: 'ラッチボルトは閉めるだけで受座に入るので、中に誰もいないのに外から開けられない扉になりました。',
-    push: '斜面が押されてラッチボルトが引き込まれ、表示は「在室」のままでも扉は開きます。',
+    push: '斜面が押されてラッチボルトが引き込まれ、表示は「使用中」のままでも扉は開きます。',
     // The scene of card 5 between (push-inswing-retracted).
     pushDuring: '斜面が押されてラッチボルトが引き込まれ、扉はまだ閉まっています。',
     release: '扉が開き、表示は「空き」に戻りました。',
-    pushed: '扉は開きましたが、表示は「在室」のままです。'
+    pushed: '扉は開きましたが、表示は「使用中」のままです。'
   },
-  tags: { privacy: '表示錠で施錠（在室）', release: '空き' },
+  tags: { privacy: '表示錠で施錠（使用中）', release: '空き', privacyBack: '空き' },
   notes: {
     sides: '図の「座」は、ハンドルの根元にある丸い部品です。',
     // The つまみ is a thumbturn, the same kind of part as on a front door.
@@ -88,7 +90,7 @@ const SPEC = {
     // and what to do when someone is shut in (card 16 of 座学).
     // The downside says first what goes wrong (the door opened though the
     // privacy lock was set), then why it stays a problem.
-    push: ['錠のメーカーが用意した開け方ではなく、表示錠は外れずに、ラッチボルトだけが押し戻されました。', 'この開き方には、よい点はありません。', '表示錠を掛けていても、扉が開いてしまいます。表示錠は掛かったままで表示も「在室」のままなので、閉め直すと、また外から開けられない扉に戻ります。']
+    push: ['錠のメーカーが用意した開け方ではなく、表示錠は外れずに、ラッチボルトだけが押し戻されました。', 'この開き方には、よい点はありません。', '表示錠を掛けていても、扉が開いてしまいます。表示錠は掛かったままで表示も「使用中」のままなので、閉め直すと、また外から開けられない扉に戻ります。']
   },
   // The result of a card before its button is pressed.
   idle: 'ボタンを押すと、ここに結果が出ます。',
@@ -188,6 +190,8 @@ test('the texts of the results, tags and comparisons are those of the specificat
   assert.equal(ja(T.sides.results.inside), SPEC.results.inside);
   assert.equal(ja(T.sides.results.outside), SPEC.results.outside);
   assert.equal(ja(T.privacy.result), SPEC.results.privacy);
+  assert.equal(ja(T.privacy.back.result), SPEC.results.privacyBack);
+  assert.equal(ja(T.privacy.back.tag), SPEC.tags.privacyBack);
   assert.equal(ja(T.release.results.groove), SPEC.results.groove);
   assert.equal(ja(T.release.results.button), SPEC.results.button);
   assert.equal(ja(T.empty.result), SPEC.results.empty);
@@ -204,7 +208,7 @@ test('the texts of the results, tags and comparisons are those of the specificat
   assert.equal(ja(T.privacy.note), SPEC.notes.privacy);
   assert.deepEqual(Array.from(T.push.note, ja), [SPEC.notes.pushType, SPEC.notes.push]);
   assert.equal(ja(T.ways.note), SPEC.notes.ways);
-  const results = [T.sides.results.inside, T.sides.results.outside, T.privacy.result, T.release.results.groove, T.release.results.button,
+  const results = [T.sides.results.inside, T.sides.results.outside, T.privacy.result, T.privacy.back.result, T.release.results.groove, T.release.results.button,
     T.empty.result, T.push.result, T.ways.results.release, T.ways.results.push];
   for (const pair of results) {
     assert.equal((pair[0].match(/。/g) || []).length, 1, pair[0]);
@@ -260,7 +264,7 @@ test('card 1: the inside and the outside, by a press or the arrow keys; the figu
   assert.deepEqual(copy(page.writes), []);
 });
 
-test('card 2: turning the knob sets the privacy lock; the button then starts over', () => {
+test('card 2: turning the knob sets the privacy lock; the button then says つまみを逆に回す', () => {
   const record = [];
   const page = boot({ lang: 'ja', hash: '#toilet', inject: spySection(record) });
   const first = lastFor(record, 'toilet-privacy-fig');
@@ -271,7 +275,7 @@ test('card 2: turning the knob sets the privacy lock; the button then starts ove
   const strip = page.need('toilet-privacy-strip');
   const knobTurn = () => strip.querySelector('[data-part="knob"]').getAttribute('transform');
   assert.match(knobTurn(), /^rotate\(0 /);
-  assert.equal(strip.querySelector('[data-part="handle-still"]'), null);
+  assert.equal(strip.querySelector('[data-part="handle-still"]') === null, true);
   page.click('toilet-privacy-go');
   // The knob turns first; the button waits, and the result comes at the
   // end. Meanwhile the result says that it moves, and is not read aloud.
@@ -286,25 +290,21 @@ test('card 2: turning the knob sets the privacy lock; the button then starts ove
   assert.match(knobTurn(), /^rotate\(90 /);
   assert.equal(strip.querySelector('[data-part="handle-still"] text').textContent, '動かない');
   assert.equal(strip.getAttribute('data-locked'), 'true');
-  assert.deepEqual(row(lastFor(record, 'toilet-privacy-fig')).marks.privacy, ['在室', 'Occupied']);
+  assert.deepEqual(row(lastFor(record, 'toilet-privacy-fig')).marks.privacy, ['使用中', 'Occupied']);
   assert.equal(page.text('toilet-privacy-result-text'), SPEC.results.privacy);
   assert.equal(page.text('toilet-privacy-result-tag'), SPEC.tags.privacy);
-  assert.equal(page.text('toilet-privacy-go'), '最初に戻す');
-  page.click('toilet-privacy-go');
-  assert.deepEqual(row(lastFor(record, 'toilet-privacy-fig')).marks.privacy, ['空き', 'Vacant']);
-  assert.equal(page.text('toilet-privacy-result-text'), SPEC.idle);
-  assert.equal(page.text('toilet-privacy-go'), SPEC.controls.privacy);
-  assert.match(knobTurn(), /^rotate\(0 /);
-  assert.equal(page.need('toilet-privacy-strip').querySelector('[data-part="handle-still"]'), null);
+  // Not 最初に戻す: the knob is turned back (what that does:
+  // tests/toilet-knob.test.cjs).
+  assert.equal(page.text('toilet-privacy-go'), 'つまみを逆に回す');
   assert.deepEqual(copy(page.errors), []);
 });
 
-test('card 3: each release runs its two steps from 「在室」, and the buttons wait while it moves', () => {
+test('card 3: each release runs its two steps from 「使用中」, and the buttons wait while it moves', () => {
   const page = boot({ lang: 'ja', hash: '#toilet' });
   const id = 'toilet-release-fig';
-  // At first: both types, 「在室」, no step yet.
+  // At first: both types, 「使用中」, no step yet.
   assert.deepEqual(page.need(id).querySelectorAll('[data-part="release-type"]').map(b => b.getAttribute('data-kind')), ['groove', 'button']);
-  assert.deepEqual(page.need(id).querySelectorAll('[data-part="window-word"]').map(t => t.textContent), ['在室', '在室']);
+  assert.deepEqual(page.need(id).querySelectorAll('[data-part="window-word"]').map(t => t.textContent), ['使用中', '使用中']);
   page.click('toilet-release-groove');
   assert.equal(page.attr('toilet-release-groove', 'aria-pressed'), 'true');
   assert.equal(page.attr('toilet-release-button', 'aria-pressed'), 'false');
@@ -313,10 +313,10 @@ test('card 3: each release runs its two steps from 「在室」, and the buttons
   assert.equal(page.text('toilet-release-result-text'), SPEC.moving);
   assert.equal(page.attr('toilet-release-result-live', 'aria-live'), 'off');
   page.tick(400);
-  // Step 1: the coin turns the groove; the window still says 「在室」.
+  // Step 1: the coin turns the groove; the window still says 「使用中」.
   assert.ok(has(page, id, 'step-1') && has(page, id, 'coin'));
   assert.equal(has(page, id, 'step-2'), false);
-  assert.equal(word(page, id), '在室');
+  assert.equal(word(page, id), '使用中');
   const turning = Number(page.need(id).querySelector('[data-part="slot"]').getAttribute('transform').match(/rotate\(([-\d.]+)/)[1]);
   assert.ok(turning > 0 && turning < 90, String(turning));
   // A press while it moves does nothing.
@@ -332,10 +332,10 @@ test('card 3: each release runs its two steps from 「在室」, and the buttons
   assert.equal(page.text('toilet-release-result-tag'), SPEC.tags.release);
   assert.equal(busy(page, 'toilet-release-groove'), false);
   assert.equal(page.text('toilet-release-pick-why'), '');
-  // The other type starts again from 「在室」, and so does the result
+  // The other type starts again from 「使用中」, and so does the result
   // (as before the first press: no tag of 空き).
   page.click('toilet-release-button');
-  assert.equal(word(page, id), '在室');
+  assert.equal(word(page, id), '使用中');
   assert.equal(has(page, id, 'step-2'), false);
   assert.equal(page.text('toilet-release-result-text'), SPEC.moving);
   assert.equal(page.need('toilet-release-result-tag').hidden, true);
@@ -350,12 +350,12 @@ test('card 3: each release runs its two steps from 「在室」, and the buttons
   assert.deepEqual(copy(page.errors), []);
 });
 
-test('card 4: closing the open door with 「在室」 set: the lip pushes the latch bolt in, then it goes into the strike', () => {
+test('card 4: closing the open door with 「使用中」 set: the lip pushes the latch bolt in, then it goes into the strike', () => {
   const record = [];
   const page = boot({ lang: 'ja', hash: '#toilet', inject: spySection(record) });
   const id = 'toilet-empty-fig';
   const start = row(lastFor(record, id));
-  assert.deepEqual([start.gap, start.latch, start.marks.closing, start.marks.privacy[0]], [0.9, 1, true, '在室']);
+  assert.deepEqual([start.gap, start.latch, start.marks.closing, start.marks.privacy[0]], [0.9, 1, true, '使用中']);
   const before = record.length;
   page.click('toilet-empty-go');
   assert.equal(busy(page, 'toilet-empty-go'), true);
@@ -364,7 +364,7 @@ test('card 4: closing the open door with 「在室」 set: the lip pushes the la
   const frames = record.slice(before).filter(r => r.id === id).map(row);
   // On the way the door was closing and the latch bolt was pushed in.
   assert.ok(frames.some(f => f.gap > 0 && f.gap < 0.9 && f.latch < 0.5));
-  assert.ok(frames.every(f => f.marks.privacy[0] === '在室'));
+  assert.ok(frames.every(f => f.marks.privacy[0] === '使用中'));
   const gaps = frames.map(f => f.gap);
   assert.ok(gaps.every((g, i) => i === 0 || g <= gaps[i - 1]), 'the door only moves toward shut');
   const end = frames.at(-1);
@@ -379,7 +379,7 @@ test('card 4: closing the open door with 「在室」 set: the lip pushes the la
   assert.deepEqual(copy(page.errors), []);
 });
 
-test('card 5: a push from the side pulls the latch bolt in and the door opens, still 「在室」', () => {
+test('card 5: a push from the side pulls the latch bolt in and the door opens, still 「使用中」', () => {
   const record = [];
   const page = boot({ lang: 'ja', hash: '#toilet', inject: spySection(record) });
   const id = 'toilet-push-fig';
@@ -395,7 +395,7 @@ test('card 5: a push from the side pulls the latch bolt in and the door opens, s
   const moved = frames.findIndex(f => f.gap > 0);
   assert.ok(moved > 0 && frames[moved - 1].latch <= 0.31);
   const end = frames.at(-1);
-  assert.deepEqual([end.gap, end.latch, end.marks.force, end.marks.privacy[0]], [0.55, 0.3, 'side', '在室']);
+  assert.deepEqual([end.gap, end.latch, end.marks.force, end.marks.privacy[0]], [0.55, 0.3, 'side', '使用中']);
   // Once the door has stopped: the tag 扉が開いた, and the names laid out for
   // the end (while it moved they stayed where they were at the start).
   assert.equal(end.marks.openedTag, '扉が開いた');
@@ -409,7 +409,7 @@ test('card 5: a push from the side pulls the latch bolt in and the door opens, s
   assert.deepEqual(copy(page.errors), []);
 });
 
-test('card 6: the emergency release takes 「在室」 off, a push leaves it; each shows its comparison', () => {
+test('card 6: the emergency release takes 「使用中」 off, a push leaves it; each shows its comparison', () => {
   const record = [];
   const page = boot({ lang: 'ja', hash: '#toilet', inject: spySection(record) });
   const id = 'toilet-ways-fig';
@@ -427,9 +427,9 @@ test('card 6: the emergency release takes 「在室」 off, a push leaves it; ea
   assert.deepEqual(['explain', 'pro', 'con'].map(n => page.text('toilet-ways-compare-' + n)), SPEC.compare.release);
   assert.equal(page.attr('toilet-ways-release', 'aria-pressed'), 'true');
   page.click('toilet-ways-push');
-  // It starts again from the shut 「在室」 door.
+  // It starts again from the shut 「使用中」 door.
   page.tick(16);
-  assert.equal(row(lastFor(record, id)).marks.privacy[0], '在室');
+  assert.equal(row(lastFor(record, id)).marks.privacy[0], '使用中');
   assert.equal(page.text('toilet-ways-result-text'), SPEC.moving);
   assert.equal(page.attr('toilet-ways-result-live', 'aria-live'), 'off');
   // While it moves, the room of the comparison says what comes there (not an empty box).
@@ -438,7 +438,7 @@ test('card 6: the emergency release takes 「在室」 off, a push leaves it; ea
   assert.equal(page.text('toilet-ways-compare-moving'), '動きが止まると、ここに結果の説明・よい点・困る点が出ます。');
   page.settle();
   end = row(lastFor(record, id));
-  assert.deepEqual([end.gap, end.latch, end.marks.force, end.marks.privacy[0], end.marks.openedTag], [0.55, 0.3, 'side', '在室', '扉が開いた']);
+  assert.deepEqual([end.gap, end.latch, end.marks.force, end.marks.privacy[0], end.marks.openedTag], [0.55, 0.3, 'side', '使用中', '扉が開いた']);
   assert.equal(page.text('toilet-ways-result-text'), SPEC.results.pushed);
   assert.deepEqual(['explain', 'pro', 'con'].map(n => page.text('toilet-ways-compare-' + n)), SPEC.compare.push);
   assert.equal(page.need('toilet-ways-compare-moving').hidden, true);
@@ -482,7 +482,7 @@ const SCENE_STATE = {
   'privacy-locked': (page, rec) => {
     assert.equal(page.text('toilet-privacy-result-text'), SPEC.results.privacy);
     assert.equal(page.text('toilet-privacy-result-tag'), SPEC.tags.privacy);
-    assert.equal(row(lastFor(rec, 'toilet-privacy-fig')).marks.privacy[0], '在室');
+    assert.equal(row(lastFor(rec, 'toilet-privacy-fig')).marks.privacy[0], '使用中');
   },
   'emergency-groove': page => {
     assert.equal(page.attr('toilet-release-groove', 'aria-pressed'), 'true');
@@ -497,18 +497,18 @@ const SCENE_STATE = {
   'locked-empty': (page, rec) => {
     assert.equal(page.text('toilet-empty-result-text'), SPEC.results.empty);
     const r = row(lastFor(rec, 'toilet-empty-fig'));
-    assert.deepEqual([r.gap, r.latch, r.marks.privacy[0]], [0, 1, '在室']);
+    assert.deepEqual([r.gap, r.latch, r.marks.privacy[0]], [0, 1, '使用中']);
   },
   'push-inswing': (page, rec) => {
     assert.equal(page.text('toilet-push-result-text'), SPEC.results.push);
     const r = row(lastFor(rec, 'toilet-push-fig'));
-    assert.deepEqual([r.marks.force, r.marks.privacy[0], r.swing], ['side', '在室', 'in']);
+    assert.deepEqual([r.marks.force, r.marks.privacy[0], r.swing], ['side', '使用中', 'in']);
   },
   // The frame between: the latch bolt in, the door still shut.
   'push-inswing-retracted': (page, rec) => {
     assert.equal(page.text('toilet-push-result-text'), SPEC.results.pushDuring);
     const r = row(lastFor(rec, 'toilet-push-fig'));
-    assert.deepEqual([r.gap, r.latch, r.marks.force, r.marks.privacy[0], r.marks.opened, r.marks.openedTag], [0, 0.3, 'side', '在室', false, null]);
+    assert.deepEqual([r.gap, r.latch, r.marks.force, r.marks.privacy[0], r.marks.opened, r.marks.openedTag], [0, 0.3, 'side', '使用中', false, null]);
     assert.equal(page.text('toilet-push-go'), '横から押す');
   },
   'two-ways-emergency': (page, rec) => {
@@ -519,7 +519,7 @@ const SCENE_STATE = {
   'two-ways-push': (page, rec) => {
     assert.equal(page.text('toilet-ways-result-text'), SPEC.results.pushed);
     assert.equal(page.text('toilet-ways-compare-con'), SPEC.compare.push[2]);
-    assert.deepEqual([row(lastFor(rec, 'toilet-ways-fig')).marks.privacy[0], row(lastFor(rec, 'toilet-ways-fig')).marks.force], ['在室', 'side']);
+    assert.deepEqual([row(lastFor(rec, 'toilet-ways-fig')).marks.privacy[0], row(lastFor(rec, 'toilet-ways-fig')).marks.force], ['使用中', 'side']);
   }
 };
 // The first states (the links of the round numbers): as the page opens,
@@ -589,7 +589,7 @@ test('the state stays through a change of language and of tab; nothing is saved'
   assert.equal(page.attr('toilet-sides-out', 'aria-checked'), 'true');
   assert.equal(page.attr('toilet-sides-fig', 'data-view'), 'outside');
   assert.equal(page.text('toilet-sides-result-text'), 'The outside has a handle, an indicator that shows “Occupied” or “Vacant”, and a slot or a button for the emergency release.');
-  assert.equal(page.text('toilet-privacy-go'), 'Start over');
+  assert.equal(page.text('toilet-privacy-go'), 'Turn the thumbturn back');
   assert.equal(page.text('toilet-privacy-result-tag'), 'Privacy lock set (Occupied)');
   assert.equal(page.attr('toilet-release-groove', 'aria-pressed'), 'true');
   assert.equal(word(page, 'toilet-release-fig'), 'Vacant');
@@ -639,7 +639,7 @@ test('the sections: a door that opens inward, cut at the latch bolt, close round
     assert.ok(r.marks.openedTag === null ? r.marks.beforeTag === null : r.marks.beforeTag === '開く前の扉の位置', id);
     assert.ok(r.marks.force === null || r.marks.force === 'side', id);
     if (r.marks.force) assert.ok(['toilet-push-fig', 'toilet-ways-fig'].includes(id), id);
-    assert.ok([['在室', 'Occupied'], ['空き', 'Vacant']].some(p => p[0] === r.marks.privacy[0] && p[1] === r.marks.privacy[1]), id);
+    assert.ok([['使用中', 'Occupied'], ['空き', 'Vacant']].some(p => p[0] === r.marks.privacy[0] && p[1] === r.marks.privacy[1]), id);
     assert.ok(opts.title && opts.desc, id);
     assert.doesNotMatch(opts.title + opts.desc, /ドア|[^戸]枠/);
     // This tab says 外側 and 内側 (個室の中) for the two sides.
@@ -694,7 +694,8 @@ test('F5 (drawFaces): parts, sides, the size of the text, no marker, readable in
       const all = texts(svg).join(' ') + svg.querySelector('title').textContent + svg.querySelector('desc').textContent;
       if (lang === 'en') assert.doesNotMatch(all, /[ぁ-んァ-ヶ一-龠々ー、。「」（）]/, label);
       else assert.doesNotMatch(all.replace(/手順[12]/g, ''), /[A-Za-z]/, label);
-      assert.doesNotMatch(all, /ドア|[^戸]枠|使用中|赤|青|緑|黄色/, label);
+      // The indicator says 使用中 (never 在室), and no name of a color.
+      assert.doesNotMatch(all, /ドア|[^戸]枠|在室|赤|青|緑|黄色/, label);
       // Every name points at its part with a leader line, or is a tag.
       for (const g of svg.querySelectorAll('[data-name]')) assert.ok(g.querySelector('line') && g.querySelector('text'), label + ' ' + g.getAttribute('data-name'));
       // The door and the frame differ by pattern; the strip of the frame
@@ -708,7 +709,7 @@ test('F5 (drawFaces): parts, sides, the size of the text, no marker, readable in
   assert.ok(out.querySelector('[data-side="outside"]'));
   assert.equal(out.querySelector('[data-side="room"]'), null);
   for (const p of ['door', 'frame', 'indicator', 'window', 'release-spot', 'rose', 'handle', 'window-label', 'release-label', 'handle-label', 'rose-label']) assert.ok(parts(out).has(p), p);
-  assert.equal(out.querySelector('[data-part="window-word"]').textContent, '在室');
+  assert.equal(out.querySelector('[data-part="window-word"]').textContent, '使用中');
   assert.deepEqual(out.querySelectorAll('[data-part="release-type"]').map(b => b.getAttribute('data-kind')), ['groove', 'button']);
   // The two types differ in shape: a slot, or a button in a hole.
   assert.ok(out.querySelector('[data-kind="groove"] [data-part="slot"] rect'));
@@ -739,7 +740,7 @@ test('F5 (drawFaces): parts, sides, the size of the text, no marker, readable in
   const s1 = step({ privacy: 'occupied', step: 1, act: 0.5 });
   assert.deepEqual(s1.querySelectorAll('[data-tag] text').map(t => t.textContent), ['外側', '手順1']);
   assert.match(s1.querySelector('[data-part="coin"]').getAttribute('transform'), /^rotate\(45 /);
-  assert.equal(s1.querySelector('[data-part="window-word"]').textContent, '在室');
+  assert.equal(s1.querySelector('[data-part="window-word"]').textContent, '使用中');
   const s2 = step({ privacy: 'vacant', step: 2, act: 1, lever: 0.5 });
   assert.deepEqual(s2.querySelectorAll('[data-tag] text').map(t => t.textContent), ['外側', '手順1', '手順2']);
   assert.equal(s2.querySelector('[data-part="handle"]').getAttribute('data-turn'), '0.5');
@@ -782,7 +783,7 @@ test('ids, figures and words: the tab keeps to its names and to what it leaves o
   assert.deepEqual(page.need('toilet-simplified').querySelectorAll('li').map(li => li.textContent), [
     '表示錠の中の仕組みは省いた', 'トイレの錠の作りは製品によって違う', '真上から見た断面図（2・4〜6）は、ラッチボルトのまわりだけを拡大し、戸当たりは省いた（戸当たりは座学15で見る）',
     '扉が開いたあとの図では、閉まっていたときの扉の位置を細かい点線で示した。押す力の矢印も、扉が動く前の位置に細かい点線で残した（力をかけ続けているのではない）',
-    '外側の表示は「在室」「空き」の文字で示した（実物の表示には、色だけで示すものや、別の言葉を使うものもある）']);
+    '外側の表示は「使用中」「空き」の文字で示し、札の色でも分けた（実物の表示には、色だけで示すものや、別の言葉を使うものもある）']);
   // Cards 5 and 6 say under them that the drawing leaves the door stop out,
   // and that a real door that opens inward has it over the gap.
   for (const card of ['card-toilet-push', 'card-toilet-ways']) {
@@ -831,7 +832,7 @@ test('cards 5 and 6: once the door has opened, the arrow of the push stays in fi
   const S = win.LatchSection, D = win.LatchDiagrams;
   const svg = svgIn(win, 'push-over');
   const row = (gap, latch, opened) => ({ title: '', cut: 'latch', swing: 'in', mount: 'correct', gap, latch, pin: 'none', strike: 'fit',
-    marks: { force: 'side', opened, privacy: ['外側の表示：', '在室'] } });
+    marks: { force: 'side', opened, privacy: ['外側の表示：', '使用中'] } });
   const arrowOf = () => svg.querySelector('[data-part="force"]');
   const pointsOf = node => node.getAttribute('points').split(' ').map(p => p.split(',').map(Number));
   // Pushing: a solid arrow (with a white edge).

@@ -59,18 +59,22 @@ const FOLDS = ['toilet-swings-table'];
 // Added last (2026-12-24): the fold 図の見方（線と模様） of each tab with
 // one, at the end of its tab.
 const LEGENDS = ['door-legend-fold', 'latch-legend-fold', 'deadbolt-legend-fold', 'hook-legend-fold', 'toilet-legend-fold'];
+// Added 2026-12-25: card 3 of 「デッドボルト」 deadbolted with the correct key
+// from the outside, right after thumbturn-deadbolted (its end with the thumbturn).
+const ENDS = ['key-deadbolted'];
 
-test('the 115 scenes open the tabs of the table, never a tab guessed from the name', () => {
+test('the 116 scenes open the tabs of the table, never a tab guessed from the name', () => {
   const counts = Object.fromEntries(Object.entries(C.SCENES).map(([tab, list]) => [tab, list.length]));
-  assert.deepEqual(counts, { door: 16, latch: 19, deadbolt: 20, hook: 15, toilet: 17, learn: 28 });
-  assert.equal(C.SCENE_NAMES.length, 115);
-  assert.equal(new Set(C.SCENE_NAMES).size, 115);
+  assert.deepEqual(counts, { door: 16, latch: 19, deadbolt: 21, hook: 15, toilet: 17, learn: 28 });
+  assert.equal(C.SCENE_NAMES.length, 116);
+  assert.equal(new Set(C.SCENE_NAMES).size, 116);
+  assert.equal(C.SCENES.deadbolt[C.SCENES.deadbolt.indexOf('thumbturn-deadbolted') + 1], 'key-deadbolted');
   // Names are only added: the 89 before keep their order in each tab, and
   // the added ones are the first states of cards, each ending in -start,
   // and the fold of the toilet table.
   for (const [tab, before] of Object.entries(BEFORE_START)) {
     assert.deepEqual(C.SCENES[tab].filter(n => before.includes(n)), before, tab);
-    assert.deepEqual(C.SCENES[tab].filter(n => !before.includes(n) && !FOLDS.includes(n) && !LEGENDS.includes(n)), STARTS.filter(n => C.sceneTab(n) === tab), tab);
+    assert.deepEqual(C.SCENES[tab].filter(n => !before.includes(n) && !FOLDS.includes(n) && !LEGENDS.includes(n) && !ENDS.includes(n)), STARTS.filter(n => C.sceneTab(n) === tab), tab);
     // The legend is the last name of its tab, and opens its fold.
     assert.equal(C.SCENES[tab][C.SCENES[tab].length - 1], tab + '-legend-fold', tab);
     assert.equal(C.legendFold(tab + '-legend-fold'), tab + '-legend', tab);
@@ -172,14 +176,16 @@ test('the shared teaching values (thickness of the door = 1)', () => {
   const M = C.MODEL;
   assert.deepEqual([M.door, M.deadboltOut, M.deadboltThick, M.faceplate, M.strikePlate, M.strikeBox, M.gap], [1, 0.70, 0.30, 0.11, 0.10, 0.69, 0.14]);
   assert.deepEqual([M.latchOut, M.latchThick, M.bevel], [0.45, 0.30, 0.30]);
-  assert.deepEqual(M.pin, { thick: 0.08, free: 0.24, pressed: 0.14, fromLatch: 0.04 });
+  assert.deepEqual(M.pin, { thick: 0.08, free: 0.45, pressed: 0.14, fromLatch: 0.04 });
   assert.deepEqual(M.stop, { reach: 0.22, thick: 0.18 });
   assert.deepEqual(M.strikeOpening, { room: 0.14, large: 0.16, offset: 0.14 });
   assert.deepEqual(M.plan, { width: 1, unit: 110, wall: 0.26, thick: 0.07, stopReach: 0.13, stopDepth: 0.11, hinge: 0.04, mark: 0.06, hit: 30 });
   // The latch bolt reaches past the gap and the strike plate into the box.
   assert.ok(M.latchOut > M.gap + M.strikePlate && M.latchOut < M.deadboltOut);
-  // A pressed pin ends at the face of the strike.
+  // A pressed pin ends at the face of the strike; a free one (the door
+  // open, or the pin in an opening of the strike) as far out as the latch bolt.
   assert.ok(Math.abs(M.pin.pressed - M.gap) < 1e-9);
+  assert.ok(Math.abs(M.pin.free - M.latchOut) < 1e-9);
   assert.ok(Object.isFrozen(M) && Object.isFrozen(M.pin));
 });
 

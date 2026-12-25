@@ -2,11 +2,14 @@
    that start with "learn-" (see base.css for the shared classes). */
 #panel-learn [hidden]{display:none!important}
 
-/* The link to the quiz and the menu of chapters, under the guide; the
-   same link again at the end of the tab. */
+/* The menu of chapters, under the guide; the link to the quiz at the end
+   of the tab. */
 .learn-nav{display:flex;flex-wrap:wrap;align-items:center;gap:.25rem 1rem;max-width:760px;width:100%;min-width:0;justify-self:center}
 .learn-quiz-link{display:inline-flex;align-items:center;min-height:44px;font-weight:700}
 .learn-next{max-width:760px;width:100%;justify-self:center;border-top:1px solid var(--border);padding-top:.25rem}
+/* The line under the menu (where to start, and the key points) keeps to
+   the column of the cards, as every other child of the panel (a grid) does. */
+.learn-points-hint{max-width:760px;width:100%;justify-self:center}
 /* The longest chapter name must not widen the page on a phone. The menu
    and its button 移動 stay on one line (the button never shrinks). */
 .learn-menu-row{display:flex;flex:1 1 15rem;align-items:center;gap:.4rem;max-width:29rem;min-width:0}

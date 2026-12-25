@@ -92,7 +92,7 @@
       results: {
         inside: ['内側には、ハンドルと、表示錠を掛けるつまみがあります。',
           'The inside has a handle and a thumbturn that sets the privacy lock.'],
-        outside: ['外側には、ハンドルと、在室か空きかを示す表示と、非常解錠の溝かボタンがあります。',
+        outside: ['外側には、ハンドルと、使用中か空きかを示す表示と、非常解錠の溝かボタンがあります。',
           'The outside has a handle, an indicator that shows “Occupied” or “Vacant”, and a slot or a button for the emergency release.']
       }
     },
@@ -101,9 +101,18 @@
       lead: ['表示錠は、内側のつまみで掛ける錠です。閉まった扉で、つまみを回します。',
         'The privacy lock is a lock you set with the thumbturn on the inside. With the door shut, turn the thumbturn.'],
       button: ['つまみを回す', 'Turn the thumbturn'],
-      result: ['表示が「在室」に変わり、外からハンドルを操作しても、ラッチボルトは引き込まれなくなりました。',
+      result: ['表示が「使用中」に変わり、外からハンドルを操作しても、ラッチボルトは引き込まれなくなりました。',
         'The indicator changed to “Occupied”, and operating the handle from outside no longer pulls the latch bolt in.'],
-      tag: ['表示錠で施錠（在室）', 'Privacy lock set (Occupied)'],
+      tag: ['表示錠で施錠（使用中）', 'Privacy lock set (Occupied)'],
+      // Once the knob is turned, the button turns it back (as the thumbturn
+      // and the key of the deadbolt tab): the knob comes back upright over
+      // the same time, and the indicator says 空き again.
+      back: {
+        button: ['つまみを逆に回す', 'Turn the thumbturn back'],
+        result: ['表示が「空き」に戻り、外からハンドルを操作すると、ラッチボルトが引き込まれるようになりました。',
+          'The indicator went back to “Vacant”, and operating the handle from outside pulls the latch bolt in again.'],
+        tag: ['空き', 'Vacant']
+      },
       // Under the result: the person inside can always get out.
       note: ['表示錠を掛けていても内側のハンドルは動くので、中からは開けられます。', 'Even with the privacy lock set, the handle on the inside still moves, so the door can be opened from inside.']
     },
@@ -132,7 +141,7 @@
     },
     empty: {
       title: ['開けたまま|表示錠を掛けて|閉める', 'Set the privacy lock with the door open, then close it'],
-      lead: ['扉を開けたまま内側のつまみを回し、表示を「在室」にしてあります。この扉を閉めます。',
+      lead: ['扉を開けたまま内側のつまみを回し、表示を「使用中」にしてあります。この扉を閉めます。',
         'With the door open, the thumbturn on the inside has been turned, so the indicator shows “Occupied”. Now close this door.'],
       button: ['扉を閉める', 'Close the door'],
       result: ['ラッチボルトは閉めるだけで受座に入るので、中に誰もいないのに外から開けられない扉になりました。',
@@ -144,7 +153,7 @@
       lead: ['ラッチボルトの斜面は、扉を閉めるときに受座の舌に押されて引っ込む面で、内開きの扉では外側を向いています。「横から押す」とは、ラッチボルトが出入りする向きと直角に交わる向き（図では外側から内側へ）の力が、この斜面にかかることです。',
         'The bevel of the latch bolt is the face that the strike lip pushes in when the door closes; on a door that opens inward, it faces the outside. A push from the side is a force on this bevel at right angles to the way the latch bolt moves in and out (in the drawing, from the outside toward the inside).'],
       button: ['横から押す', 'Push from the side'],
-      result: ['斜面が押されてラッチボルトが引き込まれ、表示は「在室」のままでも扉は開きます。',
+      result: ['斜面が押されてラッチボルトが引き込まれ、表示は「使用中」のままでも扉は開きます。',
         'The push on the bevel moves the latch bolt back in, so the door opens even though the indicator still shows “Occupied”.'],
       // The frame between (the scene push-inswing-retracted): the latch bolt
       // is in, and the door has not moved yet.
@@ -165,14 +174,14 @@
     },
     ways: {
       title: ['非常解錠と、|横から|押された場合を|比べる', 'Compare the emergency release with a push from the side'],
-      lead: ['「在室」の扉を、非常解錠で開けた場合と、横から押された場合で比べます。',
+      lead: ['「使用中」の扉を、非常解錠で開けた場合と、横から押された場合で比べます。',
         'Compare an “Occupied” door opened with the emergency release and one pushed from the side.'],
       label: ['比べる場合', 'Case to compare'],
       release: ['非常解錠で|開けた場合', 'Opened with the emergency release'],
       push: ['横から|押された場合', 'Pushed from the side'],
       results: {
         release: ['扉が開き、表示は「空き」に戻りました。', 'The door opened, and the indicator went back to “Vacant”.'],
-        push: ['扉は開きましたが、表示は「在室」のままです。', 'The door opened, but the indicator still shows “Occupied”.']
+        push: ['扉は開きましたが、表示は「使用中」のままです。', 'The door opened, but the indicator still shows “Occupied”.']
       },
       compare: {
         release: {
@@ -190,7 +199,7 @@
           pro: ['この開き方には、よい点はありません。', 'This way of opening has no upside.'],
           // First what goes wrong (the door opened though the lock was set),
           // then why it stays a problem.
-          con: ['表示錠を掛けていても、扉が開いてしまいます。表示錠は掛かったままで表示も「在室」のままなので、閉め直すと、また外から開けられない扉に戻ります。',
+          con: ['表示錠を掛けていても、扉が開いてしまいます。表示錠は掛かったままで表示も「使用中」のままなので、閉め直すと、また外から開けられない扉に戻ります。',
             'The door opens even though the privacy lock is set. The lock stays on and the indicator still shows “Occupied”, so once the door is closed again, it cannot be opened from outside again.']
         }
       },
@@ -218,7 +227,7 @@
       coin: ['硬貨', 'Coin'],
       thin: ['細い物', 'Thin\nobject'],
       vacant: ['空き', 'Vacant'],
-      occupied: ['在室', 'Occupied'],
+      occupied: ['使用中', 'Occupied'],
       step1: ['手順1', 'Step 1'],
       step2: ['手順2', 'Step 2'],
       opens: ['扉が開く', 'Door opens'],
@@ -238,7 +247,7 @@
       both: ['トイレの錠の外側と内側', 'The outside and the inside of a toilet lock'],
       close: ['外側の表示窓と非常解錠', 'The indicator window and the emergency release on the outside'],
       section: ['ラッチボルトのまわりを真上から見た断面（内開きの扉）', 'The area around the latch bolt, cut level and seen from above (a door that opens inward)'],
-      shows: { vacant: ['表示は「空き」です。', 'The indicator shows “Vacant”.'], occupied: ['表示は「在室」です。', 'The indicator shows “Occupied”.'] },
+      shows: { vacant: ['表示は「空き」です。', 'The indicator shows “Vacant”.'], occupied: ['表示は「使用中」です。', 'The indicator shows “Occupied”.'] },
       kinds: { both: ['非常解錠には、溝の型とボタンの型があります。', 'An emergency release can be a slot or a button.'],
         groove: ['非常解錠は溝の型です。', 'The emergency release is the slot type.'], button: ['非常解錠はボタンの型です。', 'The emergency release is the button type.'] },
       turned: { groove: ['硬貨で溝を回しました。', 'A coin has turned the slot.'], button: ['細い物でボタンを押しました。', 'A thin object has pressed the button.'] },
@@ -270,14 +279,16 @@
       { swatch: 'force', text: ['太い黒の矢印：押す力、扉が閉まる向き', 'Thick black arrow: pushing force, or the way the door closes'] },
       { swatch: 'before', text: ['細かい点線：動く前の位置', 'Fine dots: where a part was before it moved'] },
       { swatch: 'grain', text: ['縦の細い線：扉の面（正面から見た図）', 'Fine upright lines: face of the door (front views)'] },
-      { swatch: 'sign', text: ['四角の中の文字：外側の表示（在室・空き）と、扉が開いたこと', 'Words in a box: the indicator on the outside (Occupied or Vacant), and that the door has opened'] }
+      { swatch: 'sign', text: ['四角の中の文字：外側の表示（使用中・空き）と、扉が開いたこと', 'Words in a box: the indicator on the outside (Occupied or Vacant), and that the door has opened'] }
     ],
     simplified: [
       ['表示錠の中の仕組みは省いた', 'The parts inside the privacy lock are left out'],
       ['トイレの錠の作りは製品によって違う', 'How a toilet lock is made differs from product to product'],
       ['真上から見た断面図（2・4〜6）は、ラッチボルトのまわりだけを拡大し、戸当たりは省いた（戸当たりは' + lesson('15', '座学15') + 'で見る）', 'The sections seen from above (cards 2 and 4 to 6) show only the area around the latch bolt, enlarged, and leave out the door stop (the door stop is in ' + lesson('15', 'card 15 in the Learn tab') + ')'],
       ['扉が開いたあとの図では、閉まっていたときの扉の位置を細かい点線で示した。押す力の矢印も、扉が動く前の位置に細かい点線で残した（力をかけ続けているのではない）', 'Once a door has opened, fine dots show where it was when shut. The arrow of the push stays in fine dots where it was before the door moved (the force is no longer applied)'],
-      ['外側の表示は「在室」「空き」の文字で示した（実物の表示には、色だけで示すものや、別の言葉を使うものもある）', 'The indicator outside shows the words Occupied and Vacant (real indicators may show only a color, or other words)']
+      // The words say which; the color of the tag only adds to them (no
+      // name of a color on screen: a print in black and white reads the words).
+      ['外側の表示は「使用中」「空き」の文字で示し、札の色でも分けた（実物の表示には、色だけで示すものや、別の言葉を使うものもある）', 'The indicator outside shows the words Occupied and Vacant, and each has a color of its own as well (real indicators may show only a color, or other words)']
     ]
   };
 
@@ -285,7 +296,8 @@
 
   const state = {
     side: 'inside',        // card 1: 'inside' | 'outside'
-    privacy: false,        // card 2: the knob has been turned
+    privacy: false,        // card 2: the knob has been turned (true), or turned
+                           // back ('back': 空き again, with its own result)
     release: null,         // card 3: 'groove' | 'button' (the last one used)
     empty: false,          // card 4: the door has been closed
     push: false,           // card 5: pushed from the side (true), or 'retracted':
@@ -336,7 +348,22 @@
       }]
     };
   }
-  function drawCut(id, fig) { root.LatchSection.draw(ctx.$(id), cutOpts(fig)); }
+  function drawCut(id, fig) {
+    const svg = ctx.$(id);
+    root.LatchSection.draw(svg, cutOpts(fig));
+    paintSign(svg, fig.privacy);
+  }
+  // The indicator under the section (LatchSection draws it as words in a
+  // white box): filled with the color of what it says (TONE), its words
+  // white, as the window of the front views.
+  function paintSign(svg, tone) {
+    const box = svg.querySelector('[data-part="privacy"]');
+    if (!box || !TONE[tone]) return;
+    box.setAttribute('data-tone', tone);
+    const frame = box.querySelector('rect'), words = box.querySelector('[data-part="privacy-text"]');
+    if (frame) { frame.setAttribute('fill', TONE[tone]); frame.setAttribute('stroke', TONE[tone]); }
+    if (words) words.setAttribute('fill', D.PAPER);
+  }
 
   // While the door closes, the bevel slides over the lip and the corner of
   // the strike and the latch bolt goes in just as far as it must. From the
@@ -387,8 +414,30 @@
   const NAME = 16, SMALL = 15;
   const SIDES = ['outside', 'inside', 'both'], KINDS = ['groove', 'button', 'both'], SHOWS = ['vacant', 'occupied'];
 
+  // The colors of the indicator: 使用中 (and the tag 動かない of the handle
+  // outside, once the privacy lock is set) red, 空き blue, with the words in
+  // white and bold on them. The words say which; the color only adds to
+  // them (the figures stay readable in black and white, where both are a
+  // dark gray under white words). The red of the marks of the figures
+  // (draw.js), with little blue in it, and a deep blue: the two stay apart
+  // for every kind of color vision, and white words on either are 5.3:1 or
+  // more. The same values are in css/toilet.css for the tags of the results.
+  const TONE = Object.freeze({ occupied: '#cf222e', vacant: '#1d5bc4' });
+
   function n(v) { return D.n(v); }
   function lerp(a, b, p) { return a + (b - a) * p; }
+
+  // A tag filled with the color of the indicator (TONE), its words white:
+  // as D.tag, with the color in place of the white box.
+  function sign(p, x, y, content, tone, o) {
+    const opt = Object.assign({ size: SMALL, anchor: 'middle', pad: 6 }, o || {});
+    const w = D.measure(content, opt.size) + opt.pad * 2, h = opt.size + opt.pad * 1.4;
+    const left = opt.anchor === 'start' ? x : opt.anchor === 'end' ? x - w : x - w / 2;
+    const group = D.g(p, { 'data-part': opt.part, 'data-tag': 'true', 'data-tone': tone });
+    D.rect(group, left, y - h / 2, w, h, { rx: 4, fill: TONE[tone], stroke: TONE[tone], 'stroke-width': 1.5 });
+    D.text(group, left + w / 2, y + opt.size * 0.36, content, { 'font-size': opt.size, 'text-anchor': 'middle', fill: D.PAPER });
+    return group;
+  }
 
   // A name with a leader line, in one or more lines (\n).
   function name(p, o) {
@@ -434,12 +483,13 @@
     D.shine(group, D.arcPath(x, y, 10.5, 200, 262), D.PAPER, 1.3);
     return group;
   }
-  // The window of the indicator, with its word (空き or 在室).
-  function windowBox(p, x, y, w, h, word, size) {
-    const group = D.g(p, { 'data-part': 'window' });
+  // The window of the indicator, with its word (空き or 使用中), white on
+  // the color of what it says (TONE).
+  function windowBox(p, x, y, w, h, word, size, tone) {
+    const group = D.g(p, { 'data-part': 'window', 'data-tone': tone });
     D.rect(group, x - w / 2 - 3, y - h / 2 - 3, w + 6, h + 6, { rx: 7, fill: '#2b3940', stroke: D.INK, 'stroke-width': 1 });
-    D.rect(group, x - w / 2, y - h / 2, w, h, { rx: 5, fill: D.PAPER, stroke: D.INK, 'stroke-width': 1.2 });
-    D.text(group, x, y + size * 0.36, word, { 'font-size': size, 'text-anchor': 'middle', 'data-part': 'window-word' });
+    D.rect(group, x - w / 2, y - h / 2, w, h, { rx: 5, fill: TONE[tone], stroke: D.INK, 'stroke-width': 1.2, 'data-part': 'window-face' });
+    D.text(group, x, y + size * 0.36, word, { 'font-size': size, 'text-anchor': 'middle', fill: D.PAPER, 'data-part': 'window-word' });
     return group;
   }
   // The groove type: a round boss with a slot (angle in degrees; level =
@@ -474,7 +524,7 @@
   function indicator(p, f, o, k) {
     const group = D.g(p, { 'data-part': 'indicator' });
     rose(group, f, k.x, k.y, k.r, 'indicator-rose');
-    windowBox(group, k.x, k.wy, k.ww, k.wh, k.word, k.size);
+    windowBox(group, k.x, k.wy, k.ww, k.wh, k.word, k.size, k.tone);
     if (o.release === 'groove') groove(group, f, k.x, k.ry, k.rr, k.slot);
     else if (o.release === 'button') button(group, f, k.x, k.ry, k.rr, k.pressed);
     else spot(group, f, k.x, k.ry, k.rr);
@@ -508,7 +558,7 @@
     door(group, svg, 0);
     D.tag(group, 30, 24, say(TEXT.fig.outside), { anchor: 'start', size: SMALL, part: 'side-name' });
     const k = { x: 92, y: 114, r: 54, wy: 99, ww: 76, wh: 26, size: SMALL, ry: 140, rr: 12,
-      word: say(TEXT.fig[o.privacy]), slot: o.privacy === 'vacant' ? 90 : 0, pressed: false };
+      word: say(TEXT.fig[o.privacy]), tone: o.privacy, slot: o.privacy === 'vacant' ? 90 : 0, pressed: false };
     indicator(group, f, o, k);
     rose(group, f, 92, 268, 30, 'rose');
     lever(group, f, 92, 268, 128, 1, 0);
@@ -557,7 +607,7 @@
       [['groove', 80], ['button', 280]].forEach(function (b) {
         const one = D.g(group, { 'data-part': 'release-type', 'data-kind': b[0] });
         const k = { x: b[1], y: 184, r: 58, wy: 166, ww: 80, wh: 28, size: SMALL, ry: 206, rr: b[0] === 'groove' ? 17 : 15,
-          word: say(TEXT.fig[o.privacy]), slot: o.privacy === 'vacant' ? 90 : 0, pressed: false };
+          word: say(TEXT.fig[o.privacy]), tone: o.privacy, slot: o.privacy === 'vacant' ? 90 : 0, pressed: false };
         indicator(one, f, { release: b[0] }, k);
         D.haloText(one, b[1], 100, say(TEXT.fig[b[0]]).replace('\n', ' '), { 'font-size': NAME, 'text-anchor': 'middle', 'data-part': 'type-name' });
       });
@@ -581,7 +631,7 @@
     D.tag(group, 30, 24, say(TEXT.fig.outside), { anchor: 'start', size: SMALL, part: 'side-name' });
     const act = D.clamp(o.act, 0, 1);
     const k = { x: 112, y: 120, r: 84, wy: 90, ww: 112, wh: 36, size: 22, ry: 156, rr: o.release === 'groove' ? 24 : 20,
-      word: say(TEXT.fig[o.privacy]), slot: o.privacy === 'vacant' && act === 0 ? 90 : 90 * act, pressed: act > 0.6 };
+      word: say(TEXT.fig[o.privacy]), tone: o.privacy, slot: o.privacy === 'vacant' && act === 0 ? 90 : 90 * act, pressed: act > 0.6 };
     indicator(group, f, o, k);
     const turn = D.clamp(o.lever, 0, 1), swing = 20 * turn * Math.PI / 180;
     rose(group, f, 100, 268, 28, 'rose');
@@ -634,7 +684,8 @@
   // ---- The strip of card 2: the handle outside and the knob inside, seen
   // from the front, small, above the section. turn 0..1: the knob from
   // upright (vacant) to across (occupied); locked: the tag 動かない on the
-  // handle outside. The inside of the privacy lock is not drawn.
+  // handle outside, in the color of 使用中 (TONE). The inside of the privacy
+  // lock is not drawn.
   const STRIP = Object.freeze({ w: 360, h: 96, split: 180, scale: 0.5 });
   function drawStrip(svg, opts) {
     const o = Object.assign({ lang: 'ja', turn: 0, locked: false }, opts || {});
@@ -657,7 +708,7 @@
     out.setAttribute('data-side', 'outside');
     rose(out, f, hx, hy, 30, 'rose');
     lever(out, f, hx, hy, 128, 1, 0);
-    if (o.locked) D.tag(svg, S.split - 8, 41, say(TEXT.fig.still), { size: SMALL, anchor: 'end', part: 'handle-still' });
+    if (o.locked) sign(svg, S.split - 8, 41, say(TEXT.fig.still), 'occupied', { anchor: 'end', part: 'handle-still' });
     // Inside: the knob on its rose (upright: vacant; across: occupied).
     const kx = 304, ky = 58;
     const inside = small(kx, ky);
@@ -787,9 +838,10 @@
       id: 'card-toilet-privacy', num: 2, title: TEXT.privacy.title, lead: TEXT.privacy.lead,
       figure: '<div class="toilet-rig">' + UI.stage({ id: 'toilet-privacy-strip', figure: 'fig-toilet-privacy-strip', cls: 'toilet-strip' }) +
         UI.stage({ id: 'toilet-privacy-fig', figure: 'fig-toilet-privacy', cls: 'toilet-cut' }) + '</div>',
-      control: UI.primary({ id: 'toilet-privacy-go', label: state.privacy ? UI.WORDS.again : TEXT.privacy.button }, c),
-      result: UI.result({ id: 'toilet-privacy-result', variants: [UI.idle(), { text: TEXT.privacy.result, tag: TEXT.privacy.tag }],
-        now: state.privacy ? { text: TEXT.privacy.result, tag: TEXT.privacy.tag } : UI.idle() }, c),
+      control: UI.primary({ id: 'toilet-privacy-go', label: state.privacy === true ? TEXT.privacy.back.button : TEXT.privacy.button }, c),
+      result: UI.result({ id: 'toilet-privacy-result',
+        variants: [UI.idle(), { text: TEXT.privacy.result, tag: TEXT.privacy.tag }, { text: TEXT.privacy.back.result, tag: TEXT.privacy.back.tag }],
+        now: privacyResult() }, c),
       notes: TEXT.privacy.note
     }, c);
     const card3 = UI.card({
@@ -847,33 +899,55 @@
     runs[key] = UI.play(ctx, parts, function () { runs[key] = null; finish(); });
   }
 
+  // The tag of a result that says the indicator (表示錠で施錠（使用中）, 空き)
+  // takes its color as the figures do (TONE; css/toilet.css), or none.
+  function toneTag(id, tone) {
+    const tag = ctx.$(id + '-tag');
+    tag.classList.toggle('toilet-sign-occupied', tone === 'occupied');
+    tag.classList.toggle('toilet-sign-vacant', tone === 'vacant');
+  }
+
   // Card 1.
   function renderSides() {
     UI.setChecked(ctx, IDS.sides, state.side === 'outside' ? IDS.sides[1] : IDS.sides[0]);
     faces('toilet-sides-fig', { side: state.side, privacy: 'vacant', release: 'both' });
     UI.setResult(ctx, 'toilet-sides-result', { text: TEXT.sides.results[state.side] });
   }
-  // Card 2.
+  // Card 2: before the knob (false), the privacy lock set (true), or the
+  // knob turned back ('back').
   function strip(fig) { drawStrip(ctx.$('toilet-privacy-strip'), Object.assign({ lang: ctx.lang }, fig)); }
-  function renderPrivacy() {
-    strip({ turn: state.privacy ? 1 : 0, locked: state.privacy });
-    drawCut('toilet-privacy-fig', FIGS.privacy(state.privacy));
-    UI.setPrimary(ctx, 'toilet-privacy-go', state.privacy ? 'done' : 'ready', TEXT.privacy.button);
-    UI.endResult(ctx, 'toilet-privacy-result', state.privacy ? { text: TEXT.privacy.result, tag: TEXT.privacy.tag } : UI.idle());
+  function privacyResult() {
+    if (state.privacy === 'back') return { text: TEXT.privacy.back.result, tag: TEXT.privacy.back.tag };
+    return state.privacy ? { text: TEXT.privacy.result, tag: TEXT.privacy.tag } : UI.idle();
   }
-  // The knob turns (0.6 s); then the indicator says 在室 and the handle
-  // outside stops (動かない).
+  function renderPrivacy() {
+    const set = state.privacy === true;
+    strip({ turn: set ? 1 : 0, locked: set });
+    drawCut('toilet-privacy-fig', FIGS.privacy(set));
+    UI.setPrimary(ctx, 'toilet-privacy-go', 'ready', set ? TEXT.privacy.back.button : TEXT.privacy.button);
+    UI.endResult(ctx, 'toilet-privacy-result', privacyResult());
+    toneTag('toilet-privacy-result', set ? 'occupied' : state.privacy === 'back' ? 'vacant' : null);
+  }
+  // The knob turns (0.6 s); then the indicator says 使用中 and the handle
+  // outside stops (動かない). Pressed again, the button turns the knob back
+  // over the same drawings the other way, in the same time: the knob comes
+  // back upright, then the handle moves again and the indicator says 空き.
+  // While it turns, the tag 動かない and the indicator stay as they were
+  // (the lock changes when the knob reaches its end), and so does the result.
   function pressPrivacy() {
-    if (state.privacy) { state.privacy = false; renderPrivacy(); return; }
-    const s = C.turnKnob(C.lockState({ swing: 'in', door: 'closed', privacy: 'vacant' }));
+    const back = state.privacy === true;
+    const shut = C.lockState({ swing: 'in', door: 'closed', privacy: 'vacant' });
+    // Turned back, the lock is as before the knob: 空き, and the handle moves.
+    const s = back ? shut : C.turnKnob(shut);
     UI.setPrimary(ctx, 'toilet-privacy-go', 'busy');
     UI.holdResult(ctx, 'toilet-privacy-result');
-    const fig = { turn: 0, locked: false };
+    const fig = { turn: back ? 1 : 0, locked: back };
     start('privacy', [
-      { ms: 600, step: function (p) { fig.turn = p; strip(fig); } },
+      { ms: 600, step: function (p) { fig.turn = back ? 1 - p : p; strip(fig); } },
       { wait: 150 }
     ], function () {
-      state.privacy = s.privacy === 'occupied' && s.handleLocked;
+      if (back) state.privacy = s.privacy === 'vacant' && !s.handleLocked ? 'back' : true;
+      else state.privacy = s.privacy === 'occupied' && s.handleLocked;
       renderPrivacy();
     });
   }
@@ -882,15 +956,17 @@
     UI.setPressed(ctx, IDS.release, idOf(IDS.release, state.release));
     faces('toilet-release-fig', releaseFig(state.release));
     UI.endResult(ctx, 'toilet-release-result', state.release ? { text: TEXT.release.results[state.release], tag: TEXT.release.tag } : UI.idle());
+    toneTag('toilet-release-result', state.release ? 'vacant' : null);
   }
   function pressRelease(kind) {
     const freed = C.emergency(locked(), kind);
     const opened = C.handle(freed).opened;
     state.release = kind;
     UI.setPressed(ctx, IDS.release, idOf(IDS.release, kind));
-    // Both kinds start from 在室: the result shows that start (as before
+    // Both kinds start from 使用中: the result shows that start (as before
     // the first press) until the end, which is read once.
     UI.holdResult(ctx, 'toilet-release-result', UI.idle());
+    toneTag('toilet-release-result', null);
     UI.setBusy(ctx, IDS.release, true, 'toilet-release-pick-why');
     const fig = { side: 'outside', close: true, release: kind, privacy: 'occupied', step: 1, act: 0, lever: 0, opened: false };
     const show = function () { faces('toilet-release-fig', fig); };
@@ -903,6 +979,7 @@
       UI.setBusy(ctx, IDS.release, false, 'toilet-release-pick-why');
       faces('toilet-release-fig', Object.assign(releaseFig(kind), { opened: opened }));
       UI.endResult(ctx, 'toilet-release-result', { text: TEXT.release.results[kind], tag: TEXT.release.tag });
+      toneTag('toilet-release-result', 'vacant');
     });
   }
   // Card 4.
@@ -975,12 +1052,12 @@
     UI.setCompare(ctx, 'toilet-ways-compare', state.ways ? TEXT.ways.compare[state.ways] : 'idle');
   }
   function pressWays(kind) {
-    // Both ways start from the same 「在室」 door; only the release takes
+    // Both ways start from the same 「使用中」 door; only the release takes
     // the privacy lock off.
     const after = kind === 'release' ? C.handle(C.emergency(locked(), 'groove')) : C.pushSide(locked());
     state.ways = kind;
     UI.setPressed(ctx, IDS.ways, idOf(IDS.ways, kind));
-    // Both ways start from the same 「在室」 door: the result shows that
+    // Both ways start from the same 「使用中」 door: the result shows that
     // start until the end, which is read once.
     UI.holdResult(ctx, 'toilet-ways-result', UI.idle());
     UI.setCompare(ctx, 'toilet-ways-compare', null);

@@ -47,7 +47,13 @@
       title: ['レバーハンドルで|開ける', 'Open it with the lever handle'],
       lead: ['レバーハンドルを操作すると、錠箱の中の仕組みがラッチボルトを引き込みます。鍵は要りません。',
         'When you operate the lever handle, the parts in the lock case pull the latch bolt in. No key is needed.'],
-      button: ['レバーハンドルを操作する', 'Operate the lever handle'],
+      // The button says what it does to the door. Once the door stands
+      // open, the same button closes it (shut): the door closes as in card
+      // 3, with its words on the way and at the end, and the button opens it
+      // again. The lever handle, let go, has already gone back by itself,
+      // so 最初に戻す is never shown here.
+      button: ['レバーハンドルを|操作して|扉を開ける', 'Operate the lever handle and open the door'],
+      shut: ['扉を閉める', 'Close the door'],
       done: ['ラッチボルトが扉の中に引き込まれて扉が開き、レバーハンドルを離すと、ラッチボルトはバネでまた出ました。',
         'The latch bolt was pulled into the door and the door opened; when the lever handle was let go, the spring pushed the latch bolt out again.'],
       // The tag in the figure when the lever handle is let go.
@@ -199,11 +205,14 @@
   // figures show) that follows the phase, or the movement while it plays.
 
   const KEYS = Object.freeze(['close', 'handle', 'swing', 'reversed']);
+  // Card 4 has a third phase, closed: shut again with 扉を閉める (the pose of
+  // its start, with the result of the closing).
   const POSES = C.deepFreeze({
     close: { start: { gap: GAP.open, latch: 1 }, pause: { gap: GAP.pause, latch: latchAt(GAP.pause) }, end: { gap: 0, latch: 1 } },
     handle: {
-      start: { gap: 0, latch: 1, lever: 0, link: false, tag: false },
-      end: { gap: GAP.open, latch: 1, lever: 0, link: false, tag: true }
+      start: { gap: 0, latch: 1, lever: 0, link: false, tag: false, closing: false },
+      end: { gap: GAP.open, latch: 1, lever: 0, link: false, tag: true, closing: false },
+      closed: { gap: 0, latch: 1, lever: 0, link: false, tag: false, closing: false }
     },
     swing: { start: { gap: GAP.apart, latch: 1 }, end: { gap: 0, latch: 1 } },
     reversed: {
@@ -237,16 +246,25 @@
       if (phase === 'pause') return { text: TEXT.close.during, tag: TEXT.tags.open };
       return UI.idle(TEXT.tags.open);
     }
-    if (key === 'handle') return phase === 'end' ? { text: TEXT.handle.done, tag: TEXT.tags.open } : UI.idle(TEXT.tags.latched);
+    if (key === 'handle') {
+      if (phase === 'end') return { text: TEXT.handle.done, tag: TEXT.tags.open };
+      // Shut again with 扉を閉める: the same closing as card 3, the same end.
+      if (phase === 'closed') return { text: TEXT.close.done, tag: TEXT.tags.latched };
+      return UI.idle(TEXT.tags.latched);
+    }
     return phase === 'end' ? { text: TEXT[key].done } : UI.idle();
   }
+  // The words of card 4's button now: open the door (at the start, and once
+  // it is shut again), or close it (once it stands open).
+  function handleWords() { return state.handle.phase === 'end' ? 'shut' : 'open'; }
   // What the figures read aloud for a phase: the result, or the state
   // (tag) where the result only asks for the button.
   function moving(r) { return r.text === UI.WORDS.idle ? { tag: r.tag } : r; }
   // Every text and tag a result can show (the box keeps the longest).
   const VARIANTS = Object.freeze({
     close: [UI.idle(TEXT.tags.open), { text: TEXT.close.during, tag: TEXT.tags.open }, { text: TEXT.close.done, tag: TEXT.tags.latched }],
-    handle: [UI.idle(TEXT.tags.latched), { text: TEXT.handle.done, tag: TEXT.tags.open }],
+    handle: [UI.idle(TEXT.tags.latched), { text: TEXT.handle.done, tag: TEXT.tags.open },
+      { text: TEXT.close.during, tag: TEXT.tags.open }, { text: TEXT.close.done, tag: TEXT.tags.latched }],
     swing: [UI.idle(), { text: TEXT.swing.done }],
     reversed: [UI.idle(), { text: TEXT.reversed.done }]
   });
@@ -264,9 +282,11 @@
     close: function (p) {
       return { view: 'case', title: TEXT.figures.latch, rows: [row({ gap: p.gap, latch: p.latch, nameAt: nameAt(p), marks: { closing: p.gap > 0 } })] };
     },
+    // While 扉を閉める closes the door, the arrow of the closing door shows,
+    // as in card 3 (not on the door that stands open before the press).
     handle: function (p) {
       return { view: 'case', title: TEXT.figures.latch, rows: [row({ gap: p.gap, latch: p.latch, nameAt: nameAt(p),
-        marks: { link: { from: 'spindle', active: p.link, move: 'in' }, tags: p.tag ? [{ text: t(TEXT.handle.release) }] : [] } })] };
+        marks: { closing: Boolean(p.closing) && p.gap > 0, link: { from: 'spindle', active: p.link, move: 'in' }, tags: p.tag ? [{ text: t(TEXT.handle.release) }] : [] } })] };
     },
     // Cards 5 and 6: the two doors keep their names in the same way.
     swing: function (p) {
@@ -339,27 +359,51 @@
     runs[key] = null;
     if (run && run.running) run.stop(toEnd);
   }
-  // Show a card as its phase says: the figures, the result, the button.
+  // Show a card as its phase says: the figures, the result, the button
+  // (最初に戻す once a card has moved; card 4 closes the door it opened, and
+  // opens it again once it is shut).
   function settle(key) {
     pose[key] = poseFor(key);
     draw(key);
     UI.endResult(ctx, id(key, 'result'), resultOf(key));
-    UI.setPrimary(ctx, id(key, 'go'), state[key].phase === 'end' ? 'done' : 'ready', TEXT[key].button);
+    if (key === 'handle') {
+      UI.setBusy(ctx, [id(key, 'go')], false, id(key, 'go') + '-why');
+      sayHandle();
+    } else UI.setPrimary(ctx, id(key, 'go'), state[key].phase === 'end' ? 'done' : 'ready', TEXT[key].button);
+  }
+  // Card 4: its button holds both its words (open, shut) in one place
+  // (UI.primary with words), so that it keeps the height of the longer
+  // words (two lines on a narrow phone) when they change and nothing under
+  // it moves, as the two buttons of card 3 of 「デッドボルト」. The lever
+  // handle, let go, has gone back by itself: no 最初に戻す.
+  function handleButton(c) {
+    return UI.primary({ id: id('handle', 'go'), words: { open: TEXT.handle.button, shut: TEXT.handle.shut }, shown: handleWords() }, c);
+  }
+  function sayHandle() { UI.setWords(ctx, id('handle', 'go'), handleWords()); }
+  // The door closes from its gap: the lip meets the bevel and pushes the
+  // latch bolt in, the door stops there for a moment (the words of the way
+  // show then, unread), goes on, and the latch bolt springs into the
+  // opening. Card 3, and card 4 once it has opened the door (扉を閉める);
+  // over: values set with each step (card 4: the arrow of the closing door,
+  // and no tag of the let-go lever handle any more).
+  function closing(key, from, over) {
+    const at = function (values) { set(key, Object.assign(values, over)); };
+    return [
+      from > GAP.pause ? { ms: 700, step: function (k) {
+        const g = lerp(from, GAP.pause, k);
+        at({ gap: g, latch: latchAt(g) });
+        if (k >= 1) UI.setResult(ctx, id(key, 'result'), { text: TEXT.close.during, tag: TEXT.tags.open });
+      } } : null,
+      from > GAP.pause ? { wait: 600 } : null,
+      { ms: 450, step: function (k) { const g = lerp(Math.min(from, GAP.pause), 0, k); at({ gap: g, latch: latchAt(Math.max(g, EPS)) }); } },
+      { ms: 160, linear: true, step: function (k) { at({ gap: 0, latch: lerp(PUSHED, 1, k) }); } }
+    ];
   }
   const MOVES = {
-    close: function (p) {
-      const from = p.gap;
-      return [
-        from > GAP.pause ? { ms: 700, step: function (k) {
-          const g = lerp(from, GAP.pause, k);
-          set('close', { gap: g, latch: latchAt(g) });
-          if (k >= 1) UI.setResult(ctx, id('close', 'result'), { text: TEXT.close.during, tag: TEXT.tags.open });
-        } } : null,
-        from > GAP.pause ? { wait: 600 } : null,
-        { ms: 450, step: function (k) { const g = lerp(Math.min(from, GAP.pause), 0, k); set('close', { gap: g, latch: latchAt(Math.max(g, EPS)) }); } },
-        { ms: 160, linear: true, step: function (k) { set('close', { gap: 0, latch: lerp(PUSHED, 1, k) }); } }
-      ];
-    },
+    close: function (p) { return closing('close', p.gap, {}); },
+    // Card 4 with the door open: 扉を閉める closes it as card 3 does (the
+    // lever handle is not touched).
+    shut: function (p) { return closing('handle', p.gap, { tag: false, closing: true }); },
     handle: function () {
       return [
         { ms: 350, step: function (k) { set('handle', { lever: k }); } },
@@ -384,29 +428,37 @@
       ];
     }
   };
-  function play(key) {
+  // Play a movement of a card (moves: one of MOVES) and end in phase.
+  function play(key, moves, phase) {
     stopRun(key, false);
-    const done = function () { runs[key] = null; state[key].phase = 'end'; settle(key); };
+    const done = function () { runs[key] = null; state[key].phase = phase; settle(key); };
     // With reduced motion the end shows at once, with no picture between.
     if (ctx.reduced()) { done(); return; }
     UI.setPrimary(ctx, id(key, 'go'), 'busy');
     // The result keeps what it showed (and its tag) until the end, which
-    // is read once (the words of card 3 change on the way, unread).
+    // is read once (the words of a closing door change on the way, unread).
     UI.holdResult(ctx, id(key, 'result'));
-    // The pose the movement starts from (the names of cards 5 and 6 stay
-    // where they are in it until the end).
+    // The pose the movement starts from (the names stay where they are in
+    // it until the end).
     pose[key].from = Object.assign({}, pose[key]);
-    const run = UI.play(ctx, MOVES[key](pose[key]), done);
+    const run = UI.play(ctx, moves(pose[key]), done);
     if (run.running) runs[key] = run;
   }
   function press(key) {
+    // Card 4: the door that the lever handle opened is closed again (as in
+    // card 3), and the next press opens it again; as often as you like.
+    if (key === 'handle') {
+      if (state.handle.phase === 'end') play('handle', MOVES.shut, 'closed');
+      else play('handle', MOVES.handle, 'end');
+      return;
+    }
     if (state[key].phase === 'end') {
       stopRun(key, false);
       state[key].phase = 'start';
       settle(key);
       return;
     }
-    play(key);
+    play(key, MOVES[key], 'end');
   }
 
   // ---- The module.
@@ -423,7 +475,7 @@
     return UI.card({
       id: 'card-latch-' + key, num: num, title: T.title, lead: T.lead,
       figure: rig(key, c),
-      control: UI.primary({ id: id(key, 'go'), label: state[key].phase === 'end' ? UI.WORDS.again : T.button }, c),
+      control: key === 'handle' ? handleButton(c) : UI.primary({ id: id(key, 'go'), label: state[key].phase === 'end' ? UI.WORDS.again : T.button }, c),
       result: UI.result({ id: id(key, 'result'), variants: VARIANTS[key], now: resultOf(key) }, c),
       // Card 3 says, under its result, where the unnamed bevel is.
       notes: T.dots ? [T.note, T.dots] : T.note,

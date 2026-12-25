@@ -30,6 +30,16 @@
    phones and side by side from 600px. */
 #deadbolt-keys-choose{display:grid;grid-template-columns:minmax(0,1fr)}
 @media(min-width:600px){#deadbolt-keys-choose{grid-template-columns:repeat(3,minmax(0,1fr))}}
+/* Card 3: the thumbturn and the key, one under another on phones and side
+   by side from 600px, as in card 5. Each button holds its two sets of
+   words (…を回す, …を逆に回す) in one place (base.css .word-sets), so that
+   it keeps the height of the longer one when the words change; the words
+   break only between words (| in the text). Unlike card 5, neither button
+   carries the mark of the one pressed (no aria-pressed: its words turn to
+   the next step; deadbolt.js wayButtons), so no room is kept for it. */
+#deadbolt-thumbturn-choose{display:grid;grid-template-columns:minmax(0,1fr)}
+@media(min-width:600px){#deadbolt-thumbturn-choose{grid-template-columns:repeat(2,minmax(0,1fr))}}
+#deadbolt-thumbturn-choose>button{display:flex;align-items:center;justify-content:center;word-break:keep-all;overflow-wrap:anywhere}
 
 /* The state diagram (F7) and the table in the folds of 「デッドボルト」. */
 .deadbolt-states{width:100%;max-width:420px}
@@ -39,6 +49,12 @@
 
 /* The names of the folds break only between words (| in the text). */
 #panel-latch .fold-box>summary,#panel-deadbolt .fold-box>summary{word-break:keep-all;overflow-wrap:anywhere}
+/* Card 4 of 「ラッチボルト」: its button holds both its words in one place
+   (レバーハンドルを操作して扉を開ける, 扉を閉める; base.css .word-sets),
+   so that it keeps the height of the longer one when the words change. The
+   long words break only between words (| in the text), in lines of about
+   the same length (no word left alone on the second line). */
+#latch-handle-go{display:flex;align-items:center;justify-content:center;word-break:keep-all;overflow-wrap:anywhere;text-wrap:balance}
 
 @media(forced-colors:active){
   .latch-rig,.deadbolt-rig{forced-color-adjust:none;border-color:CanvasText}

@@ -37,6 +37,20 @@
     faded: Object.freeze({ fillOpacity: 0.3, width: 0.8, stroke: '#9aa3a8' })
   });
 
+  // The marks that point at a place in a figure (ring and stopMark: where
+  // something hits or stops, the tip of the guard pin, the chosen lock): a
+  // red line, heavier than the lines of the parts, over a white edge on
+  // both sides of it, so that it stands out from the dark plates, the bolts
+  // and the hatching round it. Red on the white paper of a figure (white in
+  // both themes, and with forced colors): 5.36:1. In gray (and in a printed
+  // figure of one ink, where capture-figures.py --ink draws it black) the
+  // weight and the white edge still set it apart. The words beside a mark
+  // say what it is: the color alone never does (no color is named on the
+  // screen). ring: the thick ring (ここで当たる), clearly heavier than stop:
+  // the circle (ここで止まる), as the legends tell them apart; edge: the white
+  // on each side of the line.
+  const MARK = Object.freeze({ color: '#cf222e', ring: 4, stop: 2.8, edge: 1.6 });
+
   // Materials, shared by the 2D figures and the 3D view. gray is the
   // brightness of the base color in gray (0-255, as Pillow's convert('L')).
   // Parts that touch differ by 40 or more.
@@ -234,13 +248,25 @@
     const s = p(a0), e = p(a1), large = Math.abs(a1 - a0) > 180 ? 1 : 0, sweep = a1 > a0 ? 1 : 0;
     return 'M ' + n(s[0]) + ' ' + n(s[1]) + ' A ' + n(r) + ' ' + n(r) + ' 0 ' + large + ' ' + sweep + ' ' + n(e[0]) + ' ' + n(e[1]);
   }
-  // An arc with a head at its end (the direction a door opens, a hook turning).
+  // An arc with a head at its end (the direction a door opens, a hook
+  // turning). The tip of the head is the point of the circle at a1. The
+  // middle of the base of the head is on the circle too, the length of the
+  // head back from the tip (a chord), and the head points from there to the
+  // tip; the arc stops at the base. So the arc runs into the middle of the
+  // base and no line sticks out at the tip, however small the circle. A
+  // head too long for its circle (more than a quarter of it) or for its arc
+  // (more than half of it) is made shorter.
   function arcArrow(parent, cx, cy, r, a0, a1, o) {
+    if (!(r > 0) || !(Math.abs(a1 - a0) > 0)) throw new RangeError('An arc arrow needs a radius and a turn.');
     const opt = Object.assign({ dotted: false, width: LINE.thin * 1.4 }, o || {});
+    const at = function (a) { const t = a * Math.PI / 180; return [cx + r * Math.cos(t), cy + r * Math.sin(t)]; };
+    const length = opt.headLength || 11;
+    const back = Math.min(2 * Math.asin(Math.min(1, length / (2 * r))) * 180 / Math.PI, 90, Math.abs(a1 - a0) / 2);
+    const base = a1 - (a1 > a0 ? back : -back), tip = at(a1), foot = at(base);
     const group = g(parent, { 'data-part': opt.part });
-    path(group, arcPath(cx, cy, r, a0, a1), { 'stroke-width': opt.width, 'stroke-dasharray': opt.dotted ? LINE.before.dash : undefined });
-    const t = a1 * Math.PI / 180, tip = [cx + r * Math.cos(t), cy + r * Math.sin(t)];
-    head(group, tip[0], tip[1], a1 + (a1 > a0 ? 90 : -90), { length: opt.headLength || 11, width: opt.headWidth || 11 });
+    path(group, arcPath(cx, cy, r, a0, base), { 'stroke-width': opt.width, 'stroke-dasharray': opt.dotted ? LINE.before.dash : undefined });
+    head(group, tip[0], tip[1], Math.atan2(tip[1] - foot[1], tip[0] - foot[0]) * 180 / Math.PI,
+      { length: Math.hypot(tip[0] - foot[0], tip[1] - foot[1]), width: opt.headWidth || 11 });
     return group;
   }
 
@@ -256,7 +282,10 @@
   // a dot on the part, the text with a white halo. to: the point on the
   // part; from: where the line starts (by default the text position).
   // o.dot === false: no dot at the end of the leader (a leader that ends on
-  // a ring of its own, so that the ring stays the one circle there).
+  // a ring of its own, so that the ring stays the one circle there). Its
+  // white edging (with its round end) then stops where the white edge of
+  // the ring starts (MARK), so that it cuts no gap in the red line; the
+  // dark line goes on to the middle of the ring's line.
   // o.ink: a softer color for the line, the dot and the text (a name the
   // figure plays down, as a lock not chosen).
   function label(parent, o) {
@@ -264,7 +293,11 @@
     const group = g(parent, { 'data-part': o.part ? o.part + '-label' : undefined, 'data-name': o.part });
     if (o.to) {
       const from = o.from || [o.x, o.y - size * 0.35];
-      line(group, from[0], from[1], o.to[0], o.to[1], { stroke: PAPER, 'stroke-width': 4, 'stroke-linecap': 'round' });
+      // back: from the middle of the ring's line to where the white edging
+      // ends (the edge of the ring, then the round end of the edging, 2).
+      const len = Math.hypot(o.to[0] - from[0], o.to[1] - from[1]), back = MARK.ring / 2 + MARK.edge + 2;
+      const end = o.dot === false && len > back + 1 ? [o.to[0] - (o.to[0] - from[0]) * back / len, o.to[1] - (o.to[1] - from[1]) * back / len] : o.to;
+      line(group, from[0], from[1], end[0], end[1], { stroke: PAPER, 'stroke-width': 4, 'stroke-linecap': 'round' });
       line(group, from[0], from[1], o.to[0], o.to[1], { stroke: ink, 'stroke-width': 1.6, 'stroke-linecap': 'round' });
       if (o.dot !== false) circle(group, o.to[0], o.to[1], 3, { fill: ink, stroke: PAPER, 'stroke-width': 1.2 });
     }
@@ -290,14 +323,24 @@
     text(group, x, y + opt.size * 0.36, String(num), { 'font-size': opt.size, 'text-anchor': 'middle', fill: opt.selected ? PAPER : INK });
     return group;
   }
-  // A thick ring where something hits (E2: where the door meets the stop).
-  function ring(parent, x, y, r, o) {
-    return circle(parent, x, y, r, Object.assign({ fill: 'none', stroke: INK, 'stroke-width': 3 }, o || {}));
+  // A mark (MARK): first its white edge (data-mark="edge"), then the red
+  // line on it (data-mark="attention"), which takes the other attributes
+  // of o (data-part, class) and is returned. A caller can make the line
+  // heavier with o['stroke-width'], never lighter, and its color and its
+  // fill stay those of a mark. A mark takes no pointer: a press on it goes
+  // to what is under it (the door that is dragged in card 3 of ドアまわり).
+  function mark(parent, x, y, r, weight, o) {
+    const opt = Object.assign({}, o || {});
+    const width = Math.max(weight, Number(opt['stroke-width']) || 0);
+    delete opt['stroke-width']; delete opt.stroke; delete opt.fill;
+    el(parent, 'circle', { cx: n(x), cy: n(y), r: n(r), fill: 'none', stroke: PAPER, 'stroke-width': n(width + 2 * MARK.edge), 'pointer-events': 'none', 'data-mark': 'edge' });
+    return el(parent, 'circle', Object.assign({ cx: n(x), cy: n(y), r: n(r), fill: 'none', stroke: MARK.color, 'stroke-width': n(width), 'pointer-events': 'none', 'data-mark': 'attention' }, opt));
   }
-  // A plain circle where something stops (ここで止まる).
-  function stopMark(parent, x, y, r, o) {
-    return circle(parent, x, y, r, Object.assign({ fill: 'none', stroke: INK, 'stroke-width': 2 }, o || {}));
-  }
+  // A thick ring where something hits (E2: where the door meets the stop),
+  // or round a place to look at (the tip of the guard pin, the chosen lock).
+  function ring(parent, x, y, r, o) { return mark(parent, x, y, r, MARK.ring, o); }
+  // A circle where something stops (ここで止まる).
+  function stopMark(parent, x, y, r, o) { return mark(parent, x, y, r, MARK.stop, o); }
   // The mark you drag: a small filled dot in a thin ring, with a larger
   // invisible circle that takes the pointer.
   function dragMark(parent, x, y, o) {
@@ -374,7 +417,7 @@
 
   return Object.freeze({
     NS: NS, FONT: FONT, PAPER: PAPER, INK: INK, MUTED: MUTED, MIN_PX: MIN_PX, PRINT_SHARE: PRINT_SHARE,
-    LINE: LINE, MATERIALS: MATERIALS, PATTERNS: Object.freeze(Object.keys(PATTERNS)),
+    LINE: LINE, MATERIALS: MATERIALS, MARK: MARK, PATTERNS: Object.freeze(Object.keys(PATTERNS)),
     n: n, clamp: clamp, el: el, g: g, points: points, line: line, rect: rect, path: path, circle: circle,
     text: text, haloText: haloText, reset: reset, describe: describe, defs: defs, pattern: pattern,
     finishes: finishes, metalPath: metalPath, oval: oval, shine: shine,

@@ -40,7 +40,9 @@ function screen(lang) {
 // only off the screen.
 const model = '模' + '型';
 const OFF_SCREEN = ['効く', '走る', '照合', '突き合わせ', '断定', '構図', '落とし穴', '潰す', 'おすすめ', model, 'ハンドルを回', 'ハンドルが回',
-    'ばね', '境目', '目の印', '三角', '受け座', '戸当り', 'ひねる', '下げる', '正規', '不正', '使用中', 'duplicate',
+    'ばね', '境目', '目の印', '三角', '受け座', '戸当り', 'ひねる', '下げる', '正規', '不正', 'duplicate',
+    // The indicator of a toilet says 使用中 (and 空き), not 在室.
+    '在室',
     // 合鍵 reads as a copied key; 直交 is hard for the readers; the two doors
     // are named by their side; a push from the side is not a way to open a door.
     '合鍵', '直交', '手前の戸', '奥の戸', '横から押して開け', '隙間などから', '召し合わせの隙間から', '薄い物が入る',
@@ -54,11 +56,16 @@ test('Japanese screen: none of the words the series keeps off the screen', () =>
   // No names of colors (white, black and gray read in black and white).
   for (const w of ['赤', '青', '緑', '橙', 'オレンジ', '金色', '黄色', '紫', '真鍮']) assert.equal(text.includes(w), false, w);
   // 「ドア」 only in the names of the tabs, in the quoted titles of the
-  // references and in the established term ワンドア・ツーロック; 「枠」 only in 「戸枠」.
+  // references and in the established term ワンドア・ツーロック; 「枠」 only in
+  // 「戸枠」, and in 上枠 and 縦枠 named as its parts, once, in the note under
+  // the plan of card 2 of ドアまわり (the door stop on three sides of the frame).
   assert.ok(cited.length >= 3);
   const unquoted = cited.reduce((all, title) => all.split(title).join(''), text);
   assert.doesNotMatch(unquoted.replace(/ドアまわり|トイレのドア|ワンドア・ツーロック/g, ''), /ドア/);
-  assert.doesNotMatch(text.replace(/戸枠/g, ''), /枠/);
+  const parts = '戸枠の上枠（うわわく）と左右の縦枠';
+  assert.equal(text.split(parts).length - 1, 1);
+  assert.equal(page.need('door-m2-stops').textContent.includes(parts), true);
+  assert.doesNotMatch(text.split(parts).join('').replace(/戸枠/g, ''), /枠/);
   // A tab is named 「…」タブ, without の.
   assert.doesNotMatch(text, /」のタブ/);
   // No space between Japanese and Latin letters or digits.
@@ -145,6 +152,24 @@ test('建具 only with its reading, in the sentences that add 丁番 or 角芯',
     assert.equal(text.split('建具').length, text.split('建具（たてぐ）').length, text);
     assert.match(text, /扉や窓などの建具（たてぐ）の資料では、(丁番（ちょうばん）|角芯（かくしん）)とも呼びます。|レバーハンドルの軸は、建具（たてぐ）の資料では角芯（かくしん）とも呼びます。/, text);
   }
+  assert.deepEqual(copy(page.errors), []);
+});
+
+// 戸先錠 is the other name of 引手錠 (one lock, two names). It is added
+// where the edge lock is named: the result of card 3 of 鎌デッドボルト, the
+// table of lock names, and card 08 of 座学 (with its key point, which the
+// list of key points repeats). Every time as the other name, never as a
+// second lock; not in English (no settled English name was found).
+test('戸先錠 only as the other name of 引手錠, where the edge lock is named', () => {
+  const { page, text } = screen('ja');
+  const count = (s, w) => s.split(w).length - 1;
+  const places = ['hook-names-result', 'hook-locks', 'card-theory-08', 'learn-points'];
+  const found = count(text, '戸先錠');
+  for (const id of places) assert.ok(count(page.need(id).textContent, '戸先錠') >= 1, id);
+  assert.equal(places.reduce((sum, id) => sum + count(page.need(id).textContent, '戸先錠'), 0), found);
+  assert.equal(count(text, '戸先錠（とさきじょう）とも呼びます。') + count(text, '引手錠（戸先錠とも呼ぶ）'), found);
+  assert.equal(/戸先錠や|や戸先錠|戸先錠と引手錠|引手錠と戸先錠|戸先錠と呼びます/.test(text), false);
+  assert.equal(/戸先|tosaki/i.test(screen('en').text), false);
   assert.deepEqual(copy(page.errors), []);
 });
 

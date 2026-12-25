@@ -14,6 +14,9 @@ counts what Node's tests cannot see:
   overflow    the page, or anything in a card, wider than its place
   small_text  figure text drawn under 11px on the screen
   small_taps  buttons, links, fields, summaries and drag handles under 44px
+  breaks      words in Japanese brackets on a button, a tag or a tab that
+              break inside the brackets, or a line of them that starts
+              with a closing mark (a closing bracket left alone)
   errors      console errors, page errors and blocked requests
   csp         Content Security Policy violations
 
@@ -27,7 +30,18 @@ show in place of the quiz, and the answers must start a page of their own.
 With motion allowed, the four buttons of the header (Slow, the language,
 the theme and the help) must stand in one row, each 44px or more, without
 making the page wider, and a press of Slow must show its note under the
-row of tabs, over no tab.
+row of tabs, over no tab. There too, the button Replay (もう一度回す) of
+card 4 of the door tab must be 44px or more each way, inside the frame of
+its figure and over none of the tag, its small drawing, the name of the
+space at the top, the caption and the line of the hinges, both at rest and
+in the way up where its half turn starts; at this default size it stands
+on the plan. The same button is also checked with larger text (the root
+font size at 125%, 150% and 200%, as a reader sets it in the browser; once
+per browser, width and language, in a page of its own with the CSP left
+out so that the size can be set): on the plan it must keep off those
+names, and where the figure is too narrow for it, it must stand under the
+figure, inside the frame, in its middle, with room under it for the ring
+of the focus (replay_large).
 
 For information only (it does not fail): whether the two figures and the
 result of each card of the Hook bolt tab fit in one screen of 320 x 568.
@@ -61,7 +75,7 @@ CHECK = r"""(help) => {
     return !el.closest('details:not([open]) > :not(summary)');
   };
   const label = el => (el.id || el.getAttribute('data-part') || el.localName) + ': ' + (el.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 30);
-  const out = { overflow: [], small_text: [], small_taps: [], smallest_text: null };
+  const out = { overflow: [], small_text: [], small_taps: [], breaks: [], smallest_text: null };
   const page = html.scrollWidth - html.clientWidth;
   if (page > 0) out.overflow.push('page: ' + page + 'px');
   if (help) {
@@ -95,6 +109,41 @@ CHECK = r"""(help) => {
     const r = el.getBoundingClientRect();
     if (r.width < 43.5 || r.height < 43.5) out.small_taps.push(label(el) + ' ' + Math.round(r.width) + 'x' + Math.round(r.height));
   }
+  // Words in Japanese brackets (a reading, a name in quotes) on a button, a
+  // tag or a tab: a line may break before the brackets, never inside them,
+  // and no line starts with a closing mark. The lines are read from the
+  // place of each character as drawn (the numbers and samples of the name
+  // buttons left out).
+  const OPEN = '（「『', CLOSE = '）」』', NOSTART = '）」』、。';
+  for (const el of root.querySelectorAll('button, .tag, [role="tab"]')) {
+    if (!/[（「『]/.test(el.textContent) || !shown(el)) continue;
+    const lines = [];
+    let prev = null;
+    const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    for (let t = walker.nextNode(); t; t = walker.nextNode()) {
+      const holder = t.parentElement;
+      if (!holder || !shown(holder) || holder.closest('.name-num, .swatch, .sr-only')) continue;
+      for (let i = 0; i < t.data.length; i++) {
+        if (/\s/.test(t.data[i])) continue;
+        const range = document.createRange();
+        range.setStart(t, i);
+        range.setEnd(t, i + 1);
+        // At a break, WebKit also gives the character an empty box at the
+        // end of the line before it: take the widest box.
+        const r = [...range.getClientRects()].sort((p, q) => q.width - p.width)[0];
+        if (!r) continue;
+        if (!prev || r.left < prev.left - 1 || r.top > prev.top + (prev.bottom - prev.top) / 3) lines.push('');
+        lines[lines.length - 1] += t.data[i];
+        prev = r;
+      }
+    }
+    let depth = 0;
+    lines.forEach((line, i) => {
+      if (i > 0 && NOSTART.includes(line[0])) out.breaks.push(label(el) + ': line ' + (i + 1) + ' starts with ' + line[0]);
+      for (const c of line) depth = OPEN.includes(c) ? depth + 1 : CLOSE.includes(c) ? Math.max(0, depth - 1) : depth;
+      if (i < lines.length - 1 && depth > 0) out.breaks.push(label(el) + ': breaks inside brackets after line ' + (i + 1));
+    });
+  }
   return out;
 }"""
 
@@ -127,6 +176,56 @@ HEADER = r"""() => {
     }
     note.textContent = '';
   }
+  return out;
+}"""
+
+# The button もう一度回す of card 4 of the door tab, with motion allowed (it
+# is not shown with reduced motion): shown for the outward door the page
+# opens with, 44px or more each way, inside the frame of the figure, and
+# over none of the tag, its small drawing, the name of the space at the
+# top, the caption and the line of the hinges. The same in the way up of
+# cards 2 and 3, where its half turn starts (measured right after a press,
+# before anything moves). The half turn is then ended as print ends it.
+# Two frames first: WebKit tells the page of the motion setting just
+# emulated at its next frame (the CSS already shows the button).
+# larger: the text is set larger than the default. At the default size the
+# button stands on the plan; with larger text, where the figure is too
+# narrow for it (css/door.css, the container door-hinge-plan), it stands
+# under the figure instead: below the bottom of the drawing, in the middle
+# of the frame, with 6px or more of the frame under it (the ring of the
+# focus is 3px wide and 3px out, and the frame cuts what overflows it).
+REPLAY = r"""async (larger) => {
+  await new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)));
+  const out = [];
+  const b = document.getElementById('door-m4-replay'), svg = document.getElementById('door-hinge-plan');
+  if (!b || !svg) return ['no button'];
+  const shown = n => Boolean(n) && n.getClientRects().length > 0 && getComputedStyle(n).display !== 'none' && getComputedStyle(n).visibility !== 'hidden';
+  if (!shown(b)) return ['not shown'];
+  const over = (a, c) => a.left < c.right && c.left < a.right && a.top < c.bottom && c.top < a.bottom;
+  const check = when => {
+    const r = b.getBoundingClientRect(), s = svg.parentElement.getBoundingClientRect(), f = svg.getBoundingClientRect();
+    const onPlan = getComputedStyle(b).position === 'absolute';
+    if (r.width < 43.5 || r.height < 43.5) out.push(when + ': ' + Math.round(r.width) + 'x' + Math.round(r.height));
+    if (r.left < s.left || r.right > s.right || r.top < s.top || r.bottom > s.bottom) out.push(when + ': outside the figure');
+    if (!onPlan && !larger) out.push(when + ': off the plan at the default size');
+    if (!onPlan) {
+      if (r.top < f.bottom - 0.5) out.push(when + ': not under the drawing');
+      if (s.bottom - r.bottom < 6) out.push(when + ': no room under it for the ring of the focus');
+      if (Math.abs((r.left + r.right) / 2 - (s.left + s.right) / 2) > 1.5) out.push(when + ': not in the middle of the frame');
+    }
+    for (const [name, sel] of [['tag', '[data-part="orient"] rect'], ['small drawing', '[data-part="orient-picture"]'],
+      ['top space', '[data-part="space-name"][data-place="top"]'], ['caption', '[data-part="handing-title"]'], ['hinges', '[data-part="hinge-text"]']]) {
+      const n = svg.querySelector(sel);
+      if (shown(n) && over(r, n.getBoundingClientRect())) out.push(when + ': over the ' + name);
+    }
+  };
+  check('at rest');
+  b.click();
+  if (!svg.classList.contains('door-intro')) out.push('a press does not start the half turn');
+  check('way up of cards 2 and 3');
+  window.dispatchEvent(new Event('beforeprint'));
+  window.dispatchEvent(new Event('afterprint'));
+  if (svg.classList.contains('door-intro') || svg.classList.contains('door-turning')) out.push('the half turn does not end');
   return out;
 }"""
 
@@ -198,14 +297,9 @@ def shoot(page, engine, errors, **options):
     errors[said:] = [e for e in errors[said:] if 'Refused to apply a stylesheet' not in e]
 
 
-def capture(browser, engine, args, width, lang, theme):
-    target = args.url
-    url = target._replace(query=urlencode(dict(parse_qsl(target.query), lang=lang))).geturl()
-    phone = width < 400 and engine != 'firefox'
-    context = browser.new_context(viewport={'width': width, 'height': 900}, color_scheme=theme, reduced_motion='reduce',
-                                  is_mobile=phone, has_touch=phone)
-    errors = []
-
+def keep_local(context, target, errors):
+    """Let the page load only from where it came from (and data: URLs);
+    a request to anywhere else is blocked and counted as an error."""
     def local_only(route):
         request = urlsplit(route.request.url)
         if (request.scheme == 'data' or (request.scheme == 'file' and target.scheme == 'file')
@@ -214,8 +308,58 @@ def capture(browser, engine, args, width, lang, theme):
         else:
             errors.append('blocked request to ' + (request.netloc or request.scheme))
             route.abort()
-
     context.route('**/*', local_only)
+
+
+# The root font sizes (percent of the browser's 16px) for the check of
+# もう一度回す with larger text: 200% is where WCAG asks text to stay
+# readable without loss.
+LARGER = (125, 150, 200)
+
+
+def replay_large(browser, engine, args, width, lang):
+    """The button もう一度回す with larger text. For each size of LARGER, a
+    page of its own sets the root font size with a style element added
+    before the page's own sheets apply (as the font size a reader sets in
+    the browser; the CSP of the page is left out of this page only, since
+    it refuses such an element), and REPLAY checks the button with larger
+    text. Returns what is wrong, as '<size>%: <problem>'."""
+    target = args.url
+    url = target._replace(query=urlencode(dict(parse_qsl(target.query), lang=lang))).geturl()
+    phone = width < 400 and engine != 'firefox'
+    out = []
+    for size in LARGER:
+        context = browser.new_context(viewport={'width': width, 'height': 900}, reduced_motion='no-preference',
+                                      is_mobile=phone, has_touch=phone, bypass_csp=True)
+        errors = []
+        keep_local(context, target, errors)
+        context.add_init_script("document.addEventListener('DOMContentLoaded', () => {"
+                                " const s = document.createElement('style'); s.textContent = 'html{font-size:%d%%}';"
+                                " document.head.prepend(s); });" % size)
+        page = context.new_page()
+        page.on('pageerror', lambda e: errors.append(str(e)))
+        page.on('console', lambda m: errors.append(m.text) if m.type == 'error' else None)
+        page.goto(url)
+        expect(page.locator('html')).to_have_attribute('lang', lang)
+        expect(page.locator('#panel-door')).to_be_visible()
+        page.evaluate('document.fonts.ready')
+        root = page.evaluate('parseFloat(getComputedStyle(document.documentElement).fontSize)')
+        if abs(root - 16 * size / 100) > 0.5:
+            out.append('%d%%: the root font is %spx' % (size, root))
+        out += ['%d%%: %s' % (size, problem) for problem in page.evaluate(REPLAY, True)]
+        out += ['%d%%: %s' % (size, error) for error in errors]
+        context.close()
+    return out
+
+
+def capture(browser, engine, args, width, lang, theme):
+    target = args.url
+    url = target._replace(query=urlencode(dict(parse_qsl(target.query), lang=lang))).geturl()
+    phone = width < 400 and engine != 'firefox'
+    context = browser.new_context(viewport={'width': width, 'height': 900}, color_scheme=theme, reduced_motion='reduce',
+                                  is_mobile=phone, has_touch=phone)
+    errors = []
+    keep_local(context, target, errors)
     context.add_init_script("""window.violations = [];
       document.addEventListener('securitypolicyviolation', e => {
         window.violations.push(e.effectiveDirective + ': ' + e.blockedURI);
@@ -239,7 +383,12 @@ def capture(browser, engine, args, width, lang, theme):
         if name == 'door':
             page.emulate_media(reduced_motion='no-preference')
             result['header'] = page.evaluate(HEADER)
+            result['replay'] = page.evaluate(REPLAY, False)
             page.emulate_media(reduced_motion='reduce')
+            # Larger text: once per browser, width and language (the theme
+            # does not move the button).
+            if theme == args.themes[0]:
+                result['replay_large'] = replay_large(browser, engine, args, width, lang)
         if phone and name == 'door':
             row = page.evaluate(TABS_ROW)
             result['tabs_row'] = row
@@ -262,8 +411,9 @@ def capture(browser, engine, args, width, lang, theme):
             expect(page.locator('#help-open')).to_be_focused()
         violations = page.evaluate('window.violations.splice(0)')
         result.update(errors=errors.copy(), csp=violations)
-        result['passed'] = not (result['overflow'] or result['small_text'] or result['small_taps'] or result['errors'] or result['csp']
-                                or result['tabs_moved'] or result.get('tabs_one_row') is False or result.get('print') or result.get('header'))
+        result['passed'] = not (result['overflow'] or result['small_text'] or result['small_taps'] or result['breaks'] or result['errors'] or result['csp']
+                                or result['tabs_moved'] or result.get('tabs_one_row') is False or result.get('print') or result.get('header')
+                                or result.get('replay') or result.get('replay_large'))
         yield dict(browser=engine, width=width, lang=lang, theme=theme, tab=name, **result)
         errors.clear()
     context.close()
@@ -297,11 +447,13 @@ def main():
             finally:
                 browser.close()
     (args.out / 'report.json').write_text(json.dumps(reports, indent=2, ensure_ascii=False) + '\n', encoding='utf-8', newline='\n')
-    counts = {key: sum(len(r[key]) for r in reports) for key in ('overflow', 'small_text', 'small_taps', 'errors', 'csp')}
+    counts = {key: sum(len(r[key]) for r in reports) for key in ('overflow', 'small_text', 'small_taps', 'breaks', 'errors', 'csp')}
     counts['tabs_moved'] = sum(1 for r in reports if r['tabs_moved'])
     counts['tabs_not_one_row'] = sum(1 for r in reports if r.get('tabs_one_row') is False)
     counts['print'] = sum(len(r.get('print') or []) for r in reports)
     counts['header'] = sum(len(r.get('header') or []) for r in reports)
+    counts['replay'] = sum(len(r.get('replay') or []) for r in reports)
+    counts['replay_large'] = sum(len(r.get('replay_large') or []) for r in reports)
     print(json.dumps({'checked': len(reports), 'failed': sum(1 for r in reports if not r['passed']), 'counts': counts}), flush=True)
     if not all(report['passed'] for report in reports):
         raise SystemExit(1)

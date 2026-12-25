@@ -34,7 +34,9 @@ const SPEC = {
     pull: 'まっすぐなデッドボルトは受座から抜けて戸が開き、鎌デッドボルトは受座の裏に引っかかって戸が止まりました。',
     // The reading of 召し合わせ, which the lead no longer gives.
     meeting: '召し合わせ（めしあわせ）に付く錠で、この図の鎌は室内側の戸から、戸の面と直角に交わる向きに出て、室外側の戸の受座に掛かります。',
-    edge: '戸の端の引手の近くに付く錠で、鎌は戸が滑る向きに出て戸枠の受座に掛かり、1枚の引き戸の錠と同じ働きをします。',
+    // The other name of the edge lock (戸先錠), with its reading, in a
+    // sentence of its own (the button and the drawing keep 引手錠 alone).
+    edge: '戸の端の引手の近くに付く錠で、鎌は戸が滑る向きに出て戸枠の受座に掛かり、1枚の引き戸の錠と同じ働きをします。戸先錠（とさきじょう）とも呼びます。',
     slide: 'まっすぐなデッドボルトでも鎌デッドボルトでも、戸は滑りません。',
     apart: 'まっすぐなデッドボルトは受座から抜け、鎌デッドボルトは受座の裏に引っかかって抜けません。',
     pry: ['扉は閉まっていて、2本とも受座に入っています。',
@@ -55,8 +57,9 @@ const SPEC = {
   // its side into the plan (it may turn in another plane), in plain words:
   // in card 3 only (cards 4 and 5 send the reader there).
   note: '本当の鎌は上下に回り、この例では曲がりが下を向いています（下の左の図）。上からは見えないその曲がりを、この図では横に倒して描いています（下の右の図）。錠を付ける戸と鎌が出る向き、鎌が回る面は、製品によって違います。',
-  // Under the table of the names of the locks: the lock goes with the kind of sliding door.
-  locksLine: '玄関の引き戸に付く錠は、戸の形で変わります。引違い戸には召合錠や引手錠が付き、召し合わせのない1枚の引き戸には、戸先錠や引手錠が付きます。',
+  // Under the table of the names of the locks: the lock goes with the kind
+  // of sliding door; a single sliding door has the same edge lock.
+  locksLine: '玄関の引き戸に付く錠は、戸の形で変わります。引違い戸には召合錠や引手錠が、召し合わせのない1枚の引き戸には引手錠が付きます。',
   table: {
     summary: '3つの場面を比べる（表）',
     head: ['場面', 'ボルトを抜く向きにかかる力', 'まっすぐなデッドボルト', '鎌デッドボルト'],
@@ -99,7 +102,7 @@ test('the texts on screen are the words of the specification, and each result is
     assert.equal(T[card].result[0], SPEC.results[card], card);
   }
   assert.equal(flat(T.names.results.meeting[0]), SPEC.results.meeting);
-  assert.equal(T.names.results.edge[0], SPEC.results.edge);
+  assert.equal(flat(T.names.results.edge[0]), SPEC.results.edge);
   assert.deepEqual([T.pry.results.shut[0], T.pry.results.holding[0], T.pry.results.out[0]], SPEC.results.pry);
   assert.equal(T.pry.slider[0], '引き離す量');
   for (const [card, [explain, pro, con]] of Object.entries(SPEC.compare)) {
@@ -125,10 +128,14 @@ test('the texts on screen are the words of the specification, and each result is
   assert.deepEqual(copy(F.head.map(h => bare(h[0]))), SPEC.table.head);
   assert.deepEqual(copy(F.rows.map(r => r.map(c => bare(c[0])))), SPEC.table.rows);
   assert.equal(F.line[0], SPEC.table.line);
-  // One sentence each, in both languages.
+  // One sentence each, in both languages. The sentence that adds the
+  // other name of the edge lock (戸先錠) is counted apart, as 丁番 and 角芯
+  // are; only that result has it, and only in Japanese.
   const results = MOVING.map(c => T[c].result).concat([T.names.results.meeting, T.names.results.edge], Object.values(T.pry.results));
+  const otherName = /(?<=。)[\ue000]?戸先錠（とさきじょう）[\ue001]?とも呼びます。$/;
+  assert.deepEqual(results.filter(pair => otherName.test(pair[0])).map(pair => pair[0]), [T.names.results.edge[0]]);
   for (const pair of results) {
-    assert.equal(sentences(pair[0]), 1, pair[0]);
+    assert.equal(sentences(pair[0].replace(otherName, '')), 1, pair[0]);
     assert.ok(pair[0].endsWith('。'), pair[0]);
     assert.ok(pair[1].endsWith('.') && !/\.\s/.test(pair[1]), pair[1]);
   }
@@ -205,7 +212,7 @@ test('the start: both bolts in the case (K1), locked (K2, K4-K6), 召合錠 chos
   assert.deepEqual(copy(page.errors), []);
 });
 
-test('K1: one press turns the thumbturn in both columns at once; the hook turns on its pivot; then 最初に戻す', () => {
+test('K1: one press turns the thumbturn in both columns at once; the hook turns on its pivot; then the button says サムターンを逆に回す', () => {
   const page = open();
   page.click('hook-throw-go');
   assert.equal(page.attr('hook-throw-go', 'aria-disabled'), 'true');
@@ -220,16 +227,13 @@ test('K1: one press turns the thumbturn in both columns at once; the hook turns 
   page.settle();
   assert.equal(angle(hook), 0);
   assert.equal(page.text('hook-throw-result-text'), SPEC.results.throw);
-  assert.equal(page.text('hook-throw-go'), '最初に戻す');
+  // Not 最初に戻す: the thumbturn is turned back (what that does:
+  // tests/latch-hook-reverse.test.cjs).
+  assert.equal(page.text('hook-throw-go'), 'サムターンを逆に回す');
   assert.equal(page.attr('hook-throw-go', 'aria-disabled'), null);
   // Where the hook started and the way it turned, in fine dots.
-  assert.ok(hook.querySelector('[data-part="hook-before"]'));
+  assert.equal(hook.querySelector('[data-part="hook-before"]') !== null, true);
   assert.equal(hook.querySelector('[data-part="hook-turn"] path').getAttribute('stroke-dasharray'), '2 3');
-  page.click('hook-throw-go');
-  assert.equal(angle(figure(page, 'throw', 'hook')), -90);
-  assert.equal(page.text('hook-throw-result-text'), SPEC.idle);
-  assert.equal(page.text('hook-throw-go'), SPEC.go.throw);
-  assert.equal(figure(page, 'throw', 'hook').querySelector('[data-part="hook-before"]'), null);
   assert.deepEqual(copy(page.errors), []);
 });
 
@@ -324,6 +328,48 @@ test('K3: 召合錠 and 引手錠 with a click or the arrow keys; the chosen loc
   assert.equal(page.text('hook-names-result-text'), SPEC.results.meeting);
   assert.equal(page.active.id, 'hook-lock-meeting');
   assert.deepEqual(copy(page.errors), []);
+});
+
+// 引手錠 has another name, 戸先錠: shown as the other name of the same lock,
+// never as a second lock. Two names and two readings do not fit on the
+// button or in the drawing, so they keep 引手錠, and the result of card 3
+// and the table of lock names add 戸先錠. English keeps its own name.
+test('K3 and the table of lock names: 引手錠 stays on the button and in the drawing, and 戸先錠 is added as its other name', () => {
+  for (const lang of ['ja', 'en']) {
+    const page = open({ lang });
+    const plan = () => page.need('hook-names-plan');
+    const labels = () => ['edge-lock-label', 'edge-lock-left-label'].map(part => plan().querySelector('[data-part="' + part + '"] text').textContent);
+    for (const step of ['meeting', 'edge']) {
+      if (step === 'edge') page.click('hook-lock-edge');
+      assert.equal(page.text('hook-lock-edge'), lang === 'ja' ? '引手錠（ひきてじょう）' : 'Edge lock near the pull', lang + ' ' + step);
+      assert.deepEqual(copy(labels()), lang === 'ja' ? ['引手錠', '引手錠'] : ['Edge lock', 'Edge lock'], lang + ' ' + step);
+    }
+    const result = page.need('hook-names-result-text');
+    if (lang === 'ja') {
+      assert.equal(result.textContent, SPEC.results.edge);
+      // The other name and its reading never break apart.
+      assert.equal(result.querySelectorAll('.nowrap').some(n => n.textContent === '戸先錠（とさきじょう）'), true);
+    } else {
+      assert.equal(result.textContent, 'A lock at the end of a door near the pull: the hook comes out in the direction the door slides and catches on the strike in the frame, working like the lock of a single sliding door.');
+    }
+    // The table of lock names: the other name in brackets after the name.
+    const table = page.need('hook-locks');
+    assert.deepEqual(copy(table.querySelectorAll('tbody th').map(th => th.textContent)), lang === 'ja'
+      ? ['召合錠', '引手錠（戸先錠とも呼ぶ）', '合掌錠（がっしょうじょう）']
+      : ['Meeting-stile lock', 'Edge lock near the pull', 'Center lock for four-panel doors']);
+    assert.equal(table.querySelector('.hook-fold-line').textContent, lang === 'ja' ? SPEC.locksLine
+      : 'Which lock a sliding front door has depends on the kind of door. Bypass sliding doors take a meeting-stile lock or edge locks near the pulls; a single sliding door, which has no meeting stiles, takes an edge lock near the pull.');
+    // Never two locks side by side; no made-up English name, and no
+    // Japanese name in Latin letters.
+    const words = page.need('panel-hook').textContent;
+    assert.equal(/戸先錠や|や戸先錠|戸先錠と引手錠|引手錠と戸先錠/.test(words), false, lang);
+    if (lang === 'en') assert.equal(/戸先|tosaki/i.test(words), false);
+    assert.deepEqual(copy(page.errors), []);
+  }
+  // Card 08 of 座学 draws the same plan with no lock chosen: the same names.
+  const none = fresh();
+  H.drawPlan(none, { view: 'whole', lock: null });
+  assert.deepEqual(copy(['edge-lock-label', 'edge-lock-left-label'].map(part => none.querySelector('[data-part="' + part + '"] text').textContent)), ['引手錠', '引手錠']);
 });
 
 test('K4: a sideways force stops on both bolts; only 結果の説明 is shown', () => {
@@ -463,7 +509,8 @@ test('reduced motion: each button jumps to the end at once, with no frame in bet
     page.click('hook-' + card + '-go');
     assert.equal(page.pending.frames, before, card);
     assert.equal(page.text('hook-' + card + '-result-text'), SPEC.results[card], card);
-    assert.equal(page.text('hook-' + card + '-go'), '最初に戻す', card);
+    // K1 turns the thumbturn back; the others start over.
+    assert.equal(page.text('hook-' + card + '-go'), card === 'throw' ? 'サムターンを逆に回す' : '最初に戻す', card);
   }
   assert.equal(angle(figure(page, 'throw', 'hook')), 0);
   assert.equal(shift(figure(page, 'pull', 'straight')), -C.HOOK.pull * 50);
@@ -506,7 +553,7 @@ test('a change of language keeps every card and fold as it was', () => {
   assert.equal(page.document.documentElement.lang, 'en');
   const H = page.window.LatchHookTab.TEXT.cards;
   assert.equal(page.text('hook-throw-result-text'), H.throw.result[1]);
-  assert.equal(page.text('hook-throw-go'), 'Start over');
+  assert.equal(page.text('hook-throw-go'), 'Turn the thumbturn back');
   assert.equal(page.attr('hook-lock-edge', 'aria-checked'), 'true');
   assert.equal(page.text('hook-names-result-text'), H.names.results.edge[1]);
   assert.equal(page.need('hook-pry-k').value, '4');
@@ -538,7 +585,7 @@ const SCENES = {
     assert.equal(angle(figure(page, 'throw', 'hook')), 0);
     assert.equal(slid(figure(page, 'throw', 'straight')), C.HOOK.P * 50 + 6);
     assert.equal(page.text('hook-throw-result-text'), SPEC.results.throw);
-    assert.equal(page.text('hook-throw-go'), '最初に戻す');
+    assert.equal(page.text('hook-throw-go'), 'サムターンを逆に回す');
     return 'card-hook-throw';
   },
   'hook-sliding-pull': page => {

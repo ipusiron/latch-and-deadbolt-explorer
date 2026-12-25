@@ -36,7 +36,13 @@
           'A hook bolt is a deadbolt whose tip curves like a sickle. It turns on a pivot inside the lock case to come out and go back in.'],
         go: ['サムターンを回す', 'Turn the thumbturn'],
         result: ['まっすぐなデッドボルトは受座の穴に入り、鎌デッドボルトは支点を軸に回って受座の裏に回り込みました。',
-          'The straight deadbolt went into the strike opening, and the hook bolt turned on its pivot and reached round behind the strike.']
+          'The straight deadbolt went into the strike opening, and the hook bolt turned on its pivot and reached round behind the strike.'],
+        // Once the bolts are out, the button turns the thumbturn back (not
+        // 最初に戻す): both bolts go back into the lock case the way they
+        // came, in the same time, and the button turns it again.
+        back: ['サムターンを逆に回す', 'Turn the thumbturn back'],
+        returned: ['鎌デッドボルトは支点を軸に逆に回り、2本とも錠箱の中に戻りました。',
+          'The hook bolt turned back on its pivot, and both bolts went back into the lock case.']
       },
       pull: {
         title: ['1枚の|引き戸を|引く', 'Pull a single sliding door'],
@@ -71,7 +77,12 @@
           // The reading of 召し合わせ, which the lead no longer gives.
           meeting: ['召し合わせ' + UI.nw('（めしあわせ）') + 'に付く錠で、この図の鎌は室内側の戸から、戸の面と直角に交わる向きに出て、室外側の戸の受座に掛かります。',
             'A lock on the meeting stiles: in this drawing, the hook comes out of the door on the room side at right angles to the face of the door and catches on the strike of the door on the outside.'],
-          edge: ['戸の端の引手の近くに付く錠で、鎌は戸が滑る向きに出て戸枠の受座に掛かり、1枚の引き戸の錠と同じ働きをします。',
+          // The other name of the edge lock (戸先錠) is a sentence of its own,
+          // with its reading. The button and the drawing keep the name 引手錠
+          // alone (two names and two readings do not fit there), as 箱受,
+          // 蝶番 and the spindle keep theirs. Not in English: no settled
+          // English name was found, and none is made up.
+          edge: ['戸の端の引手の近くに付く錠で、鎌は戸が滑る向きに出て戸枠の受座に掛かり、1枚の引き戸の錠と同じ働きをします。' + UI.nw('戸先錠（とさきじょう）') + 'とも呼びます。',
             'A lock at the end of a door near the pull: the hook comes out in the direction the door slides and catches on the strike in the frame, working like the lock of a single sliding door.']
         },
         // How the hook is drawn from above, said here only (cards 4 and 5
@@ -170,12 +181,20 @@
         head: [['名前', 'Name'], ['付く所', 'Where it is'], ['鎌が|出る向き', 'Which way the hook comes out']],
         rows: [
           [['召合錠', 'Meeting-stile lock'], ['引違い戸の|召し合わせ', 'The meeting stiles of bypass sliding doors'], ['戸の面と|直角に|交わる向き', 'At right angles to the face of the door']],
-          [['引手錠', 'Edge lock near the pull'], ['戸の端の|引手の近く', 'The end of a door, near the pull'], ['戸が|滑る向き|（戸枠の|受座へ）', 'The direction the door slides (into the strike in the frame)']],
-          [['合掌錠|（がっしょうじょう）', 'Center lock for four-panel doors'], ['2枚の戸が|中央で|合わさる所|（4枚の|引き戸の|中央の2枚など）', 'Where two doors meet edge to edge in the middle (such as the middle two of four sliding doors)'], ['戸が|滑る向き', 'The direction the doors slide']]
+          // 引手錠 and 戸先錠 are two names of one lock: the other name in
+          // brackets after the name (not 「・」, which would read as two locks).
+          // It may break between とも and 呼ぶ, so that the closing bracket
+          // never takes a line alone in the narrow first column.
+          [['引手錠|（戸先錠|とも|呼ぶ）', 'Edge lock near the pull'], ['戸の端の|引手の近く', 'The end of a door, near the pull'], ['戸が|滑る向き|（戸枠の|受座へ）', 'The direction the door slides (into the strike in the frame)']],
+          // The reading is wider than the first column on a phone: it breaks
+          // between がっしょう and じょう where that fits, rather than anywhere
+          // (う） alone on a line).
+          [['合掌錠|（がっしょう|じょう）', 'Center lock for four-panel doors'], ['2枚の戸が|中央で|合わさる所|（4枚の|引き戸の|中央の2枚など）', 'Where two doors meet edge to edge in the middle (such as the middle two of four sliding doors)'], ['戸が|滑る向き', 'The direction the doors slide']]
         ],
-        // Under the table: the lock goes with the kind of sliding door.
-        line: ['玄関の引き戸に付く錠は、戸の形で変わります。引違い戸には召合錠や引手錠が付き、召し合わせのない1枚の引き戸には、戸先錠や引手錠が付きます。',
-          'Which lock a sliding front door has depends on the kind of door. Bypass sliding doors take a meeting-stile lock or edge locks near the pulls; a single sliding door, which has no meeting stiles, takes a lock on its leading edge or an edge lock near the pull.']
+        // Under the table: the lock goes with the kind of sliding door. A
+        // single sliding door has the same edge lock (not another lock).
+        line: ['玄関の引き戸に付く錠は、戸の形で変わります。引違い戸には召合錠や引手錠が、召し合わせのない1枚の引き戸には引手錠が付きます。',
+          'Which lock a sliding front door has depends on the kind of door. Bypass sliding doors take a meeting-stile lock or edge locks near the pulls; a single sliding door, which has no meeting stiles, takes an edge lock near the pull.']
       },
       legend: [
         { swatch: 'wood', text: ['細い平行線：戸・扉', 'Fine parallel lines: door'] },
@@ -246,6 +265,8 @@
         straight: {
           in: ['デッドボルトは錠箱の中に引っ込んでいます。', 'The deadbolt is back in the lock case.'],
           moving: ['デッドボルトが出ていくところです。', 'The deadbolt is moving out.'],
+          // On the way back (the thumbturn turned back, card 1).
+          back: ['デッドボルトが錠箱の中に戻っていくところです。', 'The deadbolt is moving back into the lock case.'],
           set: ['デッドボルトは受座の穴に入っています。', 'The deadbolt is in the strike opening.'],
           pulled: ['{D}が引き離されても、デッドボルトはまだ受座の穴に入っています。', 'The door is pulled away, but the deadbolt is still in the strike opening.'],
           out: ['{D}が引き離され、デッドボルトは受座から抜けています。', 'The door is pulled away, and the deadbolt has come out of the strike.']
@@ -253,6 +274,7 @@
         hook: {
           in: ['鎌は錠箱の中に引っ込んでいます。', 'The hook is back in the lock case.'],
           moving: ['鎌が支点を軸に回っているところです。', 'The hook is turning on its pivot.'],
+          back: ['鎌が支点を軸に逆に回り、錠箱の中に戻っていくところです。', 'The hook is turning back on its pivot, into the lock case.'],
           set: ['鎌は支点を軸に回って、受座の裏に回り込んでいます。', 'The hook has turned on its pivot and reached round behind the strike.'],
           // The door moves a little (the play) before the hook meets the
           // back of the strike: it does not stand still.
@@ -473,7 +495,7 @@
     const A = TEXT.aria.sideDesc[o.bolt];
     let pair;
     if (o.thrown <= 0) pair = A.in;
-    else if (o.thrown < 1) pair = A.moving;
+    else if (o.thrown < 1) pair = o.turn === 'back' ? A.back : A.moving;
     else if (o.bolt === 'straight') pair = st.out ? A.out : st.move > 0 ? A.pulled : A.set;
     else pair = st.stopped ? A.stopped : A.set;
     return UI.fill(word(o.lang, pair), { D: word(o.lang, TEXT.fig.door[o.door]) });
@@ -501,9 +523,10 @@
   // figure says it), desc.
   // Added for this tab, all optional: names ('all' | 'few': the door, the
   // frame and the strike | 'none'), force (the arrow; by default when gap >
-  // 0), turn (where the hook started and the way it turned), brackets (出て
-  // いる長さ and 隙間, for the straight column), marks (ここで止まる / 抜けた
-  // when they apply; true by default).
+  // 0), turn (where the hook started and the way it turned: true out of the
+  // lock case, 'back' into it, card 1), brackets (出ている長さ and 隙間, for
+  // the straight column), marks (ここで止まる / 抜けた when they apply; true
+  // by default).
   function drawSide(svg, opts) {
     const o = sideOptions(opts), st = sideState(o), S = SIDE, G = sideGeometry(o.door);
     const w = function (pair) { return word(o.lang, pair); };
@@ -540,10 +563,12 @@
     if (hook) {
       if (o.turn) {
         // Where the hook was before it turned, and the way it turned (the
-        // path of its tip).
-        D.path(door, outline(G.pts.map(function (p) { return turnPoint(p, -90); }), G.pivot[0], G.pivot[1]),
-          { fill: 'none', stroke: D.INK, 'stroke-width': D.LINE.before.width, 'stroke-dasharray': D.LINE.before.dash, 'data-part': 'hook-before' });
-        D.arcArrow(door, G.pivot[0], G.pivot[1], 92, -110, -45, { dotted: true, part: 'hook-turn' });
+        // path of its tip): out of the lock case, or, turned back, from the
+        // strike into the case along the same arc the other way.
+        const back = o.turn === 'back';
+        D.path(door, outline(G.pts.map(function (p) { return turnPoint(p, back ? 0 : -90); }), G.pivot[0], G.pivot[1]),
+          { fill: 'none', stroke: D.INK, 'stroke-width': D.LINE.before.width, 'stroke-dasharray': D.LINE.before.dash, 'data-part': 'hook-before', 'data-turn': back ? 'back' : 'out' });
+        D.arcArrow(door, G.pivot[0], G.pivot[1], 92, back ? -45 : -110, back ? -110 : -45, { dotted: true, part: 'hook-turn' });
       }
       const turning = D.g(door, { 'data-pose': 'bolt', transform: 'rotate(' + D.n(sideAngle(o.thrown)) + ' ' + G.pivot[0] + ' ' + G.pivot[1] + ')' });
       D.path(turning, outline(G.pts, G.pivot[0], G.pivot[1]), { fill: M.fill, stroke: M.edge, 'stroke-width': 1.4, 'data-part': 'hook' });
@@ -679,10 +704,12 @@
   function poseSide(svg, opts) {
     const o = sideOptions(opts), st = sideState(o), S = SIDE, G = sideGeometry(o.door);
     const door = svg.querySelector('[data-pose="door"]');
-    // A figure whose stop mark comes or goes is drawn anew.
+    // A figure whose stop mark comes or goes is drawn anew, and so is a
+    // hook whose marks of the turn are missing or show the other way.
     const stopped = String(Boolean(o.bolt === 'hook' && o.marks && st.stopped));
+    const before = svg.querySelector('[data-part="hook-before"]'), turn = o.turn === 'back' ? 'back' : 'out';
     if (!door || svg.getAttribute('data-bolt') !== o.bolt || svg.getAttribute('data-door') !== o.door || svg.getAttribute('data-stopped') !== stopped ||
-      (o.turn && o.bolt === 'hook' && !svg.querySelector('[data-part="hook-before"]'))) {
+      (o.turn && o.bolt === 'hook' && (!before || before.getAttribute('data-turn') !== turn))) {
       drawSide(svg, opts);
       return;
     }
@@ -1096,8 +1123,10 @@
   const MOVING = ['throw', 'pull', 'slide', 'apart'];
   const LOCK_IDS = ['hook-lock-meeting', 'hook-lock-edge'];
   const FOLDS = ['table', 'locks', 'legend', 'simple'];
-  // Not saved; kept across a change of language.
-  const state = { throw: false, pull: false, slide: false, apart: false, lock: 'meeting', pry: 0,
+  // Not saved; kept across a change of language. back: card 1 was turned
+  // back last (its bolts are in the lock case again, with the result and
+  // the marks of the way back).
+  const state = { throw: false, pull: false, slide: false, apart: false, lock: 'meeting', pry: 0, back: false,
     open: { table: false, locks: false, legend: false, simple: false } };
   const runs = {};
   let ctx = null, pryLater = null;
@@ -1118,6 +1147,20 @@
     return [0, 1].map(function (i) { return UI.fill(P[form || 'valuetext'][i], { k: k, W: W[i] }); });
   }
   function compareOf(card) { return TEXT.cards[card].compare || null; }
+  // The result of a card of the movements: its end once moved; card 1,
+  // turned back, says so; before a press, the words that ask for it.
+  function resultOf(card) {
+    const T = TEXT.cards[card];
+    if (state[card]) return { text: T.result };
+    return card === 'throw' && state.back ? { text: T.returned } : UI.idle();
+  }
+  // The word on the main button: 最初に戻す once a card has moved, but card
+  // 1 turns the thumbturn back.
+  function buttonOf(card) {
+    const T = TEXT.cards[card];
+    if (!state[card]) return T.go;
+    return card === 'throw' ? T.back : UI.WORDS.again;
+  }
 
   function pairFigure(card, c) {
     return UI.pair(BOLTS.map(function (bolt) {
@@ -1126,10 +1169,11 @@
   }
   function movingCard(card, num, c) {
     const T = TEXT.cards[card], cmp = compareOf(card);
+    const variants = [UI.idle(), { text: T.result }].concat(T.returned ? [{ text: T.returned }] : []);
     return UI.card({
       id: 'card-hook-' + card, num: num, title: T.title, lead: T.lead, figure: pairFigure(card, c),
-      control: UI.primary({ id: 'hook-' + card + '-go', label: state[card] ? UI.WORDS.again : T.go }, c),
-      result: UI.result({ id: 'hook-' + card + '-result', variants: [UI.idle(), { text: T.result }], now: state[card] ? { text: T.result } : UI.idle() }, c),
+      control: UI.primary({ id: 'hook-' + card + '-go', label: buttonOf(card) }, c),
+      result: UI.result({ id: 'hook-' + card + '-result', variants: variants, now: resultOf(card) }, c),
       compare: cmp ? UI.compare({ id: 'hook-' + card + '-compare', variants: [cmp], now: state[card] ? cmp : null }, c) : '',
       foot: T.foot
     }, c);
@@ -1185,7 +1229,7 @@
   // The options of each figure for the state of its card.
   function figureOptions(card, bolt) {
     const base = { lang: ctx.lang, bolt: bolt, title: TEXT.bolts[bolt] };
-    if (card === 'throw') return Object.assign(base, { door: 'sliding', names: 'all', thrown: state.throw ? 1 : 0, turn: state.throw });
+    if (card === 'throw') return Object.assign(base, { door: 'sliding', names: 'all', thrown: state.throw ? 1 : 0, turn: state.throw ? true : state.back ? 'back' : false });
     if (card === 'pull') return Object.assign(base, { door: 'sliding', names: 'few', thrown: 1, gap: state.pull ? C.HOOK.pull : 0 });
     if (card === 'pry') return Object.assign(base, { door: 'swing', names: 'few', thrown: 1, gap: C.pry(state.pry), brackets: bolt === 'straight' });
     if (card === 'slide') return Object.assign(base, { view: 'meeting', slide: state.slide ? 1 : 0, apart: 0 });
@@ -1214,9 +1258,12 @@
 
   // ---- Movements: both columns at once, on one clock. Where the two
   // differ (the hook meets the back of the strike), they stop for 0.4s.
+  // 'back' (card 1 turned back): the turn of card 1 the other way, in the
+  // same time, through the same pictures in the reverse order.
   function timeline(card) {
     const c = C.HOOK.c, pull = C.HOOK.pull;
     if (card === 'throw') return [{ ms: 1200, step: function (p) { poseCard('throw', { thrown: p, turn: true }); } }];
+    if (card === 'back') return [{ ms: 1200, step: function (p) { poseCard('throw', { thrown: 1 - p, turn: 'back' }); } }];
     if (card === 'slide') return [{ ms: 1200, step: function (p) { poseCard('slide', { slide: p }); } }, { wait: 400 }];
     const key = card === 'pull' ? 'gap' : 'apart';
     const at = function (value) { const over = {}; over[key] = value; return over; };
@@ -1231,23 +1278,32 @@
     setMoved(card, true);
   }
   // Show a card of the movements at its start (false) or its end (true),
-  // without moving.
-  function setMoved(card, done) {
-    const T = TEXT.cards[card], cmp = compareOf(card);
+  // without moving. back: card 1 has just been turned back (its start, with
+  // the result and the marks of the way back).
+  function setMoved(card, done, back) {
+    const cmp = compareOf(card);
     state[card] = done;
+    if (card === 'throw') state.back = !done && Boolean(back);
     drawCard(card);
-    UI.endResult(ctx, 'hook-' + card + '-result', done ? { text: T.result } : UI.idle());
+    UI.endResult(ctx, 'hook-' + card + '-result', resultOf(card));
     if (cmp) UI.setCompare(ctx, 'hook-' + card + '-compare', done ? cmp : 'idle');
-    if (done) UI.setPrimary(ctx, 'hook-' + card + '-go', 'done');
-    else UI.setPrimary(ctx, 'hook-' + card + '-go', 'ready', T.go);
+    if (done && card !== 'throw') UI.setPrimary(ctx, 'hook-' + card + '-go', 'done');
+    else UI.setPrimary(ctx, 'hook-' + card + '-go', 'ready', buttonOf(card));
   }
-  function press(card) {
-    if (runs[card] && runs[card].running) return;
-    if (state[card]) { setMoved(card, false); return; }
+  // Play a movement of a card; end: what to show once it has stopped.
+  function run(card, parts, end) {
     UI.setPrimary(ctx, 'hook-' + card + '-go', 'busy');
     // The result keeps what it showed until the end, which is read once.
     UI.holdResult(ctx, 'hook-' + card + '-result');
-    runs[card] = UI.play(ctx, timeline(card), function () { finish(card); });
+    runs[card] = UI.play(ctx, parts, function () { runs[card] = null; end(); });
+  }
+  function press(card) {
+    if (runs[card] && runs[card].running) return;
+    // Card 1: once the bolts are out, the thumbturn is turned back, and
+    // both go back into the lock case as they came; as often as you like.
+    if (card === 'throw' && state.throw) { run('throw', timeline('back'), function () { setMoved('throw', false, true); }); return; }
+    if (state[card]) { setMoved(card, false); return; }
+    run(card, timeline(card), function () { finish(card); });
   }
   function stopRuns() {
     MOVING.forEach(function (card) { if (runs[card] && runs[card].running) runs[card].stop(); });

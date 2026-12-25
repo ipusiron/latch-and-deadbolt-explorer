@@ -51,8 +51,10 @@
   // before any press: the number of the card links to them (CARD_START).
   // toilet-swings-table (added after them) opens the fold of the table of
   // how toilet doors open (the line 表で確かめる of 座学09 links to it).
-  // The names ending in -legend-fold (added last) open the fold 図の見方
-  // （線と模様） of their tab (LEGEND_FOLDS), so that it can be captured.
+  // The names ending in -legend-fold open the fold 図の見方（線と模様） of
+  // their tab (LEGEND_FOLDS), so that it can be captured. key-deadbolted
+  // (added 2026-12-25, next to thumbturn-deadbolted) is card 3 of
+  // 「デッドボルト」 deadbolted with the correct key from the outside.
   const SCENES = deepFreeze({
     door: ['door-front', 'swing-out', 'swing-in', 'door-move-start', 'swing-stop-out', 'swing-stop-in',
       'handing-out-right', 'handing-out-left', 'handing-in-right', 'handing-in-left',
@@ -63,7 +65,7 @@
       'latch-swing-start', 'swing-compare', 'latch-reversed-start', 'latch-reversed', 'latch-legend-fold'],
     deadbolt: ['deadbolt-solid', 'deadbolt-solid-faceplate', 'deadbolt-solid-top', 'deadbolt-solid-room-side',
       'deadbolt-parts', 'deadbolt-parts-tip', 'deadbolt-parts-thumbturn', 'deadbolt-parts-cylinder',
-      'deadbolt-thumbturn-start', 'thumbturn-deadbolted', 'deadbolt-handle-start', 'deadbolted-handle',
+      'deadbolt-thumbturn-start', 'thumbturn-deadbolted', 'key-deadbolted', 'deadbolt-handle-start', 'deadbolted-handle',
       'deadbolt-keys-start', 'key-correct', 'key-wrong', 'thumbturn-inside',
       'deadbolt-thrown-start', 'deadbolt-thrown-close', 'lock-states', 'deadbolt-legend-fold'],
     hook: ['hook-throw-start', 'hook-throw', 'hook-pull-start', 'hook-sliding-pull', 'hook-names-meeting', 'hook-names-edge',
@@ -187,7 +189,10 @@
     faceplate: 0.11, strikePlate: 0.10, strikeBox: 0.69,
     // From the face of the faceplate to the face of the strike.
     gap: 0.14,
-    pin: { thick: 0.08, free: 0.24, pressed: 0.14, fromLatch: 0.04 },
+    // The guard pin: free (nothing presses it, as with the door open, or in
+    // an opening of the strike), its tip is level with the tip of the latch
+    // bolt; pressed in by the face of the strike, level with that face.
+    pin: { thick: 0.08, free: 0.45, pressed: 0.14, fromLatch: 0.04 },
     stop: { reach: 0.22, thick: 0.18 },
     lip: { length: 0.25, angle: 30 },
     // The opening of the strike: the latch bolt plus room on the side of

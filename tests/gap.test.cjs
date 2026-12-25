@@ -116,7 +116,8 @@ test('no leader of a name or a tag comes from the outside into the gap of a shut
 
 test('nor in any frame of a door that closes or opens (the cards of 「ラッチボルト」「デッドボルト」「トイレのドア」)', () => {
   // The start of each card, and the buttons that move its door.
-  const CARDS = [['latch-close-start', ['latch-close-go']], ['latch-handle-start', ['latch-handle-go']], ['latch-swing-start', ['latch-swing-go']],
+  // (handle-open: card 4 of 「ラッチボルト」 with the door open, whose button closes it.)
+  const CARDS = [['latch-close-start', ['latch-close-go']], ['latch-handle-start', ['latch-handle-go']], ['handle-open', ['latch-handle-go']], ['latch-swing-start', ['latch-swing-go']],
     ['latch-reversed-start', ['latch-reversed-go']], ['deadbolt-thrown-start', ['deadbolt-thrown-go']], ['toilet-empty-start', ['toilet-empty-go']],
     ['toilet-push-start', ['toilet-push-go']], ['push-inswing-retracted', ['toilet-push-go']], ['toilet-ways-start', ['toilet-ways-release', 'toilet-ways-push']]];
   let frames = 0;

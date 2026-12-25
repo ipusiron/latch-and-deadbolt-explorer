@@ -23,9 +23,10 @@ const SPEC = [
   ['開き戸で、まっすぐなデッドボルトが受座から抜けるのはいつ？', '隙間がボルトの出ている長さより広がったとき', ['扉を閉める向きに強く押したとき', '隙間がボルトの出ている長さより狭いうち'], '07'],
   // 13: the toilet door of this tool, in short (the explanation names the type).
   ['このツールのトイレの扉で、表示錠を掛けて外からハンドルを操作すると？', 'ラッチボルトは引き込まれない', ['ラッチボルトが引き込まれて開く', '表示が「空き」に変わる'], '09'],
-  ['「在室」の扉が横から押されて開いたとき、表示はどうなる？', '「在室」のまま', ['「空き」に変わる', '表示が消える'], '10'],
-  // 15: in the words of the tags of card 12 (押し込んだまま, 触らない).
-  ['デッドラッチで、ラッチボルトが動かないのはどの組み合わせ？', 'ガードピンを押し込んだままで、横から押されたとき', ['ガードピンに触らないまま（出たまま）で、横から押されたとき', 'ガードピンを押し込んだままで、ハンドルを操作したとき'], '12'],
+  ['「使用中」の扉が横から押されて開いたとき、表示はどうなる？', '「使用中」のまま', ['「空き」に変わる', '表示が消える'], '10'],
+  // 15: in the words of the figures of card 12 (受座の面で押されている: the door
+  // shut; 押されていない: the door open).
+  ['デッドラッチで、ラッチボルトが動かないのはどの組み合わせ？', 'ガードピンが受座の面で押されていて、横から押されたとき', ['ガードピンが押されていない状態（出たまま）で、横から押されたとき', 'ガードピンが受座の面で押されていて、ハンドルを操作したとき'], '12'],
   ['ガードピンが受座の穴に入ってしまうと？', 'ふつうのラッチボルトと同じになる', ['扉が戸枠に当たって閉まらなくなる', 'ハンドルを操作しても引き込まれなくなる'], '14'],
   // 17: what catches by itself, and of those two which a push does not open
   // (the latch bolt alone does not lock).
@@ -132,7 +133,7 @@ test('the answers agree with the rules of the lock in LatchCore', () => {
   assert.deepEqual([C.hookBolt('straight', 'swingPry', C.pry(3)).out, C.hookBolt('straight', 'swingPry', C.pry(4)).out], [false, true]);
   // 13: with the privacy lock set, the handle does not move.
   assert.equal(C.handle(lock({ door: 'closed', privacy: 'occupied', handleLocked: true })).moved, false);
-  // 14: a push from the side opens the door and leaves 在室.
+  // 14: a push from the side opens the door and leaves 使用中.
   const pushed = C.pushSide(lock({ swing: 'in', door: 'closed', privacy: 'occupied', handleLocked: true }));
   assert.deepEqual([pushed.opened, pushed.state.privacy], [true, 'occupied']);
   // 15 and 16: the deadlatch and the opening of the strike.

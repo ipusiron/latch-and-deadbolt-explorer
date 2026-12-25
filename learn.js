@@ -235,20 +235,24 @@
       notes: [['扉や戸がボルトの軸の向きに離れようとすると、まっすぐな棒は抜け、鎌は受座の裏で止まります。',
         'When a door moves away along the bolt, a straight bolt comes out and a hook stops behind the strike.']],
       foot: [['図は1枚の引き戸を室内側から見たもので、戸を開ける向きに引いたところです。', 'The drawings show a single sliding door seen from the room side, pulled the way it opens.']] },
+    // 引手錠 and its other name 戸先錠 (with its reading) where the edge lock
+    // is first named: in the key point and in the text (not only folded).
+    // Not in English: no settled English name was found, and none is made up.
     { n: '08', title: ['引き戸の|錠の名前', 'Names of the locks of sliding doors'],
-      point: ['引違い戸の中央に付く錠が召合錠' + nw('（めしあわせじょう）') + '、戸の端の引手の近くに付く錠が引手錠' + nw('（ひきてじょう）') + 'です。', 'The lock in the middle of bypass sliding doors is the meeting-stile lock; the lock at the end of a door near the pull is the edge lock.'],
+      point: ['引違い戸の中央に付く錠が召合錠' + nw('（めしあわせじょう）') + '、戸の端の引手の近くに付く錠が引手錠' + nw('（ひきてじょう）') + 'で、' + nw('戸先錠（とさきじょう）') + 'とも呼びます。', 'The lock in the middle of bypass sliding doors is the meeting-stile lock; the lock at the end of a door near the pull is the edge lock.'],
       paras: [
         ['引違い戸' + UI.nw('（ひきちがいど）') + 'は、閉めると2枚の戸が中央で前後に重なります。重なる部分を召し合わせ' + UI.nw('（めしあわせ）') + 'と呼び、ここに付く錠が召合錠' + UI.nw('（めしあわせじょう）') + 'です。図の召合錠では、鎌は室内側の戸から出て、室外側の戸の受座に掛かります。',
           'When bypass sliding doors are shut, the two panels overlap front and back in the middle. These overlapping edges are the meeting stiles, and the lock there is the meeting-stile lock. In the drawing, its hook comes out of the panel on the room side and catches in the strike on the panel on the outside.'],
-        ['戸の端の引手の近くに付く錠は、引手錠' + UI.nw('（ひきてじょう）') + 'です。',
+        ['戸の端の引手の近くに付く錠は、引手錠' + UI.nw('（ひきてじょう）') + 'です。' + UI.nw('戸先錠（とさきじょう）') + 'とも呼びます。',
           'A lock at the edge of a panel near the pull is an edge lock near the pull.'],
         ['召合錠には、戸を閉めないと操作できない安全装置の付いたものもあります。',
           'Some meeting-stile locks have a safety catch, so they cannot be worked until the doors are shut.']
       ],
-      // The locks of other sliding doors: folded, under the text.
+      // The locks of other sliding doors: folded, under the text. A single
+      // sliding door has the same edge lock (not a lock of another name).
       more: { summary: ['ほかの引き戸の錠の名前', 'Locks of other sliding doors'], paras: [
-        ['2枚の戸が中央で合わさる所（4枚の引き戸の中央の2枚など）に付く錠は合掌錠' + UI.nw('（がっしょうじょう）') + 'です。1枚の引き戸の戸先に付く錠は、戸先錠と呼びます。',
-          'A lock where two panels meet edge to edge in the middle (such as the middle two of a four-panel door) is a center lock. On a single sliding door, the lock sits on its leading edge.']
+        ['2枚の戸が中央で合わさる所（4枚の引き戸の中央の2枚など）に付く錠は合掌錠' + UI.nw('（がっしょうじょう）') + 'です。1枚の引き戸の戸先に付く錠も、引手錠と呼びます。',
+          'A lock where two panels meet edge to edge in the middle (such as the middle two of a four-panel door) is a center lock. The lock on the leading edge of a single sliding door is an edge lock too.']
       ] },
       foot: [['本当の鎌は上下に回り、この例では曲がりが下を向いています（下の左の図）。上からは見えないその曲がりを、この図では横に倒して描いています（下の右の図）。錠を付ける戸と鎌が出る向き、鎌が回る面は、製品によって違います。', 'A real hook turns up and down; in this example its curl points down (the left frame below). The curl cannot be seen from above, so this drawing shows it laid on its side (the right frame below). Which panel carries the lock, which way the hook comes out and the plane in which it turns differ between products.']] },
     { n: '09', title: ['トイレの錠と|非常解錠', 'The toilet lock and the emergency release'],
@@ -260,7 +264,7 @@
           'The toilet lock of this tool has a latch bolt that catches when you just close the door, and a privacy lock that you set with the thumbturn on the inside (in the cubicle).'],
         // The privacy lock of this tool; the other type (a small deadbolt)
         // as in card 1 of 「トイレのドア」.
-        ['表示錠を掛けると、外側の表示が「在室」に変わります。このツールの表示錠（外側のハンドルを動かなくする型）では、外からハンドルを操作しても、ラッチボルトは引き込まれません。表示錠には、つまみで小さなデッドボルトを出す型もあります。このツールでは、ラッチボルトの動きを見るために、ハンドルとラッチボルトの付いた型を描いています。',
+        ['表示錠を掛けると、外側の表示が「使用中」に変わります。このツールの表示錠（外側のハンドルを動かなくする型）では、外からハンドルを操作しても、ラッチボルトは引き込まれません。表示錠には、つまみで小さなデッドボルトを出す型もあります。このツールでは、ラッチボルトの動きを見るために、ハンドルとラッチボルトの付いた型を描いています。',
           'Once the privacy lock is set, the indicator outside shows Occupied. With the privacy lock of this tool (the kind that stops the handle outside from moving), operating the handle from outside does not pull the latch bolt in. Some privacy locks throw a small deadbolt with the thumbturn instead. This tool draws the type with a handle and a latch bolt, to show how the latch bolt moves.'],
         ['外側には、非常解錠の溝かボタンがあります。錠のメーカーが、外から表示錠を外せるように用意した仕組みです。中で人が倒れたときや、中の人が自分で開けられなくなったとき（閉じ込め）に使います。溝の型は硬貨などで回し、ボタンの型は細い物で押します。',
           'On the outside is an emergency release, a slot or a button. The lock manufacturer provides it so that the privacy lock can be taken off from outside. It is used when someone collapses inside, or when the person inside cannot open the door by themselves (when they are shut in). A slot type is turned with something like a coin, and a button type is pressed with a thin object.'],
@@ -289,7 +293,7 @@
           'As a door closes, the strike lip pushes on the bevel and drives the latch bolt into the door. On a closed door, a force on the bevel from the side moves the latch bolt in the same way.'],
         ['横からの力とは、ラッチボルトが出入りする向きと直角に交わる向き（図では室外側から室内側へ）の力です。',
           'A force from the side is one at right angles to the way the latch bolt moves in and out (in the drawing, from the outside toward the room side).'],
-        ['非常解錠で開けると表示錠も外れますが、横から押されて開いた場合は、表示が「在室」のまま残ります。',
+        ['非常解錠で開けると表示錠も外れますが、横から押されて開いた場合は、表示が「使用中」のまま残ります。',
           'Opening with the emergency release also takes off the privacy lock, but when the door opens because the bevel was pushed from the side, the indicator stays at Occupied.'],
         ['ラッチボルトだけで閉まっている扉は、開く向きにかかわらず、斜面に力がかかれば開きます。守り方は、デッドラッチ（' + UI.lesson('11', '座学11〜14') + '）と戸当たり（' + UI.lesson('15', '座学15') + '）で見ます。',
           'A door held only by its latch bolt opens when a force reaches the bevel, whichever way it swings. The deadlatch (' + UI.lesson('11', 'cards 11 to 14') + ') and the door stop (' + UI.lesson('15', 'card 15') + ') show how to guard it.']
@@ -318,8 +322,10 @@
         // outside (card 13 says the same under its table).
         ['そのため、デッドラッチだけでは施錠になりません。施錠になるかどうかは、室外側からハンドルなどでラッチボルトを引き込めるかどうかで決まります。',
           'So a deadlatch alone does not lock the door. Whether the door is locked depends on whether the latch bolt can be pulled in from outside, for example with a handle.'],
-        ['扉を開けた状態でガードピンを指で押し込むと、扉が閉まっているときと同じ状態になります。触らなければ、扉が開いているときと同じ状態です。',
-          'With the door open, pressing the guard pin in with a finger gives the same state as a closed door. Left alone, the pin is in the same state as on an open door.']
+        // What the drawing shows (the door open), and what closing it does
+        // (card 12 shows the door shut too).
+        ['扉を開けているときは、ガードピンは出ていて、先端はラッチボルトの先端の位置にあります。扉を閉めると、受座の面でガードピンが押し込まれます（' + UI.lesson('12', '座学12') + '）。',
+          'While the door is open, the guard pin is out, and its tip is level with the tip of the latch bolt. When the door closes, the face of the strike presses the guard pin in (' + UI.lesson('12', 'card 12') + ').']
       ],
       // Other names: folded, under the text.
       more: { summary: ['別の呼び名と、同じ名前の別の部品', 'Other names, and other parts with the same name'], paras: [
@@ -333,24 +339,28 @@
       foot: [['図は内開きの扉を開けた状態で、斜面は室外側（上）を向いています。戸枠は描いていません。図ではガードピンをラッチボルトの平らな側の脇に置きましたが、脇にあるか上下にあるかは、製品によって違います。',
         'The drawing shows an inswing door, open, with the bevel facing the outside (up); the frame is not drawn. The drawing puts the guard pin beside the flat side of the latch bolt; whether it sits beside the latch bolt or above or below it differs between products.']] },
     { n: '12', title: ['デッドラッチの|4通り', 'Four cases of a deadlatch'],
-      point: ['ラッチボルトが動かないのは、ガードピンを押し込んだまま横から押したときだけです。', 'The latch bolt stays put only when the guard pin is held in and the bevel is pushed from the side.'],
+      // The two states of the guard pin are the door shut (the face of the
+      // strike holds it in) and the door open (nothing holds it in).
+      point: ['ラッチボルトが動かないのは、ガードピンが受座の面で押されたまま、横から押したときだけです。', 'The latch bolt stays put only when the bevel is pushed from the side while the face of the strike holds the guard pin in.'],
       paras: [
         // Two choices, one sentence each, then the four cases.
-        ['ガードピンの状態は、押し込んだまま（扉が閉まっている状態にあたる）か、触らないまま（扉が開いている状態にあたる）かの2通りです。力のかけ方は、横から押すか、ハンドルを操作するかの2通りです。この2つを組み合わせると、4通りになります。',
-          'The guard pin is either held in (as when the door is shut) or left alone (as when the door is open). The force is either a push from the side or operating the handle. Together they make four cases.'],
-        ['4通りのうち、ラッチボルトが動かないのは1つだけです。ガードピンを押し込んだまま、横から押したときです。',
-          'In only one of the four does the latch bolt stay put: a push from the side with the guard pin held in.']
+        ['ガードピンの状態は、受座の面で押されている（扉を閉めた状態）か、押されていない（扉を開けた状態）かの2通りです。力のかけ方は、横から押すか、ハンドルを操作するかの2通りです。この2つを組み合わせると、4通りになります。',
+          'The guard pin is either held in by the face of the strike (the door shut) or not held in (the door open). The force is either a push from the side or operating the handle. Together they make four cases.'],
+        ['4通りのうち、ラッチボルトが動かないのは1つだけです。ガードピンが受座の面で押されたまま、横から押したときです。',
+          'In only one of the four does the latch bolt stay put: a push from the side while the face of the strike holds the guard pin in.']
       ],
       table: { caption: ['デッドラッチの4通り', 'Four cases of a deadlatch'],
         head: [['ガードピン', 'Guard pin'], ['横から押す', 'Push from the side'], ['ハンドルを|操作する', 'Operate the handle']],
         rows: [
-          [['押し込んだ|まま', 'Held in'], ['動かない', 'Does not move'], ['引き込まれる（ハンドルからはいつでも開く）', 'Pulled in (the handle always opens it)']],
-          [['触らない', 'Left alone'], ['ガードピンといっしょに引き込まれる', 'Pushed back in with the guard pin'], ['ガードピンといっしょに引き込まれる', 'Pulled in with the guard pin']]
+          [['受座の面で|押されている|（扉を閉めた|状態）', 'Held in by the strike (door shut)'], ['動かない', 'Does not move'], ['引き込まれる（ハンドルからはいつでも開く）', 'Pulled in (the handle always opens it)']],
+          [['押されて|いない|（扉を開けた|状態）', 'Not held in (door open)'], ['ガードピンといっしょに引き込まれる', 'Pushed back in with the guard pin'], ['ガードピンといっしょに引き込まれる', 'Pulled in with the guard pin']]
         ] },
-      notes: [['この図の錠では、押し込まれていないガードピンは、ラッチボルトといっしょに引き込まれます。ガードピンの動きは、錠の作りによって違うことがあります。',
+      notes: [['この図の錠では、押されていないガードピンは、ラッチボルトといっしょに引き込まれます。ガードピンの動きは、錠の作りによって違うことがあります。',
         'In the lock of these drawings, a guard pin that is not held in goes in together with the latch bolt. How the guard pin moves can differ with the design of the lock.']],
-      foot: [['図はどれも内開きの扉を開けた状態で、斜面は室外側（上）を向いています。戸枠は描いていません。',
-        'Each drawing shows an inswing door, open, with the bevel facing the outside (up); the frame is not drawn.']] },
+      // The two figures of the shut door leave the door stop out, as the
+      // figures round the latch bolt do (card 15 shows it).
+      foot: [['図はどれも内開きの扉で、斜面は室外側（上）を向いています。「受座の面で押されている」2枚は扉を閉めた状態で、戸当たりは省いています（戸当たりは' + UI.lesson('15', '座学15') + 'で見ます）。「押されていない」2枚は扉を開けた状態で、戸枠は描いていません。',
+        'Each drawing shows an inswing door, with the bevel facing the outside (up). In the two drawings “held in by the strike”, the door is shut and the door stop is left out (' + UI.lesson('15', 'card 15') + ' shows the door stop). In the two “not held in”, the door is open and the frame is not drawn.']] },
     { n: '13', title: ['ラッチボルト・|デッドラッチ・|デッドボルトを|比べる', 'Comparing the latch bolt, the deadlatch and the deadbolt'],
       // Two points compared, one sentence each (the only key point in two).
       // What catches by itself first (no lock to forget, and the latch bolt
@@ -431,6 +441,11 @@
       notes: [['錠の守りは、製品を選んだときだけでなく、取り付けたときにも決まります。', 'How well a lock guards a door is decided not only when the product is chosen but also when it is fitted.']],
       foot: [['図はどれも、内開きの扉を閉めた状態です。斜面の外の矢印は押す力の向き、ラッチボルトの上の矢印は引き込まれる向きです。太い輪は、扉を閉めたときにガードピンの先がある所です。',
         'Each drawing shows a closed inswing door. The arrow outside the bevel shows the direction of the pushing force, and the arrow on the latch bolt the way it is pulled in. The thick ring shows where the tip of the guard pin is with the door shut.'],
+        // A guard pin in the opening is free (as with the door open, card
+        // 11). The names of the parts are in the first figure only, so that
+        // the other two show only what differs.
+        ['穴に入ったガードピンは押されないので、先端はラッチボルトの先端の位置まで出ています。部品の名前は、「合っている穴」の図にだけ書いています。',
+          'A guard pin in the opening is not held in, so its tip comes out as far as the tip of the latch bolt. The parts are named only in the drawing of the opening that fits.'],
         ['どの図もラッチボルトのまわりだけを拡大したもので、戸当たりは省いています（戸当たりは' + UI.lesson('15', '座学15') + 'で見ます）。実際の内開きの扉では、戸当たりが室外側から扉の端の隙間を覆っています。',
           'Each drawing shows only the area around the latch bolt, enlarged, and leaves out the door stop (' + UI.lesson('15', 'card 15') + ' shows the door stop). On a real inswing door, the door stop covers the gap at the door edge from the outside.']] },
     { n: '15', title: ['戸当たりと|隙間の覆い', 'The door stop and covering the gap'],
@@ -633,11 +648,17 @@
   // Cards 12 and 14: the states come from the rules in LatchCore
   // (deadlatch, strikeTest).
   const PINS = [['pressed', 'side'], ['pressed', 'handle'], ['free', 'side'], ['free', 'handle']];
+  // The guard pin pressed: the door shut, the face of the strike holds it
+  // in (the frame is drawn); free: the door open, nothing holds it in.
   const PIN_TEXT = {
-    'pressed-side': { title: ['押し込んだまま×横から押す', 'Held in × push from the side'], tag: ['動かない', 'Does not move'] },
-    'pressed-handle': { title: ['押し込んだまま×ハンドル', 'Held in × handle'], tag: ['引き込まれる（ハンドルからはいつでも開く）', 'Pulled in (the handle always opens it)'] },
-    'free-side': { title: ['触らない×横から押す', 'Left alone × push from the side'], tag: ['ガードピンといっしょに引き込まれる', 'Pushed back in with the guard pin'] },
-    'free-handle': { title: ['触らない×ハンドル', 'Left alone × handle'], tag: ['ガードピンといっしょに引き込まれる', 'Pulled in with the guard pin'] }
+    'pressed-side': { title: ['受座の面で押されている×横から押す', 'Held in by the strike × push from the side'], tag: ['動かない', 'Does not move'] },
+    'pressed-handle': { title: ['受座の面で押されている×ハンドル', 'Held in by the strike × handle'], tag: ['引き込まれる（ハンドルからはいつでも開く）', 'Pulled in (the handle always opens it)'] },
+    'free-side': { title: ['押されていない×横から押す', 'Not held in × push from the side'], tag: ['ガードピンといっしょに引き込まれる', 'Pushed back in with the guard pin'] },
+    'free-handle': { title: ['押されていない×ハンドル', 'Not held in × handle'], tag: ['ガードピンといっしょに引き込まれる', 'Pulled in with the guard pin'] }
+  };
+  const PIN_STATE = {
+    pressed: ['扉を閉めた状態で、ガードピンは受座の面で押されています。', 'The door is shut, and the face of the strike holds the guard pin in. '],
+    free: ['扉を開けた状態で、ガードピンは押されていません。', 'The door is open, and the guard pin is not held in. ']
   };
   const STRIKE_TEXT = {
     fit: ['合っている穴', 'Opening that fits'],
@@ -733,24 +754,29 @@
       view: 'latch',
       rows: [row({ title: c.t(['内開きの扉（閉めた状態）', 'Inswing door (closed)']), marks: { force: 'side' } })]
     }) }],
+    // 11: the door open, so nothing holds the guard pin in: it is out, its
+    // tip level with the tip of the latch bolt.
     '11': [{ id: 'learn-11-pin', name: 'fig-learn-11-guard-pin', draw: (svg, c) => section(svg, c, {
-      title: c.t(['ガードピンを指で押し込む（内開きの扉を開けた状態）', 'Pressing the guard pin in with a finger (inswing door, open)']),
-      desc: c.t(['内開きの扉を開けた状態で、ラッチボルトの平らな側の脇のガードピンを指で押し込んでいます。斜面は室外側を向いています。', 'With an inswing door open, a finger presses in the guard pin beside the flat side of the latch bolt. The bevel faces the outside.']),
+      title: c.t(['デッドラッチのガードピン（内開きの扉を開けた状態）', 'The guard pin of a deadlatch (inswing door, open)']),
+      desc: c.t(['内開きの扉を開けた状態です。ラッチボルトの平らな側の脇にガードピンがあります。ガードピンは出ていて、先端はラッチボルトの先端の位置にあります。斜面は室外側を向いています。', 'An inswing door, open. The guard pin is beside the flat side of the latch bolt; it is out, and its tip is level with the tip of the latch bolt. The bevel faces the outside.']),
       view: 'case', frame: false,
-      rows: [row({ title: c.t(['内開きの扉を開けた状態', 'Inswing door, open']), pin: 'pressed', marks: { force: 'finger' } })]
+      rows: [row({ title: c.t(['内開きの扉を開けた状態', 'Inswing door, open']), pin: 'free' })]
     }) }],
+    // 12: held in, the door is shut in its frame (the latch bolt in the
+    // opening of the strike, the face of the strike against the guard pin);
+    // not held in, the door is open (no frame).
     '12': PINS.map(([pin, force]) => ({
       id: 'learn-12-' + pin + '-' + force, name: 'fig-learn-12-' + pin + '-' + force,
       draw: (svg, c) => {
         const text = PIN_TEXT[pin + '-' + force], result = C.deadlatch(pin, force);
         section(svg, c, {
           title: c.t(text.title),
-          desc: c.t(['デッドラッチの4通りの1つです。結果：', 'One of the four cases of a deadlatch. Result: ']) + c.t(text.tag),
-          view: 'case', frame: false,
+          desc: c.t(['デッドラッチの4通りの1つです。', 'One of the four cases of a deadlatch. ']) + c.t(PIN_STATE[pin]) + c.t(['結果：', 'Result: ']) + c.t(text.tag),
+          view: 'case', frame: pin === 'pressed',
           rows: [row({
             title: c.t(text.title), pin: pin, latch: result.latchMoves ? 0 : 1, pinMoves: result.pinMoves,
             marks: Object.assign(force === 'side' ? { force: 'side' } : { link: { from: 'spindle', active: true, move: 'in' } },
-              pin === 'pressed' ? { finger: true } : {}, { tags: [{ text: c.t(text.tag), at: 'latch' }] })
+              { tags: [{ text: c.t(text.tag), at: 'latch' }] })
           })]
         });
       }
@@ -764,6 +790,9 @@
           title: c.t(STRIKE_TEXT[strike]),
           desc: c.t(['内開きの扉を閉めて、斜面を横から押したところです。結果：', 'A closed inswing door with a push on the bevel from the side. Result: ']) + tag,
           view: 'latch',
+          // The names of the parts in the first figure only: the other two
+          // keep what differs (the ring and its words, the arrows, the tags).
+          names: strike === 'fit' ? 'all' : 'none',
           rows: [row({ title: c.t(STRIKE_TEXT[strike]), pin: test.pin, strike: strike, marks: { force: 'side',
             pinNote: c.t(test.pin === 'pressed' ? PIN_NOTE.face : PIN_NOTE.hole), move: test.latchMoves ? 'in' : null, tags: [{ text: tag, at: 'latch' }],
             cause: CAUSE[strike] ? c.t(CAUSE[strike]) : null } })]
@@ -990,15 +1019,16 @@
     // The chapters in the menu under the names of the two parts.
     const options = part => '<optgroup label="' + UI.esc(UI.plain(c.t(TEXT.parts[part]))) + '">' +
       list.filter(chapter => chapter.part === part).map(chapter => '<option value="' + chapter.num + '">' + UI.esc(menuLabel(chapter, c)) + '</option>').join('') + '</optgroup>';
+    // Under the guide, the menu of chapters only (the tab of the quiz is in
+    // sight above; the way on to it ends the tab).
     const nav = '<div class="learn-nav" id="learn-nav">' +
-      '<a href="#quiz" class="learn-quiz-link" id="learn-quiz-link">' + UI.html(c.t(TEXT.quizLink)) + '</a>' +
       '<span class="learn-menu-row"><select id="learn-menu" class="learn-menu" aria-label="' + UI.esc(c.t(TEXT.menu)) + '"><option value="" disabled selected>' + UI.esc(c.t(TEXT.menu)) + '</option>' +
       options('first') + options('more') + '</select>' +
       '<button type="button" id="learn-menu-go" class="learn-menu-go">' + UI.esc(c.t(TEXT.menuGo)) + '</button></span></div>';
     // Over the first chapter of each part, the name of the part.
     const partLine = chapter => list.find(ch => ch.part === chapter.part) === chapter
       ? '<p class="learn-part" id="learn-part-' + chapter.part + '">' + UI.html(c.t(TEXT.parts[chapter.part])) + '</p>' : '';
-    // The tab ends with the way on to the quiz, the same link as at its top.
+    // The tab ends with the way on to the quiz.
     const next = '<div class="learn-next"><a href="#quiz" class="learn-quiz-link" id="learn-quiz-next">' + UI.html(c.t(TEXT.quizLink)) + '</a></div>';
     return UI.guide(TEXT.guide, c) + nav + '<p class="note learn-points-hint" id="learn-points-hint">' + UI.html(c.t(TEXT.pointsHint)) + '</p>' + pointsFold(c) +
       list.map(chapter => partLine(chapter) + UI.group({ id: chapter.id, num: chapter.num, title: chapter.title,
@@ -1010,7 +1040,7 @@
     drawn = false;
     // The menu moves the focus to the heading of a chapter.
     chapters().forEach(chapter => c.$(chapter.id + '-head').setAttribute('tabindex', '-1'));
-    ['learn-quiz-link', 'learn-quiz-next'].forEach(id => c.$(id).addEventListener('click', event => { event.preventDefault(); ctx.go('quiz'); }));
+    c.$('learn-quiz-next').addEventListener('click', event => { event.preventDefault(); ctx.go('quiz'); });
     // The menu: choosing a chapter moves nothing (on a closed menu, the
     // arrow keys change the choice, and each change would move the focus).
     // 移動, or Enter on the menu, then brings the heading of the chapter

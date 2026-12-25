@@ -89,12 +89,12 @@ test('the way on at the end of a tab: 次は「◯◯」タブへ, as a press on
       const panel = page.need('panel-' + id), last = panel.children.at(-1);
       if (id === 'quiz') { assert.equal(panel.querySelector('.next-tab'), null); continue; }
       if (id === 'learn') {
-        // The same link to the quiz as at the top of the tab.
+        // A link to the quiz (the only one in the tab: none at its top).
         assert.equal(last.className, 'learn-next');
         const link = last.querySelector('a');
         assert.equal(link.id, 'learn-quiz-next');
-        assert.equal(link.className, page.need('learn-quiz-link').className);
-        assert.equal(link.textContent, page.text('learn-quiz-link'));
+        assert.equal(link.className, 'learn-quiz-link');
+        assert.equal(panel.querySelectorAll('a[href="#quiz"]').length, 1);
         assert.equal(link.textContent, lang === 'ja' ? '確認問題20問へ' : 'Take the 20-question quiz');
         continue;
       }
@@ -131,6 +131,25 @@ test('the way on at the end of a tab: 次は「◯◯」タブへ, as a press on
   }
   // In print the way on is hidden, as the other controls.
   assert.match(read('css/base.css'), /@media print\{[\s\S]*\.next-tab,\.scene-back,footer\{display:none!important\}/);
+});
+
+test('every line of a panel keeps to the column of the cards: each child of a panel (a grid) has a class with max-width 760px and justify-self center', () => {
+  // (A group holds a heading and cards that do the same; the printed sheet
+  // of the quiz is not shown on screen. The line under the menu of 座学 was
+  // once the only one as wide as the panel.)
+  const css = require('node:fs').readdirSync(require('node:path').join(__dirname, '..', 'css')).filter(n => n.endsWith('.css')).map(n => read('css/' + n)).join('\n');
+  const rules = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map(m => ({ sel: m[1], body: m[2] }));
+  const kept = cls => rules.some(r => new RegExp('\\.' + cls + '(?![\\w-])').test(r.sel) && /max-width:760px/.test(r.body) && /justify-self:center/.test(r.body));
+  const page = boot({ lang: 'ja' });
+  for (const panel of page.document.querySelectorAll('.panel')) {
+    for (const child of panel.children) {
+      const classes = child.className.split(/\s+/).filter(Boolean);
+      if (classes.includes('group') || classes.includes('quiz-print')) continue;
+      assert.ok(classes.some(kept), panel.id + ': ' + child.localName + ' ' + (child.id || child.className));
+    }
+  }
+  assert.ok(kept('learn-points-hint'));
+  assert.deepEqual(copy(page.errors), []);
 });
 
 test('the language: switched, saved, and the address follows when it names one', () => {

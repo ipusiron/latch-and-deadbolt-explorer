@@ -37,6 +37,8 @@ handing-title), and write no title file.
 --ink: draw thin gray lines (and the dark ink of lines and words) in pure
 black, for one-colour print. Light gray lines get thinner by how light they
 were, so that a pattern keeps about the same tone (never under 0.3 units).
+The marks (the red rings and circles, data-mark="attention") turn black,
+as heavy, on their white edge.
 --plain: take off the rounded frame of each figure (its corners too, and
 the frame round a strip and a section drawn together, with the line between
 them) and the background between the figures of a grid or a pair.
@@ -179,7 +181,13 @@ PREPARE = r"""(o) => {
   const states = holderNode ? [...holderNode.querySelectorAll('.result-live .tag')].map(t => t.textContent.trim()).filter(Boolean) : [];
   let changed = 0;
   if (o.ink) {
-    const rgb = value => { const m = /rgba?\(([\d.]+),\s*([\d.]+),\s*([\d.]+)/.exec(value || ''); return m ? [+m[1], +m[2], +m[3]] : null; };
+    // A paint with no color at all (transparent, as the band that takes the
+    // drag in card 3 of the Door and frame tab) is left as it is: read as
+    // black, it covered the door and its ring with a black box.
+    const rgb = value => {
+      const m = /rgba?\(([\d.]+),\s*([\d.]+),\s*([\d.]+)(?:,\s*([\d.]+))?/.exec(value || '');
+      return m && !(m[4] !== undefined && +m[4] === 0) ? [+m[1], +m[2], +m[3]] : null;
+    };
     const gray = c => 0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2];
     const chroma = c => Math.max(...c) - Math.min(...c);
     for (const svg of svgs) for (const el of svg.querySelectorAll('*')) {
@@ -194,6 +202,9 @@ PREPARE = r"""(o) => {
       const word = el.localName === 'text' || el.localName === 'tspan';
       if (fill && chroma(fill) <= 40 && gray(fill) < (word ? 120 : 45)) { el.setAttribute('fill', '#000000'); changed += 1; }
     }
+    // The marks (the red ring or circle of ここで当たる, ここで止まる and the
+    // like, draw.js MARK): black, as heavy, on their white edge.
+    for (const svg of svgs) for (const el of svg.querySelectorAll('[data-mark="attention"]')) { el.setAttribute('stroke', '#000000'); changed += 1; }
   }
   return { titles: titles, changed: changed, states: states };
 }"""
@@ -240,9 +251,15 @@ SVG = r"""() => {
   const width = Math.max(...boxes.map(b => b.right)) - left, height = Math.max(...boxes.map(b => b.bottom)) - top;
   const props = ['fill', 'stroke', 'stroke-width', 'stroke-dasharray', 'stroke-linecap', 'stroke-linejoin', 'opacity',
     'fill-opacity', 'stroke-opacity', 'font-family', 'font-size', 'font-weight', 'text-anchor', 'paint-order'];
+  // A paint with no color at all (transparent) is written none, and one seen
+  // through in part keeps its rgba(): only a solid color becomes #rrggbb (the
+  // band that takes the drag in card 3 of the Door and frame tab was written
+  // #000000, a black box over the door and its ring).
   const hex = value => {
     const m = /^rgba?\(([\d.]+),\s*([\d.]+),\s*([\d.]+)(?:,\s*([\d.]+))?\)$/.exec(value);
     if (!m) return value.replace(/url\("?(#[^")]+)"?\)/, 'url($1)');
+    if (m[4] !== undefined && +m[4] === 0) return 'none';
+    if (m[4] !== undefined && +m[4] < 1) return value;
     return '#' + [m[1], m[2], m[3]].map(v => Math.round(+v).toString(16).padStart(2, '0')).join('');
   };
   const NS = 'http://www.w3.org/2000/svg';
@@ -469,7 +486,7 @@ def main():
     parser.add_argument('--lang', choices=['ja', 'en'], default='ja')
     parser.add_argument('--figure', help='Take one figure by its data-figure name (fig-...).')
     parser.add_argument('--no-title', action='store_true', help='Leave out the titles drawn in a figure, and write no title file.')
-    parser.add_argument('--ink', action='store_true', help='Draw thin gray lines in pure black, for one-colour print.')
+    parser.add_argument('--ink', action='store_true', help='Draw thin gray lines and the red marks in pure black, for one-colour print.')
     parser.add_argument('--plain', action='store_true', help='Take off the rounded frames and the background between figures.')
     parser.add_argument('--min-line', type=float, metavar='MM',
                         help='Draw lines thinner than MM millimetres (at 115 mm wide) at MM (default: as the page draws them).')

@@ -95,6 +95,86 @@ test('arrows are polygons that end at the tip; no marker anywhere', () => {
   assert.doesNotMatch(read('draw.js'), /'marker'|marker-end|marker-start/);
 });
 
+// The numbers of an arc arrow, read from its path (M x y A r r 0 large
+// sweep x y) and its head (the tip, then the two corners of the base).
+function arcOf(group) {
+  const d = group.querySelector('path').getAttribute('d').match(/-?[\d.]+/g).map(Number);
+  const head = pts(group.querySelector('polygon'));
+  return { start: [d[0], d[1]], r: d[2], large: d[5], sweep: d[6], end: [d[7], d[8]], tip: head[0], corners: [head[1], head[2]], count: head.length };
+}
+const onCircle = (cx, cy, r, a) => [cx + r * Math.cos(a * Math.PI / 180), cy + r * Math.sin(a * Math.PI / 180)];
+const gap = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]);
+
+test('an arc arrow: the arc stops at the middle of the base of the head, on the circle, and the head points from there to the tip, at the end of the turn (clockwise and counterclockwise)', () => {
+  const svg = fresh();
+  D.reset(svg, { w: 400, h: 400, title: 'arc arrows' });
+  // [center x, center y, radius, from, to, options, head length, head width]:
+  // the arcs of the figures (the swing of a door either way, the mark of the
+  // half turn, the loops of the state diagram, the hook, the coin, the key).
+  const cases = [
+    [100, 100, 50, 0, 90, { dotted: true }, 11, 11],
+    [100, 100, 50, 90, 0, {}, 11, 11],
+    [120, 160, 110, 0, -90, { dotted: true }, 11, 11],
+    [180, 150, 110, 180, 90, { dotted: true }, 11, 11],
+    [60, 40, 9, 180, 360, { width: 2.2, headLength: 7, headWidth: 9 }, 7, 9],
+    [200, 200, 18, 0, 180, { width: 2.2 }, 11, 11],
+    [200, 200, 92, -110, -45, { dotted: true }, 11, 11],
+    [112, 156, 47, -40, 30, {}, 11, 11],
+    [150, 120, 27, -95, -5, { width: 2.6, headLength: 10, headWidth: 11 }, 10, 11]
+  ];
+  for (const [cx, cy, r, a0, a1, o, length, width] of cases) {
+    const name = [r, a0, a1].join(' ');
+    const turn = a1 > a0 ? 1 : -1, back = 2 * Math.asin(length / (2 * r)) * 180 / Math.PI;
+    const arc = arcOf(D.arcArrow(svg, cx, cy, r, a0, a1, Object.assign({ part: 'arc' }, o)));
+    const base = [(arc.corners[0][0] + arc.corners[1][0]) / 2, (arc.corners[0][1] + arc.corners[1][1]) / 2];
+    assert.equal(arc.count, 3, name);
+    // The tip is where it always was: the point of the circle at the end of the turn.
+    assert.ok(gap(arc.tip, onCircle(cx, cy, r, a1)) < 0.01, name + ': tip');
+    // The arc starts at the start of the turn and turns the same way.
+    assert.ok(gap(arc.start, onCircle(cx, cy, r, a0)) < 0.01, name + ': start');
+    assert.equal(arc.r, r, name);
+    assert.equal(arc.sweep, turn > 0 ? 1 : 0, name + ': sweep');
+    assert.equal(arc.large, Math.abs(a1 - a0) - back > 180 ? 1 : 0, name + ': large');
+    // The arc ends at the middle of the base of the head (the line stops at
+    // the base, nothing sticks out at the tip), and that point is on the
+    // circle, the length of the head back from the tip.
+    assert.ok(gap(arc.end, base) < 0.02, name + ': the arc ends at the base ' + arc.end + ' / ' + base);
+    assert.ok(Math.abs(gap(base, [cx, cy]) - r) < 0.02, name + ': the base on the circle');
+    assert.ok(gap(arc.end, onCircle(cx, cy, r, a1 - turn * back)) < 0.01, name + ': the base behind the tip');
+    assert.ok(Math.abs(gap(arc.tip, base) - length) < 0.02, name + ': the length of the head');
+    // The head points from the base to the tip: its base is square to that
+    // line and as wide on both sides.
+    const ux = (arc.tip[0] - base[0]) / gap(arc.tip, base), uy = (arc.tip[1] - base[1]) / gap(arc.tip, base);
+    const ex = arc.corners[1][0] - arc.corners[0][0], ey = arc.corners[1][1] - arc.corners[0][1];
+    assert.ok(Math.abs(ux * ex + uy * ey) < 0.03, name + ': the base square to the head');
+    assert.ok(Math.abs(gap(arc.corners[0], base) - gap(arc.corners[1], base)) < 0.02, name + ': as wide on both sides');
+    assert.ok(Math.abs(gap(arc.corners[0], arc.corners[1]) - width) < 0.02, name + ': the width of the head');
+    // And it points the way of the turn (clockwise on the screen when the angle grows).
+    const t = a1 * Math.PI / 180, along = (-Math.sin(t) * ux + Math.cos(t) * uy) * turn;
+    assert.ok(along > Math.cos(back / 2 * Math.PI / 180) - 0.01, name + ': the way of the turn ' + along);
+  }
+});
+
+test('an arc arrow: a head too long for its circle or for its arc is made shorter, its base still on the circle and some arc still drawn', () => {
+  const svg = fresh();
+  D.reset(svg, { w: 200, h: 200, title: 'short arcs' });
+  // A head longer than the circle is wide: a quarter of the circle at most.
+  const small = arcOf(D.arcArrow(svg, 100, 100, 4, 0, 180, {}));
+  const base = [(small.corners[0][0] + small.corners[1][0]) / 2, (small.corners[0][1] + small.corners[1][1]) / 2];
+  assert.ok(gap(small.tip, [96, 100]) < 0.01);
+  assert.ok(gap(small.end, base) < 0.02 && Math.abs(gap(base, [100, 100]) - 4) < 0.02);
+  assert.ok(gap(small.end, onCircle(100, 100, 4, 90)) < 0.01, String(small.end));
+  assert.ok(gap(small.start, small.end) > 4);
+  // A head longer than half of a short arc: half of the arc at most.
+  const short = arcOf(D.arcArrow(svg, 100, 100, 50, 0, -10, {}));
+  assert.ok(gap(short.tip, onCircle(100, 100, 50, -10)) < 0.01);
+  assert.ok(gap(short.end, onCircle(100, 100, 50, -5)) < 0.01, String(short.end));
+  assert.equal(short.sweep, 0);
+  // No circle or no turn: no arrow.
+  assert.throws(() => D.arcArrow(svg, 100, 100, 0, 0, 90, {}), { name: 'RangeError' });
+  assert.throws(() => D.arcArrow(svg, 100, 100, 20, 45, 45, {}), { name: 'RangeError' });
+});
+
 test('a name with a leader: white edging under a dark line, a dot on the part, a halo on the text', () => {
   const svg = fresh();
   D.reset(svg, { w: 200, h: 200, title: 'label' });
@@ -120,7 +200,7 @@ test('a chosen number and a chosen tag are white on black', () => {
   assert.equal(on.querySelector('text').getAttribute('fill'), D.PAPER);
   assert.equal(off.querySelector('circle').getAttribute('fill'), D.PAPER);
   assert.equal(on.querySelector('circle').getAttribute('r'), '12');
-  const tag = D.tag(svg, 50, 70, '在室', { inverse: true });
+  const tag = D.tag(svg, 50, 70, '使用中', { inverse: true });
   assert.equal(tag.querySelector('rect').getAttribute('fill'), D.INK);
 });
 

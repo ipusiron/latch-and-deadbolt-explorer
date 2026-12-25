@@ -12,6 +12,17 @@
 .toilet-rig>.stage{border:0;border-radius:0}
 .toilet-rig>.toilet-strip{border-bottom:1px solid #c5ced2}
 
+/* The tags of the results that say the indicator (表示錠で施錠（使用中）,
+   空き): white bold words on the color of the indicator, the same values as
+   the figures (toilet.js TONE). The words say which; the color only adds to
+   them. Printed with their color; in forced colors, the system colors and
+   the border of every tag. */
+#panel-toilet .tag.toilet-sign-occupied{background:#cf222e;border-color:#cf222e;color:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+#panel-toilet .tag.toilet-sign-vacant{background:#1d5bc4;border-color:#1d5bc4;color:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+@media(forced-colors:active){
+  #panel-toilet .tag.toilet-sign-occupied,#panel-toilet .tag.toilet-sign-vacant{background:Canvas;border-color:CanvasText;color:CanvasText}
+}
+
 /* The long names of the buttons break only where the text allows (|). */
 #panel-toilet .btn-row>button,#panel-toilet .radio-row>button{word-break:keep-all;overflow-wrap:anywhere}
 

@@ -23,10 +23,12 @@ const CASES = {
     row({ title: 'デッドボルトの高さ', cut: 'deadbolt', deadbolt: 0, marks: { link: { from: 'key', active: true } } })] },
   'deadbolt D6': { view: 'case', rows: [row({ title: 'ラッチボルトの高さ', gap: 0.65, latch: 0.8, deadbolt: 1, marks: { closing: true } }),
     row({ title: 'デッドボルトの高さ', cut: 'deadbolt', gap: 0.65, deadbolt: 1, marks: { closing: true, hit: 'frame' } })] },
-  'toilet T5': { view: 'latch', rows: [row({ swing: 'in', gap: 0.35, latch: 0.3, marks: { privacy: ['在室', 'Occupied'], force: 'side', closing: false } })] },
+  'toilet T5': { view: 'latch', rows: [row({ swing: 'in', gap: 0.35, latch: 0.3, marks: { privacy: ['使用中', 'Occupied'], force: 'side', closing: false } })] },
   '座学10': { view: 'latch', travel: 0, rows: [row({ title: '内開きの扉（閉めた状態）', swing: 'in', marks: { force: 'side' } })] },
-  '座学12': { view: 'case', frame: false, travel: 0, rows: [row({ title: '触らない×横から押す', swing: 'in', pin: 'free', latch: 0, pinMoves: true, marks: { force: 'side', tags: [{ text: 'ガードピンといっしょに引き込まれる', at: 'latch' }] } })] },
-  '座学11': { view: 'case', frame: false, travel: 0, rows: [row({ title: '扉を開けた状態', swing: 'in', pin: 'pressed', marks: { force: 'finger' } })] },
+  '座学12': { view: 'case', frame: false, travel: 0, rows: [row({ title: '押されていない×横から押す', swing: 'in', pin: 'free', latch: 0, pinMoves: true, marks: { force: 'side', tags: [{ text: 'ガードピンといっしょに引き込まれる', at: 'latch' }] } })] },
+  // The door shut in its frame: the face of the strike holds the guard pin in (a still figure of the lock case).
+  '座学12 押されている': { view: 'case', frame: true, travel: 0, rows: [row({ title: '受座の面で押されている×横から押す', swing: 'in', pin: 'pressed', marks: { force: 'side', tags: [{ text: '動かない', at: 'latch' }] } })] },
+  '座学11': { view: 'case', frame: false, travel: 0, rows: [row({ title: '扉を開けた状態', swing: 'in', pin: 'free' })] },
   '座学14': { view: 'latch', travel: 0, rows: [row({ title: '大きすぎる穴', swing: 'in', pin: 'free', strike: 'large', marks: { force: 'side', tags: [{ text: '引き込まれる', at: 'latch' }] } })] },
   '座学15': { view: 'edge', travel: 0, rows: [row({ title: '内開きの扉（閉めた状態）', swing: 'in', marks: { viewer: true } })] }
 };
@@ -124,7 +126,8 @@ test('names: every planned part has a name with a leader, inside the figure, non
       S.draw(svg, opts);
       const plan = JSON.parse(JSON.stringify(S.namePlan(opts)));
       assert.ok(plan.length >= 3, name);
-      const size = opts.view === 'latch' || opts.frame === false ? 16 : 15;
+      // 16 round the latch bolt, with the door open, and in a still figure of the lock case (座学12).
+      const size = opts.view === 'latch' || opts.frame === false || (opts.view === 'case' && opts.travel === 0) ? 16 : 15;
       const boxes = [];
       const labels = svg.querySelectorAll('[data-part$="-label"]');
       assert.deepEqual(labels.map(l => l.getAttribute('data-part')).sort(), plan.map(p => p[1] + '-label').sort(), name);
@@ -175,7 +178,7 @@ test('M6: the chosen part is outlined and its name is white on black; picked and
 test('text: at least 11px when the figure is shown 280px wide, 12.9px in the grids of 座学12・14', () => {
   for (const name of Object.keys(CASES)) {
     const svg = draw(name, 'en');
-    const grid = name === '座学12' || name === '座学14';
+    const grid = /^座学1[24]/.test(name);
     for (const t of texts(svg)) {
       const size = Number(t.getAttribute('font-size'));
       assert.ok(D.pxFor(size, 360, 280) >= 11, name + ' ' + size + ' ' + t.textContent);
@@ -289,8 +292,8 @@ test('the words of a push: no leader of a name crosses them, and they keep off t
     }
     return true;
   };
-  const shut = { view: 'latch', rows: [row({ swing: 'in', marks: { privacy: ['在室', 'Occupied'], force: 'side' } })] };
-  const pulled = { view: 'latch', rows: [row({ swing: 'in', latch: 0.3, marks: { privacy: ['在室', 'Occupied'], force: 'side' } })] };
+  const shut = { view: 'latch', rows: [row({ swing: 'in', marks: { privacy: ['使用中', 'Occupied'], force: 'side' } })] };
+  const pulled = { view: 'latch', rows: [row({ swing: 'in', latch: 0.3, marks: { privacy: ['使用中', 'Occupied'], force: 'side' } })] };
   for (const name of ['toilet T5', '座学10', '座学14', '座学12', 'shut', 'pulled']) {
     for (const lang of ['ja', 'en']) {
       const svg = name === 'shut' || name === 'pulled' ? (() => { const f = fresh(); S.draw(f, Object.assign({ lang, title: name, desc: name, frame: true, names: 'all' }, name === 'shut' ? shut : pulled)); return f; })() : draw(name, lang);
@@ -341,16 +344,16 @@ test('a door that has opened shows where it was shut, in fine dots', () => {
   assert.equal(plain.querySelector('[data-part="door-before"]'), null);
 });
 
-test('marks: the closing arrow, where it hits, the finger, the indicator, the tags', () => {
+test('marks: the closing arrow, where it hits, the indicator, the tags (no finger on the guard pin)', () => {
   const l6 = draw('latch L6');
   const hit = l6.querySelector('[data-part="hit"]');
   assert.equal(hit.getAttribute('data-hit'), 'strike');
   assert.equal(l6.querySelectorAll('[data-part="closing"]').length, 2);
   assert.equal(l6.querySelector('[data-part="tag"] text').textContent, '仮締まり');
   assert.equal(draw('deadbolt D6').querySelector('[data-part="hit"]').getAttribute('data-hit'), 'frame');
-  const l11 = draw('座学11'), finger = l11.querySelector('[data-part="finger"]');
-  assert.ok(finger.querySelector('polygon'));
-  assert.equal(l11.querySelector('[data-part="finger-text"]').textContent, '指で押し込む');
+  // The open door of 座学11 has no arrow at all: nothing holds its guard pin in.
+  const l11 = draw('座学11');
+  assert.equal(l11.querySelectorAll('[data-part="finger"], [data-part="force"], polygon').length, 0);
   const toilet = draw('toilet T5', 'en');
   assert.equal(toilet.querySelector('[data-part="privacy-word"]').textContent, 'Occupied');
   // A long tag is broken into two lines that fit.
@@ -425,12 +428,12 @@ test('the indicator of a privacy lock is a line of its own under the section, no
     assert.ok(num(ind.querySelector('rect'), 'y') >= R.bands.bottom[1] - 0.5, 'under the names below the row');
     assert.equal(svg.querySelector('[data-part="door-group"] [data-part="privacy"]'), null);
     assert.equal(svg.querySelector('[data-part="privacy-head"]').textContent, lang === 'ja' ? '外側の表示：' : 'Indicator outside: ');
-    assert.equal(svg.querySelector('[data-part="privacy-word"]').textContent, lang === 'ja' ? '在室' : 'Occupied');
+    assert.equal(svg.querySelector('[data-part="privacy-word"]').textContent, lang === 'ja' ? '使用中' : 'Occupied');
     const rect = ind.querySelector('rect');
     assert.ok(num(rect, 'x') >= 0 && num(rect, 'x') + num(rect, 'width') <= 360);
   }
   // No indicator: no room is kept for it.
-  assert.ok(S.layout(CASES['座学10']).h < S.layout(Object.assign({}, CASES['座学10'], { rows: [row({ swing: 'in', marks: { force: 'side', privacy: ['在室', 'Occupied'] } })] })).h);
+  assert.ok(S.layout(CASES['座学10']).h < S.layout(Object.assign({}, CASES['座学10'], { rows: [row({ swing: 'in', marks: { force: 'side', privacy: ['使用中', 'Occupied'] } })] })).h);
 });
 
 test('the words of the sides: 室外側 and 室内側, or the words a tab gives (外側 and 内側 in the toilet)', () => {
@@ -452,7 +455,7 @@ test('a door standing open shows whole: its far face and the lock case stay insi
   const open = {
     'latch L5': CASES['latch L5'],
     'latch L6': { view: 'edge', rows: [row({ title: '正しい向き', gap: 1, marks: { closing: true } }), row({ title: '逆向き', mount: 'reversed', gap: 1, marks: { closing: true } })] },
-    'toilet T4': { view: 'latch', rows: [row({ swing: 'in', gap: 0.9, marks: { privacy: ['在室', 'Occupied'], closing: true } })] },
+    'toilet T4': { view: 'latch', rows: [row({ swing: 'in', gap: 0.9, marks: { privacy: ['使用中', 'Occupied'], closing: true } })] },
     'latch L3': { view: 'case', rows: [row({ gap: 0.9, marks: { closing: true } })] }
   };
   for (const [name, opts] of Object.entries(open)) {
@@ -529,7 +532,7 @@ test('the indicator of a privacy lock is one line laid out by the browser, in a 
     assert.equal(line.getAttribute('text-anchor'), 'middle');
     assert.equal(num(line, 'x'), 180);
     assert.deepEqual(line.children.map(t => [t.localName, t.getAttribute('data-part')]), [['tspan', 'privacy-head'], ['tspan', 'privacy-word']]);
-    assert.equal(line.textContent, lang === 'ja' ? '外側の表示：在室' : 'Indicator outside: Occupied');
+    assert.equal(line.textContent, lang === 'ja' ? '外側の表示：使用中' : 'Indicator outside: Occupied');
     // The box is centered and no wider than D.measure would make it.
     const box = svg.querySelector('[data-part="privacy"] rect');
     assert.ok(Math.abs(num(box, 'x') + num(box, 'width') / 2 - 180) < 0.01);
@@ -585,7 +588,7 @@ test('a door that has opened can carry the tag 扉が開いた, in the room it o
   for (const lang of ['ja', 'en']) {
     const words = lang === 'ja' ? '扉が開いた' : 'Door opened';
     const svg = draw('toilet T5', lang, { sides: lang === 'ja' ? { outside: '外側', room: '内側（個室の中）' } : { outside: 'Outside', room: 'Inside (in the cubicle)' },
-      rows: [row({ swing: 'in', gap: 0.55, latch: 0.3, marks: { privacy: ['在室', 'Occupied'], force: 'side', opened: true, openedTag: words } })] });
+      rows: [row({ swing: 'in', gap: 0.55, latch: 0.3, marks: { privacy: ['使用中', 'Occupied'], force: 'side', opened: true, openedTag: words } })] });
     const tag = svg.querySelector('[data-part="opened-tag"]');
     assert.ok(tag, lang);
     // (Two lines in English, so that it ends left of the leader of the bevel.)
@@ -601,7 +604,7 @@ test('a door that has opened can carry the tag 扉が開いた, in the room it o
         assert.ok(!(x > edges[0] && x < edges[2] && y > edges[1] && y < edges[3]), lang + ': the leader of ' + g.getAttribute('data-name'));
       }
     }
-    const L = S.layout({ lang, view: 'latch', frame: true, names: 'all', rows: [row({ swing: 'in', gap: 0.55, marks: { privacy: ['在室', 'Occupied'] } })] });
+    const L = S.layout({ lang, view: 'latch', frame: true, names: 'all', rows: [row({ swing: 'in', gap: 0.55, marks: { privacy: ['使用中', 'Occupied'] } })] });
     const R = L.rows[0];
     // Under the door (which opened toward the room, down) and above the end of the row.
     assert.ok(num(box, 'y') > R.Y(0.55 + 1), lang);
@@ -611,7 +614,7 @@ test('a door that has opened can carry the tag 扉が開いた, in the room it o
     assert.ok(num(box, 'x') >= 0 && num(box, 'x') + num(box, 'width') < num(side, 'x'), lang);
   }
   // Not drawn for a shut door, nor without the words.
-  assert.equal(draw('toilet T5', 'ja', { rows: [row({ swing: 'in', gap: 0, marks: { privacy: ['在室', 'Occupied'], openedTag: '扉が開いた' } })] }).querySelector('[data-part="opened-tag"]'), null);
+  assert.equal(draw('toilet T5', 'ja', { rows: [row({ swing: 'in', gap: 0, marks: { privacy: ['使用中', 'Occupied'], openedTag: '扉が開いた' } })] }).querySelector('[data-part="opened-tag"]'), null);
   assert.equal(draw('toilet T5').querySelector('[data-part="opened-tag"]'), null);
 });
 
@@ -656,7 +659,7 @@ test('the door stop has its own hatching, closer and darker than that of the fra
 
 test('around the latch bolt the closing arrow runs left of the name of the latch bolt (never over its words)', () => {
   for (const lang of ['ja', 'en']) {
-    const svg = draw('toilet T5', lang, { rows: [row({ swing: 'in', gap: 0.9, marks: { privacy: ['在室', 'Occupied'], closing: true } })] });
+    const svg = draw('toilet T5', lang, { rows: [row({ swing: 'in', gap: 0.9, marks: { privacy: ['使用中', 'Occupied'], closing: true } })] });
     const arrow = svg.querySelector('[data-part="closing"]');
     const xs = arrow.getAttribute('points').trim().split(/\s+/).map(p => Number(p.split(',')[0]));
     const name = svg.querySelector('[data-part="latch-label"] text');
@@ -667,38 +670,55 @@ test('around the latch bolt the closing arrow runs left of the name of the latch
   }
 });
 
-test('座学11 and the four cases of 座学12: the names keep one order and one place, and no two leaders cross', () => {
-  // The rows as card 12 asks for them (and the open door of card 11).
+test('座学11 and the four cases of 座学12: the names keep one order (and one place in each kind of figure), and no two leaders cross', () => {
+  // The rows as card 12 asks for them (and the open door of card 11): held
+  // in by the face of the strike, the door is shut in its frame; not held
+  // in, the door is open (no frame).
   const cases = {
-    'pressed-side': row({ swing: 'in', pin: 'pressed', latch: 1, marks: { force: 'side', finger: true, tags: [{ text: '動かない', at: 'latch' }] } }),
-    'pressed-handle': row({ swing: 'in', pin: 'pressed', latch: 0, marks: { link: { from: 'spindle', active: true, move: 'in' }, finger: true, tags: [{ text: '引き込まれる', at: 'latch' }] } }),
-    'free-side': row({ swing: 'in', pin: 'free', latch: 0, pinMoves: true, marks: { force: 'side', tags: [{ text: 'ガードピンといっしょに引き込まれる', at: 'latch' }] } }),
-    'free-handle': row({ swing: 'in', pin: 'free', latch: 0, pinMoves: true, marks: { link: { from: 'spindle', active: true, move: 'in' }, tags: [{ text: 'ガードピンといっしょに引き込まれる', at: 'latch' }] } }),
-    'card 11': row({ swing: 'in', pin: 'pressed', marks: { force: 'finger' } })
+    'pressed-side': [true, row({ swing: 'in', pin: 'pressed', latch: 1, marks: { force: 'side', tags: [{ text: '動かない', at: 'latch' }] } })],
+    'pressed-handle': [true, row({ swing: 'in', pin: 'pressed', latch: 0, marks: { link: { from: 'spindle', active: true, move: 'in' }, tags: [{ text: '引き込まれる', at: 'latch' }] } })],
+    'free-side': [false, row({ swing: 'in', pin: 'free', latch: 0, pinMoves: true, marks: { force: 'side', tags: [{ text: 'ガードピンといっしょに引き込まれる', at: 'latch' }] } })],
+    'free-handle': [false, row({ swing: 'in', pin: 'free', latch: 0, pinMoves: true, marks: { link: { from: 'spindle', active: true, move: 'in' }, tags: [{ text: 'ガードピンといっしょに引き込まれる', at: 'latch' }] } })],
+    'card 11': [false, row({ swing: 'in', pin: 'free' })]
   };
   // Two segments cross when each one's ends lie on both sides of the other.
   const side = (p, q, r) => Math.sign((q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]));
   const cross = (a, b) => side(a[0], a[1], b[0]) * side(a[0], a[1], b[1]) < 0 && side(b[0], b[1], a[0]) * side(b[0], b[1], a[1]) < 0;
   for (const lang of ['ja', 'en']) {
-    const places = [];
-    for (const [name, r] of Object.entries(cases)) {
-      const svg = fresh();
-      S.draw(svg, { lang, view: 'case', frame: false, travel: 0, names: 'all', title: name, desc: name, rows: [r] });
+    const places = { open: [], shut: [] };
+    for (const [name, [frame, r]] of Object.entries(cases)) {
+      const svg = fresh(), opts = { lang, view: 'case', frame, travel: 0, names: 'all', title: name, desc: name, rows: [r] };
+      S.draw(svg, opts);
+      const R = S.layout(opts).rows[0];
       const labels = svg.querySelectorAll('[data-part$="-label"]').map(g => {
         const t = g.querySelector('text'), l = g.querySelectorAll('line')[1];
         return { part: g.getAttribute('data-name'), x: num(t, 'x'), y: num(t, 'y'), leader: [[num(l, 'x1'), num(l, 'y1')], [num(l, 'x2'), num(l, 'y2')]] };
       });
-      const top = labels.filter(l => l.part !== 'pin').sort((a, b) => a.x - b.x);
-      assert.deepEqual(top.map(l => l.part), ['latch', 'faceplate', 'bevel'], lang + ' ' + name);
-      places.push(labels.map(l => l.part + ' ' + l.x + ' ' + l.y).sort().join(', '));
+      const at = part => labels.find(l => l.part === part);
+      // From left to right: the latch bolt, the faceplate, the bevel. The
+      // latch bolt and the faceplate stand over the row (on the outside),
+      // the guard pin under it (the room side). The bevel of a shut door is
+      // named inside the strike box, and not at all once the bolt is pulled
+      // in behind the faceplate; the strike of a shut door, under the row
+      // right of the guard pin.
+      const order = labels.filter(l => ['latch', 'faceplate', 'bevel'].includes(l.part)).sort((a, b) => a.x - b.x).map(l => l.part);
+      assert.deepEqual(order, name === 'pressed-handle' ? ['latch', 'faceplate'] : ['latch', 'faceplate', 'bevel'], lang + ' ' + name);
+      assert.ok(at('latch').y < R.box[0] && at('faceplate').y < R.box[0] && at('pin').y > R.box[1], lang + ' ' + name);
+      assert.deepEqual(labels.map(l => l.part).sort(), (frame ? ['faceplate', 'latch', 'pin', 'strike'].concat(name === 'pressed-side' ? ['bevel'] : []) : ['bevel', 'faceplate', 'latch', 'pin']).sort(), lang + ' ' + name);
+      if (frame) {
+        assert.ok(at('bevel') === undefined || (at('bevel').y > R.box[0] && at('bevel').y < R.box[1]), lang + ' ' + name);
+        assert.ok(at('strike').x > at('pin').x && at('strike').y > R.box[1], lang + ' ' + name);
+      } else assert.ok(at('bevel').y < R.box[0], lang + ' ' + name);
+      // The same places in each kind of figure (the bevel of a shut door aside).
+      places[frame ? 'shut' : 'open'].push(labels.filter(l => !(frame && l.part === 'bevel')).map(l => l.part + ' ' + l.x + ' ' + l.y).sort().join(', '));
       for (let i = 0; i < labels.length; i += 1) {
         for (let j = i + 1; j < labels.length; j += 1) {
           assert.ok(!cross(labels[i].leader, labels[j].leader), lang + ' ' + name + ': ' + labels[i].part + ' / ' + labels[j].part);
         }
       }
     }
-    // The same names at the same places in all five figures.
-    assert.equal(new Set(places).size, 1, lang + ': ' + places.join(' | '));
+    assert.equal(new Set(places.open).size, 1, lang + ': ' + places.open.join(' | '));
+    assert.equal(new Set(places.shut).size, 1, lang + ': ' + places.shut.join(' | '));
   }
 });
 
@@ -738,7 +758,7 @@ test('M6 (and 座学02): the latch bolt is named inside the lock case, the door 
 // ---- The deadbolt held in the strike, and the
 // larger ring where the flat side of a backward latch bolt meets the lip.
 
-test('marks.held: a circle with a white edge round the deadbolt at the strike plate, and ここで止まる on a white card beside it, its leader ending on the circle', () => {
+test('marks.held: a circle with a white edge round the deadbolt at the strike plate, and ここで止まったまま on a white card beside it, its leader ending on the circle', () => {
   const win = load(['core.js', 'draw.js', 'ui.js', 'solid.js', 'section.js']);
   const S = win.LatchSection;
   for (const lang of ['ja', 'en']) {
@@ -755,7 +775,19 @@ test('marks.held: a circle with a white edge round the deadbolt at the strike pl
     const edge = groups[0].querySelectorAll('circle').find(c => c.getAttribute('stroke') === '#ffffff');
     assert.ok(edge && Number(edge.getAttribute('r')) === r);
     const label = groups[0].querySelector('[data-part="held-label"]');
-    assert.equal(label.querySelector('text').textContent, lang === 'ja' ? 'ここで止まる' : 'Stops here');
+    // One text: in Japanese on two lines (ここで, then 止まったまま in a tspan
+    // under it, as wide as the room right of the strike box is not), in
+    // English on one.
+    const texts = label.querySelectorAll('text');
+    assert.equal(texts.length, 1);
+    assert.equal(texts[0].textContent, lang === 'ja' ? 'ここで止まったまま' : 'Still held here');
+    const second = texts[0].querySelectorAll('tspan');
+    assert.equal(second.length, lang === 'ja' ? 1 : 0);
+    if (lang === 'ja') {
+      assert.equal(second[0].textContent, '止まったまま');
+      assert.equal(second[0].getAttribute('x'), texts[0].getAttribute('x'));
+      assert.ok(Number(second[0].getAttribute('dy')) >= 15, second[0].getAttribute('dy'));
+    }
     // The leader ends on the circle, without a dot of its own.
     const line = label.querySelectorAll('line')[1];
     assert.ok(Math.abs(Math.hypot(Number(line.getAttribute('x2')) - cx, Number(line.getAttribute('y2')) - cy) - r) < 0.01);
@@ -765,7 +797,12 @@ test('marks.held: a circle with a white edge round the deadbolt at the strike pl
     const box = svg.querySelectorAll('[data-part="strike-box"] path')[0];
     const boxRight = Math.max(...box.getAttribute('d').match(/-?[\d.]+/g).map(Number).filter((v, i) => i % 2 === 0));
     assert.ok(tx > boxRight, lang + ' ' + tx + ' ' + boxRight);
-    assert.ok(groups[0].querySelector('[data-part="held-card"]'));
+    // The white card holds every line, inside the figure; the leader meets
+    // the circle at the height of the bolt (between the two lines).
+    const card = groups[0].querySelector('[data-part="held-card"]');
+    assert.ok(Number(card.getAttribute('x')) + Number(card.getAttribute('width')) <= 360 - 2);
+    assert.ok(Number(card.getAttribute('height')) >= (lang === 'ja' ? 33 : 15), card.getAttribute('height'));
+    assert.ok(Math.abs(Number(line.getAttribute('y2')) - cy) < 0.01);
   }
 });
 
@@ -782,7 +819,7 @@ test('marks.hit strike: the ring where the flat side meets the lip is larger (16
 
 // ---- Where the frame closes the bolts in.
 
-test('cards 3-6 of 「ラッチボルト」, 座学05, 10 and 14 and the toilet door, at rest: no leader of a name runs over the strike, the lip, the door stop or the hatching of the frame, or crosses another leader', () => {
+test('cards 3-6 of 「ラッチボルト」, 座学05, 10, 12 and 14 and the toilet door, at rest: no leader of a name runs over the strike, the lip, the door stop or the hatching of the frame, or crosses another leader', () => {
   const { boot } = require('./harness.cjs');
   const side = (p, q, r) => Math.sign((q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]));
   const cross = (a, b) => side(a[0], a[1], b[0]) * side(a[0], a[1], b[1]) < 0 && side(b[0], b[1], a[0]) * side(b[0], b[1], a[1]) < 0;
@@ -797,8 +834,9 @@ test('cards 3-6 of 「ラッチボルト」, 座学05, 10 and 14 and the toilet 
     // The figures round the latch bolt of an inswing door: the bevel named
     // from the room by the gap (座学10, the toilet door at rest) or inside the
     // strike box (座学14, with the guard pin in the gap), and the strike right
-    // of the lip.
-    'learn-10-push': ['theory-10'], 'learn-14-fit': ['theory-14'], 'learn-14-large': ['theory-14'], 'learn-14-offset': ['theory-14'],
+    // of the lip. (The other two figures of 座学14 name no part.) The shut
+    // doors of 座学12, where the face of the strike holds the guard pin in.
+    'learn-10-push': ['theory-10'], 'learn-14-fit': ['theory-14'], 'learn-12-pressed-side': ['theory-12'], 'learn-12-pressed-handle': ['theory-12'],
     'toilet-privacy-fig': ['toilet-privacy-start'], 'toilet-push-fig': ['toilet-push-start'], 'toilet-ways-fig': ['toilet-ways-start'] };
   for (const lang of ['ja', 'en']) {
     for (const [id, scenes] of Object.entries(SCENES)) {

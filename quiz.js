@@ -111,16 +111,17 @@
         'Once the privacy lock of this tool (the kind that stops the handle outside from moving) is set, operating the handle from outside does not pull the latch bolt in. To open the door from outside, use the emergency release. Some privacy locks throw a small deadbolt with the thumbturn instead.'],
       hints: [['座学09の、要点の下の2つ目の段落を読みましょう。', 'Read the second paragraph under the key point of card 09.'],
         ['このツールの表示錠（外側のハンドルを動かなくする型）は、外からハンドルでラッチボルトを引き込めないようにします。', 'The privacy lock of this tool (the kind that stops the handle outside from moving) keeps the handle outside from pulling the latch bolt in.']] },
-    { q: ['「在室」の扉が|横から押されて|開いたとき、|表示は|どうなる？', 'When a door showing Occupied opens because of a push from the side, what does the indicator show?'],
-      choices: [['「在室」のまま', 'Still Occupied'], ['「空き」に変わる', 'It changes to Vacant'], ['表示が消える', 'It goes blank']], correct: 0, card: '10', tryIt: ['two-ways-push', 'toilet', 6],
-      why: ['横から押すと、表示錠は外れないまま、ラッチボルトだけが押し戻されます。表示は「在室」のままです。',
+    { q: ['「使用中」の扉が|横から押されて|開いたとき、|表示は|どうなる？', 'When a door showing Occupied opens because of a push from the side, what does the indicator show?'],
+      choices: [['「使用中」のまま', 'Still Occupied'], ['「空き」に変わる', 'It changes to Vacant'], ['表示が消える', 'It goes blank']], correct: 0, card: '10', tryIt: ['two-ways-push', 'toilet', 6],
+      why: ['横から押すと、表示錠は外れないまま、ラッチボルトだけが押し戻されます。表示は「使用中」のままです。',
         'A push from the side moves back only the latch bolt and leaves the privacy lock on. The indicator still shows Occupied.'],
       hints: [['座学10で、非常解錠で開けた場合と、横から押された場合の違いを読みましょう。', 'On card 10, read how opening with the emergency release differs from a push from the side.'],
         ['非常解錠は表示錠も外しますが、横から押されたときは、表示錠に何も起きません。', 'The emergency release takes off the privacy lock as well, but a push from the side does not touch it.']] },
     { q: ['デッドラッチで、|ラッチボルトが|動かないのは|どの組み合わせ？', 'On a deadlatch, in which case does the latch bolt stay put?'],
-      // In the words of the tags of card 12 (押し込んだまま, 触らない).
-      choices: [['ガードピンに|触らないまま|（出たまま）で、|横から|押されたとき', 'The guard pin is left alone (out), and the bolt is pushed from the side'], ['ガードピンを|押し込んだままで、|横から|押されたとき', 'The guard pin is held in, and the bolt is pushed from the side'], ['ガードピンを|押し込んだままで、|ハンドルを|操作したとき', 'The guard pin is held in, and the handle is operated']], correct: 1, card: '12',
-      why: ['ガードピンが受座の面で押し込まれていると、横から押してもラッチボルトは動きません。ハンドルを操作すれば、いつでも引き込まれます。',
+      // In the words of the titles of the figures of card 12 (受座の面で押さ
+      // れている: the door shut; 押されていない: the door open).
+      choices: [['ガードピンが|押されていない|状態|（出たまま）で、|横から|押されたとき', 'The guard pin is not held in (it is out), and the bolt is pushed from the side'], ['ガードピンが|受座の面で|押されていて、|横から|押されたとき', 'The guard pin is held in by the strike, and the bolt is pushed from the side'], ['ガードピンが|受座の面で|押されていて、|ハンドルを|操作したとき', 'The guard pin is held in by the strike, and the handle is operated']], correct: 1, card: '12',
+      why: ['ガードピンが受座の面で押されていると、横から押してもラッチボルトは動きません。ハンドルを操作すれば、いつでも引き込まれます。',
         'While the face of the strike holds the guard pin in, a push from the side does not move the latch bolt. The handle still pulls it in at any time.'],
       hints: [['座学12の4つの図の札を見比べましょう。', 'Compare the tags on the four drawings on card 12.'],
         ['4通りのうち、ラッチボルトが動かないのは1つだけで、ハンドルを操作したときはいつでも引き込まれます。', 'The latch bolt stays put in only one of the four cases, and the handle always pulls it in.']] },

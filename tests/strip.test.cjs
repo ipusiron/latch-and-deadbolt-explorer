@@ -437,6 +437,56 @@ test('F8: the key, its arrows and the tag stay clear of the lever handle outside
   }
 });
 
+// ---- The key that throws the deadbolt (「デッドボルト」 card 3).
+
+test('F8: a key that fits can turn the other way (keyTurn below 0: counterclockwise as seen from the outside, the way that throws the deadbolt), with the plug; its curved arrow goes the way it turns now (keyDir, keyTurning), right of the head as the clockwise one is, clear of the cylinder; drawn out (keyOut), it has no straight arrow', () => {
+  const draw = opts => strip(Object.assign({ active: ['cylinder'], key: 'correct' }, opts));
+  const deg = s => Number(/rotate\((-?[\d.]+)/.exec(s)[1]);
+  const arcOf = svg => {
+    const g = svg.querySelector('[data-part="key-turn-arrow"]');
+    if (!g) return null;
+    const d = g.querySelector('path').getAttribute('d'), m = /M (-?[\d.]+) (-?[\d.]+) A [\d.]+ [\d.]+ 0 (\d) (\d) (-?[\d.]+) (-?[\d.]+)/.exec(d);
+    const tip = g.querySelector('polygon').getAttribute('points').split(' ').map(p => p.split(',').map(Number));
+    return { sweep: Number(m[4]), points: [[Number(m[1]), Number(m[2])], [Number(m[5]), Number(m[6])]].concat(tip), opacity: g.getAttribute('opacity') };
+  };
+  const headOf = svg => {
+    const h = svg.querySelector('[data-part="key-head"]');
+    return [Number(h.getAttribute('cx')), Number(h.getAttribute('cy'))];
+  };
+  const C = ST.cyl;
+  // Thrown: a quarter turn counterclockwise, the plug and the keyway with it.
+  const thrown = draw({ keyIn: 1, keyTurn: -1 });
+  assert.equal(deg(thrown.querySelector('[data-part="plug"]').getAttribute('transform')), -90);
+  assert.equal(Number(thrown.querySelector('[data-part="key"]').getAttribute('data-turn')), -90);
+  const ccw = arcOf(thrown), [hx, hy] = headOf(thrown);
+  assert.equal(ccw.sweep, 0);
+  assert.equal(ccw.opacity, null);
+  // Right of the head and below its middle; the clockwise arc right of it and above.
+  assert.ok(ccw.points.every(p => p[0] >= hx - 3 && p[1] >= hy - 3), JSON.stringify(ccw.points));
+  assert.ok(ccw.points.every(p => Math.hypot(p[0] - C.x, p[1] - C.y) > C.r + 4), 'clear of the rose of the cylinder');
+  assert.ok(ccw.points.every(p => p[0] < ST.split - 4 && p[1] < ST.h - 4), 'inside its half');
+  // The upright head before the turn, in fine dots, as after a turn clockwise.
+  assert.equal(Boolean(thrown.querySelector('[data-part="key-before"]')), true);
+  const opened = draw({ keyIn: 1, keyTurn: 1 }), cw = arcOf(opened), [cx, cy] = headOf(opened);
+  assert.equal(cw.sweep, 1);
+  assert.ok(cw.points.every(p => p[0] >= cx - 3 && p[1] <= cy + 3), JSON.stringify(cw.points));
+  // Half way, by default the way of keyTurn; keyDir and keyTurning say the turn going now.
+  assert.equal(arcOf(draw({ keyIn: 1, keyTurn: -0.5 })).sweep, 0);
+  const back = arcOf(draw({ keyIn: 1, keyTurn: -0.5, keyDir: 1, keyTurning: 0.05 }));
+  assert.equal(back.sweep, 1);
+  assert.ok(Number(back.opacity) > 0 && Number(back.opacity) < 1, String(back.opacity));
+  assert.equal(arcOf(draw({ keyIn: 1, keyTurn: -1, keyDir: 1, keyTurning: 0 })), null);
+  assert.equal(Boolean(draw({ keyIn: 1, keyTurn: -0.5 }).querySelector('[data-part="key-before"]')), false);
+  // Going in, the straight arrow; coming out, none.
+  assert.equal(Boolean(draw({ keyIn: 0.3 }).querySelector('[data-part="key-in-arrow"]')), true);
+  assert.equal(Boolean(draw({ keyIn: 0.3, keyOut: true }).querySelector('[data-part="key-in-arrow"]')), false);
+  assert.equal(arcOf(draw({ keyIn: 0.3, keyOut: true })), null);
+  // Card 5 draws as before (no keyDir, no keyTurning).
+  const five = draw({ keyIn: 1, keyTurn: 0.5 });
+  assert.equal(arcOf(five).sweep, 1);
+  assert.equal(deg(five.querySelector('[data-part="plug"]').getAttribute('transform')), 45);
+});
+
 test('F8: the same state draws the same strip; an unknown key is refused', () => {
   const o = { lang: 'en', key: 'correct', keyIn: 1, keyTurn: 0.4, active: ['cylinder'] };
   assert.equal(serialize(strip(o)).replace(/strip-test-\d+/g, 'id'), serialize(strip(o)).replace(/strip-test-\d+/g, 'id'));

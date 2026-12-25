@@ -40,7 +40,7 @@ const SPEC = {
       'レバーハンドルを操作すると、錠箱の中の仕組みがラッチボルトを引き込みます。鍵は要りません。',
       '斜面は、扉が閉まるときに進む側に向けて付けます。上に内開き、下に外開きの扉を並べました。',
       '上は正しい向き、下はラッチボルトを逆向きに付けた外開きの扉です。逆向きの扉は閉まるでしょうか。'],
-    buttons: ['扉を閉める', 'レバーハンドルを操作する', '2枚の扉を閉める', '2枚の扉を閉める'],
+    buttons: ['扉を閉める', 'レバーハンドルを操作して扉を開ける', '2枚の扉を閉める', '2枚の扉を閉める'],
     during: '斜面が受座の舌に当たり、ラッチボルトが扉の中へ押し込まれています。',
     closed: '穴の位置でラッチボルトがバネの力で飛び出し、受座の穴に入りました。',
     opened: 'ラッチボルトが扉の中に引き込まれて扉が開き、レバーハンドルを離すと、ラッチボルトはバネでまた出ました。',
@@ -53,12 +53,14 @@ const SPEC = {
   },
   deadbolt: {
     guide: '鍵やサムターンで出し入れするデッドボルトの形を立体の図で見たあと、サムターン・合う鍵・レバーハンドルで何が動くかを試します。',
-    titles: ['サムターンで本締まりにする', '本締まりの扉でレバーハンドルを操作する', '鍵とサムターンで外す', 'デッドボルトを出したまま閉める'],
+    titles: ['サムターンか鍵で本締まりにする', '本締まりの扉でレバーハンドルを操作する', '鍵とサムターンで外す', 'デッドボルトを出したまま閉める'],
     leads: ['この図の錠のデッドボルトは、室内側のサムターンか室外側の鍵を回したときだけ出入りし、バネでひとりでに出ることはありません（扉を閉めると自動で出る錠は座学18）。デッドボルトが受座（うけざ）に入った状態を本締まり（ほんじまり）と呼びます。',
       'この図の錠では、デッドボルトはレバーハンドルとつながっていません。本締まりの扉で、レバーハンドルを操作します。',
       '本締まりを外すとき、室外側からは鍵、室内側からはサムターンを使います。開け方を選びます。',
       '扉が開いたままサムターンを回すと、デッドボルトは出たままになります。出たままのデッドボルトは、閉めるとどこに当たるでしょうか。'],
     thumbturn: 'デッドボルトが出て受座の穴に入り、本締まりになりました。',
+    // Card 3 with the key from the outside (the words of card 5, the other way).
+    keyed: 'シリンダーの中の筒（内筒）が回り、錠箱の中の仕組みを通ってデッドボルトが押し出されて受座の穴に入り、室内側のサムターンもいっしょに回りました（施錠）。',
     // The latch bolt goes in and, let go, comes out again: the sentence
     // reads with the moving figure and with its end.
     handle: 'ラッチボルトは引き込まれても（レバーハンドルを離すとまた出ます）、デッドボルトが受座に入ったままなので、扉は開きません。',
@@ -128,7 +130,9 @@ test('one control per card, and the frame of the figures (strip on top where the
   }
   assert.equal(page.need('deadbolt-keys-choose').querySelectorAll('button').length, 3);
   assert.deepEqual(page.need('deadbolt-keys-choose').querySelectorAll('button').map(b => b.textContent), SPEC.deadbolt.keys);
-  assert.deepEqual(['close', 'handle', 'swing', 'reversed'].map(k => page.text('latch-' + k + '-go')), SPEC.latch.buttons);
+  // (Card 4 holds both its words, the ones not used now hidden: the words shown.)
+  const said = id => { const now = page.need(id).querySelector('.word-sets>span:not([aria-hidden])'); return now === null ? page.text(id) : now.textContent; };
+  assert.deepEqual(['close', 'handle', 'swing', 'reversed'].map(k => said('latch-' + k + '-go')), SPEC.latch.buttons);
 });
 
 test('under each frame with the strip: one line says the section below is seen from above, the outside up (the strip is seen from the front)', () => {
@@ -165,7 +169,7 @@ test('the texts of the results are the sentences of the specification, one sente
   const pairs = [
     [L.close.during, SPEC.latch.during], [L.close.done, SPEC.latch.closed], [L.handle.done, SPEC.latch.opened],
     [L.swing.done, SPEC.latch.swing], [L.reversed.done, SPEC.latch.reversed],
-    [B.thumbturn.done, SPEC.deadbolt.thumbturn], [B.handle.done, SPEC.deadbolt.handle], [B.keys.correct.done, SPEC.deadbolt.correct],
+    [B.thumbturn.turn.done, SPEC.deadbolt.thumbturn], [B.thumbturn.key.done, SPEC.deadbolt.keyed], [B.handle.done, SPEC.deadbolt.handle], [B.keys.correct.done, SPEC.deadbolt.correct],
     [B.keys.wrong.done, SPEC.deadbolt.wrong], [B.keys.thumbturn.done, SPEC.deadbolt.inside], [B.thrown.done, SPEC.deadbolt.thrown],
     [B.keys.explain, SPEC.deadbolt.explain], [B.keys.pro, SPEC.deadbolt.pro], [B.keys.con, SPEC.deadbolt.con]
   ];
@@ -180,8 +184,8 @@ test('the texts of the results are the sentences of the specification, one sente
   assert.equal(plain(L.handle.note[0]), SPEC.latch.handleNote);
   assert.deepEqual([L.tags.open[0], L.tags.latched[0], B.tags.deadbolted[0], B.tags.still[0]], [SPEC.tags.open, SPEC.tags.latched, SPEC.tags.deadbolted, SPEC.tags.still]);
   assert.deepEqual(copy(B.states.notes.map(p => p[0])), SPEC.deadbolt.notes);
-  assert.deepEqual([L.close.button[0], L.handle.button[0], B.thumbturn.button[0], B.handle.button[0], B.thrown.button[0]],
-    ['扉を閉める', 'レバーハンドルを操作する', 'サムターンを回す', 'レバーハンドルを操作する', '扉を閉める']);
+  assert.deepEqual([L.close.button[0], plain(L.handle.button[0]), plain(B.thumbturn.turn.button[0]), plain(B.thumbturn.key.button[0]), B.handle.button[0], B.thrown.button[0]],
+    ['扉を閉める', 'レバーハンドルを操作して扉を開ける', '室内側からサムターンを回す', '室外側から合う鍵を回す', 'レバーハンドルを操作する', '扉を閉める']);
   assert.equal(L.handle.release[0], 'レバーハンドルを離すと、バネで出る');
   assert.equal(B.keys.noTurn[0], '回らない');
   // 座学16 is a link to the lesson card (it never breaks inside).
@@ -205,7 +209,8 @@ test('the result boxes hold every text and tag they can show, so their height ne
   // The words shown while a card moves from before the press (with the tag of that start) are held too.
   const MOVING = '動いています。止まると、ここに結果が出ます。';
   assert.equal(sized('latch-close-result'), SPEC.idle + SPEC.tags.open + SPEC.latch.during + SPEC.tags.open + SPEC.latch.closed + SPEC.tags.latched + MOVING + SPEC.tags.open);
-  assert.equal(sized('latch-handle-result'), SPEC.idle + SPEC.tags.latched + SPEC.latch.opened + SPEC.tags.open + MOVING + SPEC.tags.latched);
+  // Card 4 closes the door again as card 3 does (its words on the way and at the end).
+  assert.equal(sized('latch-handle-result'), SPEC.idle + SPEC.tags.latched + SPEC.latch.opened + SPEC.tags.open + SPEC.latch.during + SPEC.tags.open + SPEC.latch.closed + SPEC.tags.latched + MOVING + SPEC.tags.latched);
   assert.equal(sized('latch-swing-result'), SPEC.idle + SPEC.latch.swing + MOVING);
   assert.equal(sized('latch-reversed-result'), SPEC.idle + SPEC.latch.reversed + MOVING);
   assert.equal(sized('deadbolt-keys-result'), SPEC.idle + SPEC.tags.deadbolted + SPEC.deadbolt.correct + SPEC.tags.latched + SPEC.deadbolt.wrong + SPEC.tags.still + SPEC.deadbolt.inside + SPEC.tags.latched + MOVING + SPEC.tags.deadbolted);
@@ -218,11 +223,12 @@ test('reduced motion: every card shows its end at once, with no picture in betwe
   const { page, rec } = open({});
   const cases = [
     ['latch-close', SPEC.latch.closed, SPEC.tags.latched, SPEC.tags.open, o => o.rows[0].gap === 0 && o.rows[0].latch === 1],
-    ['latch-handle', SPEC.latch.opened, SPEC.tags.open, SPEC.tags.latched, o => o.rows[0].gap > 0.8 && o.rows[0].latch === 1],
+    // (Card 4 of 「ラッチボルト」 closes the door it opened in place of
+    // 最初に戻す: tests/latch-hook-reverse.test.cjs.)
     ['latch-swing', SPEC.latch.swing, '', '', o => o.rows.every(r => r.gap === 0 && r.latch === 1)],
     ['latch-reversed', SPEC.latch.reversed, '', '', o => o.rows[0].gap === 0 && o.rows[1].gap > 0.5 && o.rows[1].marks.hit === 'strike'],
-    ['deadbolt-thumbturn', SPEC.deadbolt.thumbturn, SPEC.tags.deadbolted, SPEC.tags.latched, o => o.rows[1].deadbolt === 1],
-    ['deadbolt-handle', SPEC.deadbolt.handle, SPEC.tags.still, SPEC.tags.deadbolted, o => o.rows[0].latch === 1 && o.rows[1].deadbolt === 1],
+    // (Cards 3 and 4 of 「デッドボルト」 have no 最初に戻す: card 3 turns the
+    // deadbolt back, card 4 starts again: tests/deadbolt-turn-back.test.cjs.)
     ['deadbolt-thrown', SPEC.deadbolt.thrown, SPEC.tags.open, SPEC.tags.open, o => o.rows[1].marks.hit === 'frame']
   ];
   for (const [base, text, tag, startTag, check] of cases) {
@@ -389,7 +395,7 @@ test('cards 5 and 6 (latch): while the doors move, the names stay where they wer
 test('card 3 (deadbolt): the thumbturn turns, the link to the deadbolt thickens, and the deadbolt goes into the strike', () => {
   const { page, rec } = open({ reduce: false, hash: '#deadbolt' });
   const mark = rec.calls.length;
-  page.click('deadbolt-thumbturn-go');
+  page.click('deadbolt-thumbturn-turn');
   page.settle();
   const rows = rec.since(mark, 'deadbolt-thumbturn-section');
   const strips = rec.since(mark, 'deadbolt-thumbturn-strip');
@@ -649,13 +655,14 @@ test('the fold with F7 marks the state of the card moved last; the scene lock-st
   const { page } = open({ hash: '#deadbolt' });
   const marked = () => page.need('deadbolt-states-figure').querySelectorAll('[data-current="true"]').map(n => n.getAttribute('data-state'));
   assert.deepEqual(marked(), []);
-  page.click('deadbolt-thumbturn-go');
+  page.click('deadbolt-thumbturn-turn');
   assert.deepEqual(marked(), ['deadbolted']);
   page.click('deadbolt-keys-correct');
   assert.deepEqual(marked(), ['latched']);
   page.click('deadbolt-thrown-go');
   assert.deepEqual(marked(), ['open']);
-  page.click('deadbolt-thumbturn-go');
+  // Card 3 turned back: latched again.
+  page.click('deadbolt-thumbturn-key');
   assert.deepEqual(marked(), ['latched']);
   assert.match(page.need('deadbolt-states-figure').querySelector('desc').textContent, /いまの状態は仮締まり（アンロック状態）です。$/);
   page.hash('#lock-states');
@@ -672,21 +679,27 @@ test('the scenes of both tabs open their tab and card in the state they name; th
   const own = {
     // The first states (the links of the round numbers): as the page opens.
     'latch-close-start': ['card-latch-close', 'latch-close', SPEC.idle, SPEC.tags.open, '扉を閉める'],
-    'latch-handle-start': ['card-latch-handle', 'latch-handle', SPEC.idle, SPEC.tags.latched, 'レバーハンドルを操作する'],
+    // (Card 4 holds both its words in its button: tests/latch-hook-reverse.test.cjs.)
+    'latch-handle-start': ['card-latch-handle', 'latch-handle', SPEC.idle, SPEC.tags.latched, null],
     'latch-swing-start': ['card-latch-swing', 'latch-swing', SPEC.idle, '', '2枚の扉を閉める'],
     'latch-reversed-start': ['card-latch-reversed', 'latch-reversed', SPEC.idle, '', '2枚の扉を閉める'],
-    'deadbolt-thumbturn-start': ['card-deadbolt-thumbturn', 'deadbolt-thumbturn', SPEC.idle, SPEC.tags.latched, 'サムターンを回す'],
+    // (Card 3 has a set of two buttons: tests/deadbolt-turn-back.test.cjs.)
+    'deadbolt-thumbturn-start': ['card-deadbolt-thumbturn', 'deadbolt-thumbturn', SPEC.idle, SPEC.tags.latched, null],
     'deadbolt-handle-start': ['card-deadbolt-handle', 'deadbolt-handle', SPEC.idle, SPEC.tags.deadbolted, 'レバーハンドルを操作する'],
     'deadbolt-keys-start': ['card-deadbolt-keys', 'deadbolt-keys', SPEC.idle, SPEC.tags.deadbolted, null],
     'deadbolt-thrown-start': ['card-deadbolt-thrown', 'deadbolt-thrown', SPEC.idle, SPEC.tags.open, '扉を閉める'],
     // Stopped on the way, the door is not shut yet: the tag of the start stays.
     'latch-closing': ['card-latch-close', 'latch-close', SPEC.latch.during, SPEC.tags.open, '扉を閉める'],
     'latch-closed': ['card-latch-close', 'latch-close', SPEC.latch.closed, SPEC.tags.latched, '最初に戻す'],
-    'handle-open': ['card-latch-handle', 'latch-handle', SPEC.latch.opened, SPEC.tags.open, '最初に戻す'],
+    // The door the lever handle opened: its button closes it again (扉を閉める,
+    // tests/latch-hook-reverse.test.cjs).
+    'handle-open': ['card-latch-handle', 'latch-handle', SPEC.latch.opened, SPEC.tags.open, null],
     'swing-compare': ['card-latch-swing', 'latch-swing', SPEC.latch.swing, '', '最初に戻す'],
     'latch-reversed': ['card-latch-reversed', 'latch-reversed', SPEC.latch.reversed, '', '最初に戻す'],
-    'thumbturn-deadbolted': ['card-deadbolt-thumbturn', 'deadbolt-thumbturn', SPEC.deadbolt.thumbturn, SPEC.tags.deadbolted, '最初に戻す'],
-    'deadbolted-handle': ['card-deadbolt-handle', 'deadbolt-handle', SPEC.deadbolt.handle, SPEC.tags.still, '最初に戻す'],
+    'thumbturn-deadbolted': ['card-deadbolt-thumbturn', 'deadbolt-thumbturn', SPEC.deadbolt.thumbturn, SPEC.tags.deadbolted, null],
+    'key-deadbolted': ['card-deadbolt-thumbturn', 'deadbolt-thumbturn', SPEC.deadbolt.keyed, SPEC.tags.deadbolted, null],
+    // The lever handle goes back by itself: the button keeps its words.
+    'deadbolted-handle': ['card-deadbolt-handle', 'deadbolt-handle', SPEC.deadbolt.handle, SPEC.tags.still, 'レバーハンドルを操作する'],
     'key-correct': ['card-deadbolt-keys', 'deadbolt-keys', SPEC.deadbolt.correct, SPEC.tags.latched, null],
     'key-wrong': ['card-deadbolt-keys', 'deadbolt-keys', SPEC.deadbolt.wrong, SPEC.tags.still, null],
     'thumbturn-inside': ['card-deadbolt-keys', 'deadbolt-keys', SPEC.deadbolt.inside, SPEC.tags.latched, null],
@@ -808,7 +821,7 @@ test('the words on these tabs and in what they ask the figures to draw', () => {
   // only off the screen.
   const model = '模' + '型';
   const banned = ['効く', '走る', '照合', '突き合わせ', '断定', '構図', '落とし穴', '潰す', 'おすすめ', model, 'ハンドルを回', 'ハンドルが回', 'ばね',
-    '境目', '丁番', '目の印', '三角', '受け座', '戸当り', 'ひねる', '下げる', '正規', '不正', '使用中', 'ドア',
+    '境目', '丁番', '目の印', '三角', '受け座', '戸当り', 'ひねる', '下げる', '正規', '不正', '在室', 'ドア',
     '赤', '青', '緑', '橙', 'オレンジ', '金色', '黄色', '紫', '真鍮'];
   for (const [ja, en] of all) {
     const j = plain(ja);
@@ -854,7 +867,8 @@ test('the folds: the lines of the 3D view (from solid.js) first, then those of t
       // the privacy lock does), with a link to 座学11; and the key of the
       // strip, drawn at a slant, and what it leaves out.
       const latchOnly = '「トイレのドア」タブの表示錠のように、室外側のハンドルを動かなくして、ラッチボルトだけで施錠する錠もある（守りの話は座学11〜15）';
-      const slant = '操作部の図では、差し込む向きがわかるように鍵だけを左上から見た斜めの形で描き（鍵は扉の面に垂直に差し込む）、鍵を縦に戻して抜く所は描いていない';
+      // (Card 3 turns its key back with the deadbolt and draws it out.)
+      const slant = '操作部の図では、差し込む向きがわかるように鍵だけを左上から見た斜めの形で描き（鍵は扉の面に垂直に差し込む）、回した鍵だけを縦に戻す所（デッドボルトは動かさない）は描いていない';
       assert.equal(simple.includes(latchOnly), tab === 'deadbolt', tab);
       assert.equal(simple.includes(slant), tab === 'deadbolt', tab);
       if (tab === 'deadbolt') {
@@ -887,7 +901,7 @@ test('cards 5 and 6 of the Latch bolt tab: the figures say what they show before
 
 // ---- Marks in the figures (D4, L6).
 
-test('card 4 (deadbolt): once the latch bolt is in, the deadbolt in the strike gets a circle and ここで止まる, which stay to the end', () => {
+test('card 4 (deadbolt): once the latch bolt is in, the deadbolt in the strike gets a circle and ここで止まったまま, which stay to the end', () => {
   const { page, rec } = open({ hash: '#deadbolt', reduce: false });
   const held = o => o.rows.map(r => Boolean(r.marks.held));
   assert.deepEqual(held(rec.last('deadbolt-handle-section')), [false, false]);
@@ -905,9 +919,16 @@ test('card 4 (deadbolt): once the latch bolt is in, the deadbolt in the strike g
   const scene = open({ hash: '#deadbolted-handle' });
   assert.deepEqual(held(scene.rec.last('deadbolt-handle-section')), [false, true]);
   for (const key of ['thumbturn', 'keys', 'thrown']) assert.deepEqual(held(scene.rec.last('deadbolt-' + key + '-section')), [false, false], key);
-  // The legend names the mark.
-  assert.ok(page.need('deadbolt-legend').textContent.includes('丸と「ここで止まる」：受座に入ったまま扉を止めているデッドボルト'));
-  assert.deepEqual(copy(page.errors.concat(scene.page.errors)), []);
+  // The legend names the mark. ここで止まる is left to a bolt that moves
+  // and stops (the hook of 「鎌デッドボルト」), never said of this deadbolt.
+  assert.ok(page.need('deadbolt-legend').textContent.includes('丸と「ここで止まったまま」：受座に入ったまま扉を止め続けているデッドボルト'));
+  assert.equal(page.need('panel-deadbolt').textContent.includes('「ここで止まる」'), false);
+  assert.equal(page.need('panel-hook').textContent.includes('「ここで止まる」'), true);
+  const en = open({ lang: 'en', hash: '#deadbolt' });
+  assert.ok(en.page.need('deadbolt-legend').textContent.includes('Circle and “Still held here”: the deadbolt that stays in the strike and keeps holding the door'));
+  assert.equal(en.page.need('panel-deadbolt').textContent.includes('“Stops here”'), false);
+  assert.equal(en.page.need('panel-hook').textContent.includes('“Stops here”'), true);
+  assert.deepEqual(copy(page.errors.concat(scene.page.errors, en.page.errors)), []);
 });
 
 test('card 6 (latch): the backward door gets the tag 閉まらない, the pair of 仮締まり on the door fitted the right way', () => {
@@ -923,8 +944,10 @@ test('card 6 (latch): the backward door gets the tag 閉まらない, the pair o
   assert.deepEqual(copy(page.errors.concat(en.page.errors)), []);
 });
 
-test('F7: on 本締まり, operating the handle loops back to 本締まり (an arc with a polygon head, no marker), named, with the note that the door stays shut', () => {
+test('F7: on 本締まり, operating the handle loops back to 本締まり (an arc with a polygon head, no marker), named, with the note that the door stays shut; the loops stand off the box as the straight arrows do', () => {
   const win = load(['core.js', 'draw.js', 'ui.js', 'solid.js', 'section.js', 'door.js', 'latch.js', 'deadbolt.js']);
+  const B = win.LatchDeadboltTab;
+  assert.equal(B.LOOP_GAP, 2);
   for (const lang of ['ja', 'en']) {
     const svg = svgIn(win, 'states-loop-' + lang);
     win.LatchDeadboltTab.drawStates(svg, { lang, current: 'deadbolted' });
@@ -936,13 +959,26 @@ test('F7: on 本締まり, operating the handle loops back to 本締まり (an a
     const bottom = Number(box.getAttribute('y')) + Number(box.getAttribute('height'));
     const start = d => d.getAttribute('d').match(/-?[\d.]+/g).map(Number);
     const p = start(loop.querySelector('path')), q = start(svg.querySelector('[data-part="op-wrong-key"] path'));
-    assert.ok(Math.abs(p[1] - bottom) < 0.01 && Math.abs(q[1] - bottom) < 0.01);
+    // Both start 2 below the box, as the straight arrow into 本締まり stops 2
+    // short of it; the tips of their heads too.
+    const gap = B.LOOP_GAP;
+    assert.ok(Math.abs(p[1] - bottom - gap) < 0.01 && Math.abs(q[1] - bottom - gap) < 0.01);
+    const lock = svg.querySelector('polygon[data-part="op-lock"]').getAttribute('points').split(' ').map(t => t.split(',').map(Number));
+    assert.ok(Math.abs(Math.max(...lock.map(t => t[1])) - (Number(box.getAttribute('y')) - gap)) < 0.01, JSON.stringify(lock));
+    for (const part of ['op-wrong-key', 'op-handle-deadbolted']) {
+      const head = svg.querySelector('[data-part="' + part + '"] polygon').getAttribute('points').split(' ').map(t => t.split(',').map(Number));
+      assert.ok(Math.abs(Math.min(...head.map(t => t[1])) - (bottom + gap)) < 0.05, part);
+    }
+    // Their names follow them down (under the loops).
+    const y = part => Number(svg.querySelector('[data-part="' + part + '"] text').getAttribute('y'));
+    assert.ok(y('op-wrong-key-label') > bottom + gap + 18 && y('op-handle-deadbolted-label') > bottom + gap + 18);
     assert.ok(Math.max(p[0], p.at(-2)) < Math.min(q[0], q.at(-2)), 'the loop of the handle is left of the loop of the wrong key');
     const words = part => svg.querySelectorAll('[data-part="' + part + '"] text').map(t => t.textContent);
     assert.deepEqual(words('op-handle-deadbolted-label'), lang === 'ja' ? ['ハンドルを操作する'] : ['Operate the handle']);
     assert.deepEqual(words('op-handle-deadbolted-note'), lang === 'ja' ? ['ラッチボルトは引き込まれても', '扉は開かない'] : ['The latch bolt goes in,', 'but the door stays shut']);
-    // Every text inside the figure.
+    // Every text inside the figure, as high as the tab says.
     const h = Number(svg.getAttribute('viewBox').split(' ')[3]);
+    assert.equal(h, B.VIEW.h);
     for (const t of svg.querySelectorAll('text')) assert.ok(Number(t.getAttribute('y')) < h - 4, t.textContent);
   }
 });

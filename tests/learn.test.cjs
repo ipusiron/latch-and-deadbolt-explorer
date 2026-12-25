@@ -175,17 +175,19 @@ test('the figures of other modules get the states of the specification (LatchCor
   const push = one('learn-10-push');
   assert.equal(push.opts.view, 'latch');
   assert.deepEqual([push.opts.rows[0].swing, push.opts.rows[0].gap, push.opts.rows[0].marks.force], ['in', 0, 'side']);
-  // 11: the door open (no frame), the guard pin pressed in by a finger.
-  const finger = one('learn-11-pin');
-  assert.equal(finger.opts.frame, false);
-  assert.deepEqual([finger.opts.rows[0].pin, finger.opts.rows[0].marks.force], ['pressed', 'finger']);
-  // 12: four cases; the latch bolt stays put only when the pin is pressed and the force is from the side.
-  // A guard pin left alone goes in with the latch bolt, from a push and from the handle alike.
+  // 11: the door open (no frame), so the guard pin is free (out), and no force.
+  const open = one('learn-11-pin');
+  assert.equal(open.opts.frame, false);
+  assert.deepEqual([open.opts.rows[0].pin, open.opts.rows[0].latch, open.opts.rows[0].marks.force], ['free', 1, undefined]);
+  // 12: four cases; the latch bolt stays put only when the face of the strike holds the pin in and the force is from the side.
+  // A guard pin not held in goes in with the latch bolt, from a push and from the handle alike.
   const tags = { 'pressed-side': '動かない', 'pressed-handle': '引き込まれる（ハンドルからはいつでも開く）', 'free-side': 'ガードピンといっしょに引き込まれる', 'free-handle': 'ガードピンといっしょに引き込まれる' };
   let still = 0;
   for (const [pin, force] of [['pressed', 'side'], ['pressed', 'handle'], ['free', 'side'], ['free', 'handle']]) {
     const call = one('learn-12-' + pin + '-' + force), r = call.opts.rows[0], rule = C.deadlatch(pin, force);
-    assert.equal(call.opts.frame, false);
+    // Held in: the door shut in its frame (a still figure, travel 0); not held in: the door open.
+    assert.equal(call.opts.frame, pin === 'pressed');
+    assert.deepEqual([call.opts.view, call.opts.travel], ['case', 0]);
     assert.equal(r.swing, 'in');
     assert.equal(r.pin, pin);
     assert.equal(r.latch, rule.latchMoves ? 0 : 1);
@@ -210,15 +212,15 @@ test('the figures of other modules get the states of the specification (LatchCor
   assert.equal(stop.opts.rows[0].marks.force, undefined);
 });
 
-test('never a shim or its path: the only forces are a push at the bevel or a finger on the guard pin', () => {
+test('never a shim or its path: the only force is a push at the bevel (the face of the strike holds the guard pin in, never a finger)', () => {
   const page = learnPage('en');
   page.click('tab-learn');
-  const MARKS = ['hit', 'closing', 'force', 'link', 'privacy', 'viewer', 'tags', 'finger', 'pinNote', 'move', 'cause'];
+  const MARKS = ['hit', 'closing', 'force', 'link', 'privacy', 'viewer', 'tags', 'pinNote', 'move', 'cause'];
   // (The other tabs draw their own sections as well: only this tab's are read.)
   for (const call of page.calls.filter(c => c.owner === 'section' && /^learn-/.test(c.id))) {
     for (const r of call.opts.rows) {
       for (const key of Object.keys(r.marks)) assert.ok(MARKS.includes(key), call.id + ': ' + key);
-      if (r.marks.force !== undefined) assert.ok(['side', 'finger'].includes(r.marks.force), call.id);
+      if (r.marks.force !== undefined) assert.equal(r.marks.force, 'side', call.id);
       // Card 14 only: words by the tip of the guard pin, and the arrow on a
       // latch bolt that a push pulls in (no other arrow, no path).
       if (r.marks.pinNote !== undefined || r.marks.move !== undefined) assert.match(call.id, /^learn-14-/);
@@ -323,10 +325,15 @@ test('a lesson opened from the quiz shows its way back on that card only, and th
   assert.deepEqual(copy(page.writes), [['latch-and-deadbolt-lang', 'en']]);
 });
 
-test('the quiz link and the menu of chapters', () => {
+test('the menu of chapters, and the link to the quiz at the end of the tab', () => {
   for (const lang of ['ja', 'en']) {
     const page = learnPage(lang);
     page.click('tab-learn');
+    // Under the guide, the menu only: no link to the quiz there (its tab is
+    // in sight), and the line under it names no such link.
+    assert.equal(page.$('learn-quiz-link'), null);
+    assert.equal(page.need('learn-nav').querySelectorAll('a').length, 0);
+    assert.doesNotMatch(page.text('learn-points-hint'), /確認問題20問へ|20-question quiz/);
     const options = page.need('learn-menu').querySelectorAll('option');
     assert.equal(options[0].getAttribute('disabled'), '');
     assert.deepEqual(options.slice(1).map(o => o.textContent), lang === 'ja'
@@ -347,7 +354,7 @@ test('the quiz link and the menu of chapters', () => {
     assert.equal(page.active.id, 'learn-g5-head');
     assert.equal(page.attr('learn-g5-head', 'tabindex'), '-1');
     assert.equal(page.scrolled.at(-1).id, 'learn-g5');
-    page.click('learn-quiz-link');
+    page.click('learn-quiz-next');
     assert.equal(page.attr('tab-quiz', 'aria-selected'), 'true');
     assert.equal(page.location.hash, '#quiz');
     assert.equal(page.active.id, 'card-quiz-01-head');
@@ -466,10 +473,10 @@ test('the fixed lines and the points the quiz asks about are in the lessons', ()
   assert.match(card('05'), /逆向きに付けると、平らな面が受座に突き当たり、扉は閉まりません。/);
   assert.match(card('07'), /ボルトが出る向きと戸が滑る向きが同じです。/);
   assert.match(card('09'), /外からハンドルを操作しても、ラッチボルトは引き込まれません。/);
-  assert.match(card('10'), /横から押されて開いた場合は、表示が「在室」のまま残ります。/);
+  assert.match(card('10'), /横から押されて開いた場合は、表示が「使用中」のまま残ります。/);
   assert.match(card('10'), /ロイディング（loiding）/);
   assert.match(card('12'), /4通りのうち、ラッチボルトが動かないのは1つだけです。/);
-  assert.match(card('12'), /この図の錠では、押し込まれていないガードピンは、ラッチボルトといっしょに引き込まれます。ガードピンの動きは、錠の作りによって違うことがあります。/);
+  assert.match(card('12'), /この図の錠では、押されていないガードピンは、ラッチボルトといっしょに引き込まれます。ガードピンの動きは、錠の作りによって違うことがあります。/);
   assert.match(card('14'), /錠の守りは、製品を選んだときだけでなく、取り付けたときにも決まります。/);
   assert.match(card('15'), /戸当たりがあっても、わずかな隙間は残るので、戸当たりだけで守れるわけではありません（デッドラッチやデッドボルトと組み合わせます）。/);
   assert.match(card('15'), /室外側からは隙間もラッチボルトも見えにくくなります。/);
@@ -525,7 +532,7 @@ test('the fixed lines and the points the quiz asks about are in the lessons', ()
   assert.match(flat('17'), /ただし、鎌デッドボルトでも、受座や戸枠が弱いと受座ごと壊されることがあります。防犯建物部品の錠では、受座をこじ破る手口に耐えるように、デッドボルトと受座にも工夫がされています。/);
   assert.match(flat('17'), /こじ破りの対策としては、ワンドア・ツーロック（座学16）や、扉と戸枠の隙間を覆うガードプレート（座学15）も挙げられています。/);
   // 12: the two choices one sentence each, then the four cases.
-  assert.match(flat('12'), /ガードピンの状態は、押し込んだまま（扉が閉まっている状態にあたる）か、触らないまま（扉が開いている状態にあたる）かの2通りです。力のかけ方は、横から押すか、ハンドルを操作するかの2通りです。この2つを組み合わせると、4通りになります。/);
+  assert.match(flat('12'), /ガードピンの状態は、受座の面で押されている（扉を閉めた状態）か、押されていない（扉を開けた状態）かの2通りです。力のかけ方は、横から押すか、ハンドルを操作するかの2通りです。この2つを組み合わせると、4通りになります。/);
   // 10 and 14: the door stop is left out of the drawings, not out of real doors.
   for (const n of ['10', '14']) assert.match(flat(n), /戸当たりは省いています（戸当たりは座学15で見ます）。実際の内開きの扉では、戸当たりが室外側から扉の端の隙間を覆っています。/, n);
   // Plain words for the readers.
@@ -628,7 +635,7 @@ test('the key points of cards 01 to 20, folded under the menu, each with a link 
     const fold = page.need('learn-points');
     assert.equal(fold.localName, 'details');
     assert.equal(fold.open, false);
-    // After the quiz link and the menu and the line that points to it,
+    // After the menu and the line that points to it,
     // before the chapters.
     const kids = page.need('panel-learn').children;
     assert.equal(kids.indexOf(page.need('learn-points-hint')), kids.indexOf(page.need('learn-nav')) + 1);

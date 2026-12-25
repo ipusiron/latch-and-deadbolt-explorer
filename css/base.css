@@ -143,6 +143,13 @@ html:lang(en) .tabs [role=tab]{word-break:normal}
 .primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-weight:700}
 .btn-row,.radio-row{display:flex;flex-wrap:wrap;gap:.4rem}
 .btn-row>button,.radio-row>button{flex:1 1 auto}
+/* A button whose words change (UI.primary and UI.buttons with words: …を回す
+   and …を逆に回す, 扉を開ける and 扉を閉める) holds every set of words in
+   one place; the sets not used now are hidden (aria-hidden) and keep their
+   room, so the button keeps the height of the longest set. */
+.word-sets{display:grid;min-width:0}
+.word-sets>span{grid-area:1 / 1;align-self:center}
+.word-sets>[aria-hidden=true]{visibility:hidden}
 /* Names of parts: two columns on phones (a name breaks only at | before a
    bracket), wider columns from 600px. The samples of lines show from 600px. */
 .names{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem}

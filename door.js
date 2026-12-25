@@ -12,7 +12,10 @@
   //   group 1  card 1  the parts of a front door from the front (figure E1)
   //   group 2  card 2  choose the swing (the plan E2, moved automatically)
   //            card 3  open and close the door (E2, dragged or set with the slider)
-  //   group 3  card 4  the side of the hinges (the plan of the handing E3)
+  //   group 3  card 4  the side of the hinges (the plan of the handing E3; an
+  //                    outswing door turns half round from the way up of
+  //                    cards 2 and 3 the first time it comes into sight, and
+  //                    again at each press of もう一度回す on the plan)
   //            card 5  look from the other side (E3 turned half round)
   //   group 4  card 6  the edge of the door from above (drawn by LatchSection)
   //   folds    the four combinations (E3 x 4), the legend, what is simplified
@@ -68,6 +71,12 @@
         'Seen from the room, a door that swings away from the room is said to open outward, and one that swings into the room is said to open inward. In Japan, the front doors of homes are said to open outward more often than inward.'],
         ['図は、扉と壁を真上から見たところです。灰色の面は壁、斜線は戸枠、濃い斜線は戸当たりです。',
           'The drawing shows the door and the wall from above. The gray areas are the wall, the hatching is the door frame, and the dark hatching is the door stop.']],
+      // Right under the figure (read after it): why the plan shows the door
+      // stop twice. It runs along three sides of the frame, and seen from
+      // above only the two side pieces show. 上枠 and 縦枠 are named as
+      // parts of 戸枠, here only.
+      stops: ['戸当たりは、戸枠の' + UI.nw('上枠（うわわく）') + 'と左右の' + UI.nw('縦枠') + 'の' + UI.nw('3方') + 'にあります。真上から見たこの図では、左右の' + UI.nw('2か所') + 'に見えます。',
+        'The door stop runs along the top and both sides of the frame. Seen from above, it shows on both sides.'],
       label: ['開き', 'Swing'],
       result: { out: ['扉は室外側へ開きます。', 'The door opens to the outside.'], in: ['扉は室内側へ開きます。', 'The door opens into the room.'] },
       compare: {
@@ -148,7 +157,12 @@
         '{R}The hinges are where they are in the drawing of card 2, but the pull side is now {P}, so the door is {H}-hand.'],
       kept: ['ボタンは「{B}」のままですが、蝶番は2の図と同じ場所に戻りました。{R}引いて開ける側が{P}に変わったので、{H}勝手になります。',
         '“{B}” stays chosen, but the hinges went back to where they are in the drawing of card 2. {R}The pull side is now {P}, so the door is {H}-hand.'],
-      turned: ['この図は、2の図を180度回した向きです。', 'This drawing is the drawing of card 2 turned 180 degrees. ']
+      turned: ['この図は、2の図を180度回した向きです。', 'This drawing is the drawing of card 2 turned 180 degrees. '],
+      // The button on the plan (a door that opens outward): the half turn
+      // from the way up of cards 2 and 3 once more. The words shown are
+      // short; the name read aloud holds them and says what turns, from
+      // where.
+      replay: { label: ['もう一度回す', 'Replay'], name: ['2・3の図の向きから、図をもう一度回す', 'Replay the turn from the way up of cards 2 and 3'] }
     },
     m5: {
       title: ['見る側を|変える', 'Change the side you look from'],
@@ -274,6 +288,7 @@
   const EDGE_IDS = TEXT.m6.parts.map(p => 'door-m6-' + p.id);
   const SWING_IDS = ['door-m2-out', 'door-m2-in'];
   const HINGE_IDS = ['door-m4-right', 'door-m4-left'];
+  const REPLAY_ID = 'door-m4-replay';
 
   // ---- Small shapes.
 
@@ -290,7 +305,9 @@
   // the part) and one or more lines of text with a white halo. A chosen
   // name is white on black. o: { part, lines, x, y, anchor, to, from, via
   // (points the leader bends at), size, fit (the length a line is drawn
-  // at: textLength, so that it fits its room in any font), picked, cls, side }
+  // at: textLength, so that it fits its room in any font), picked, cls,
+  // side, span (the stretch [left, right] the dark card of a chosen name
+  // stays in; by default the figure less 1 unit at each edge) }
   function nameTag(parent, o) {
     const size = o.size || 16, step = size * 1.15, anchor = o.anchor || 'start';
     const group = D.g(parent, { 'data-part': o.part + '-label', 'data-name': o.part, 'data-side': o.side, class: o.cls });
@@ -313,9 +330,12 @@
         const t = texts[i], shown = t && typeof t.getComputedTextLength === 'function' ? t.getComputedTextLength() : 0;
         return o.fit || (shown > 0 ? shown : width(line, size));
       })) + 10;
-      let left = anchor === 'start' ? o.x - 5 : anchor === 'end' ? o.x - w + 5 : o.x - w / 2;
-      left = Math.max(1, Math.min(left, FRONT.w - 1 - w));
-      group.insertBefore(D.rect(null, left, o.y - size * 0.92 - 3, w, step * (o.lines.length - 1) + size + 7, { rx: 4, fill: D.INK, stroke: D.INK, 'stroke-width': 1.5 }), texts[0]);
+      // Past the end of its span the card is cut short, not moved inward
+      // (moved, it reached over the frame beside a long name).
+      const span = o.span || [1, FRONT.w - 1];
+      const at = anchor === 'start' ? o.x - 5 : anchor === 'end' ? o.x - w + 5 : o.x - w / 2;
+      const left = Math.max(span[0], at), right = Math.min(span[1], at + w);
+      group.insertBefore(D.rect(null, left, o.y - size * 0.92 - 3, right - left, step * (o.lines.length - 1) + size + 7, { rx: 4, fill: D.INK, stroke: D.INK, 'stroke-width': 1.5 }), texts[0]);
     }
     return group;
   }
@@ -327,41 +347,64 @@
 
   // ---- E1: the front of the door, from outside (left) and from the room
   // side (right). The room view is the mirror image of the outside view.
+  // No wall is drawn round the frame: the card names the parts of the door,
+  // the wall has no name button, and as a dark band round the frame it read
+  // as a part of its own. The frame keeps its outline.
 
+  // The two views stand apart (48 units between the frames), so that the
+  // brackets and names under each door, and its caption, belong to it at a
+  // glance: the outer edges of the frames stay at 88 and 272 (the names
+  // beside them fill the figure to its edges at 16 units), and the doors
+  // are narrower toward their hinge sides. FRONT_W: the width of the door.
+  const FRONT_W = 56;
   const FRONT = C.deepFreeze({
     w: 360, h: 300, floor: 220,
-    // The wall shows 7 units beyond the frame on the outer side of each
-    // view (12 on the inner side), so that the names of the room side start
-    // clear of it and still fit (サムターン at 16 units, in any font).
-    wall: [81, 48, 176, 220], frame: [88, 58, 164, 220], door: [94, 64, 158, 220],
+    frame: [88, 58, 100 + FRONT_W, 220], door: [94, 64, 94 + FRONT_W, 220],
+    // The floor line runs past the frame: 12 units on the outer side, and
+    // only 4 toward the other view.
+    run: { outer: 12, inner: 4 },
     rose: { x: 106, y: 136, r: 7.5 }, lever: 30, cylinder: { x: 106, y: 164, r: 6 },
-    hinges: [78, 142, 206], hingeX: [155, 161], band: 3, bracket: [225, 231]
+    hinges: [78, 142, 206], hingeX: [91 + FRONT_W, 97 + FRONT_W], band: 3,
+    // The short brackets under the door (their top and bottom), each the
+    // last 12 units of the door at its edge.
+    bracket: [225, 231], edge: 12
   });
-  const FRONT_NAMES = C.deepFreeze([
-    { part: 'frame', side: 'outside', ja: ['戸枠'], en: ['Door', 'frame'], x: 74, y: 82, anchor: 'end', to: [91, 96] },
-    { part: 'handle', side: 'outside', ja: ['ハンドル'], en: ['Handle'], x: 74, y: 142, anchor: 'end', to: [98.5, 136.5] },
-    { part: 'door', side: 'outside', ja: ['扉'], en: ['Door'], x: 74, y: 213, anchor: 'end', to: [126, 198] },
-    // The cylinder is under the handle (as on the 3D view): its name sits
-    // at its left under the name of the handle, left of the frame (as far
-    // in as サムターン on the other side), so that neither the name nor its
-    // dark card (when chosen) covers the cylinder.
-    { part: 'cylinder', side: 'outside', ja: ['シリンダー'], en: ['Cylinder'], x: 84, xEn: 74, y: 176, anchor: 'end', to: [100.5, 164.5] },
-    { part: 'hinge', side: 'outside', ja: ['蝶番'], en: ['Hinge'], x: 184, y: 34, anchor: 'start', from: [190, 40], to: [161, 76] },
-    // Right of the wall on the room side (it ends at 279), as the names on
-    // the outside stand left of it: the words no longer start on the band
-    // of the wall. In English they start a little further out, so that the
-    // white edging of the letters stays off the edge of the wall, and the
-    // thumbturn is one word in one line, fitted to the room left up to the
-    // edge of the figure (fitEn: the length it is drawn at, a little
-    // narrower than its letters in most fonts).
-    { part: 'handle', side: 'room', ja: ['ハンドル'], en: ['Handle'], x: 280, xEn: 282, y: 142, anchor: 'start', to: [261.5, 136.5] },
-    { part: 'thumbturn', side: 'room', ja: ['サムターン'], en: ['Thumbturn'], x: 280, xEn: 282, y: 170, anchor: 'start', to: [261.5, 164], fitEn: 76 },
-    { part: 'lock-side', side: 'outside', ja: ['戸先'], en: ['Lock', 'side'], x: 100, y: 249, anchor: 'middle', bracket: [94, 106] },
-    { part: 'hinge-side', side: 'outside', ja: ['吊元'], en: ['Hinge', 'side'], x: 152, y: 249, anchor: 'middle', bracket: [146, 158] },
-    { part: 'hinge-side', side: 'room', ja: ['吊元'], en: ['Hinge', 'side'], x: 208, y: 249, anchor: 'middle', bracket: [202, 214] },
-    { part: 'lock-side', side: 'room', ja: ['戸先'], en: ['Lock', 'side'], x: 260, y: 249, anchor: 'middle', bracket: [254, 266] }
-  ]);
   const mirror = x => FRONT.w - x;
+  // The names under the doors: 吊元 in the middle of its bracket; 戸先 a
+  // little outward of the middle of its bracket (toward the outer side of
+  // its view, where nothing else stands under the floor), so that it keeps
+  // its room from 吊元 on the narrower door: 2 units in Japanese, 5 in
+  // English (Lock and Hinge are wider than two kanji).
+  const LOCK_OUT = { ja: 2, en: 5 };
+  const FRONT_NAMES = C.deepFreeze((function () {
+    const F = FRONT, lock = F.door[0], hinge = F.door[2], e = F.edge, mid = (F.door[0] + F.door[2]) / 2;
+    const rose = F.rose.x - F.rose.r, lockAt = lock + e / 2;
+    return [
+      { part: 'frame', side: 'outside', ja: ['戸枠'], en: ['Door', 'frame'], x: 74, y: 82, anchor: 'end', to: [F.frame[0] + 3, 96] },
+      { part: 'handle', side: 'outside', ja: ['ハンドル'], en: ['Handle'], x: 74, y: 142, anchor: 'end', to: [rose, 136.5] },
+      { part: 'door', side: 'outside', ja: ['扉'], en: ['Door'], x: 74, y: 213, anchor: 'end', to: [mid, 198] },
+      // The cylinder is under the handle (as on the 3D view): its name sits
+      // at its left under the name of the handle, left of the frame (as far
+      // in as サムターン on the other side), so that neither the name nor its
+      // dark card (when chosen) covers the cylinder.
+      { part: 'cylinder', side: 'outside', ja: ['シリンダー'], en: ['Cylinder'], x: 84, xEn: 74, y: 176, anchor: 'end', to: [100.5, 164.5] },
+      // Over the middle of the space between the two views, its leader down
+      // to the top hinge of the outside view.
+      { part: 'hinge', side: 'outside', ja: ['蝶番'], en: ['Hinge'], x: 164, y: 34, anchor: 'start', from: [170, 40], to: [F.hingeX[1], 76] },
+      // On the room side the names start right of the frame (8 units clear
+      // of it), as those on the outside end left of it. In English they
+      // start 2 units further out, and the thumbturn is one word in one
+      // line, fitted to the room left up to the edge of the figure (fitEn:
+      // the length it is drawn at, a little narrower than its letters in
+      // most fonts).
+      { part: 'handle', side: 'room', ja: ['ハンドル'], en: ['Handle'], x: 280, xEn: 282, y: 142, anchor: 'start', to: [mirror(rose), 136.5] },
+      { part: 'thumbturn', side: 'room', ja: ['サムターン'], en: ['Thumbturn'], x: 280, xEn: 282, y: 170, anchor: 'start', to: [mirror(rose), 164], fitEn: 76 },
+      { part: 'lock-side', side: 'outside', ja: ['戸先'], en: ['Lock', 'side'], x: lockAt - LOCK_OUT.ja, xEn: lockAt - LOCK_OUT.en, y: 249, anchor: 'middle', bracket: [lock, lock + e] },
+      { part: 'hinge-side', side: 'outside', ja: ['吊元'], en: ['Hinge', 'side'], x: hinge - e / 2, y: 249, anchor: 'middle', bracket: [hinge - e, hinge] },
+      { part: 'hinge-side', side: 'room', ja: ['吊元'], en: ['Hinge', 'side'], x: mirror(hinge - e / 2), y: 249, anchor: 'middle', bracket: [mirror(hinge), mirror(hinge - e)] },
+      { part: 'lock-side', side: 'room', ja: ['戸先'], en: ['Lock', 'side'], x: mirror(lockAt - LOCK_OUT.ja), xEn: mirror(lockAt - LOCK_OUT.en), y: 249, anchor: 'middle', bracket: [mirror(lock + e), mirror(lock)] }
+    ];
+  }()));
 
   // Where a chosen part is outlined (both views for the hinge side, the
   // lock side and the handle).
@@ -400,8 +443,7 @@
       const room = side === 'room', X = room ? mirror : (x => x), dir = room ? -1 : 1;
       const box = b => [Math.min(X(b[0]), X(b[2])), b[1], Math.abs(X(b[2]) - X(b[0])), b[3] - b[1]];
       const view = D.g(parts, { 'data-view': side });
-      const wall = box(F.wall), fr = box(F.frame), door = box(F.door);
-      D.rect(view, wall[0], wall[1], wall[2], wall[3], { fill: D.MATERIALS.wall.fill, stroke: D.INK, 'stroke-width': 1.4, 'data-part': 'wall', 'data-side': side });
+      const fr = box(F.frame), door = box(F.door);
       D.rect(view, fr[0], fr[1], fr[2], fr[3], { fill: hatch, stroke: D.INK, 'stroke-width': 1.4, 'data-part': 'frame', 'data-side': side });
       D.rect(view, door[0], door[1], door[2], door[3], { fill: grain, stroke: D.INK, 'stroke-width': 1.8, 'data-part': 'door', 'data-side': side });
       // From the room side, the door stop shows as a thin band round the door.
@@ -410,7 +452,9 @@
         D.path(view, rectPath(x0, y0, x0 + b, F.floor) + ' ' + rectPath(x1 - b, y0, x1, F.floor) + ' ' + rectPath(x0, y0, x1, y0 + b),
           { fill: stopHatch, stroke: D.INK, 'stroke-width': 0.8, 'data-part': 'door-stop', 'data-side': side });
       }
-      D.line(view, X(F.wall[0]) - dir * 12, F.floor, X(F.wall[2]) + dir * 2, F.floor, { 'stroke-width': 2.6, 'data-part': 'floor', 'data-side': side });
+      // The floor: past the frame on the outer side, and only a little
+      // toward the other view (the space between the views stays open).
+      D.line(view, X(F.frame[0] - F.run.outer), F.floor, X(F.frame[2] + F.run.inner), F.floor, { 'stroke-width': 2.6, 'data-part': 'floor', 'data-side': side });
       // The hinges, seen only from outside on this door.
       if (!room) {
         const hinges = D.g(view, { 'data-part': 'hinge', 'data-side': side });
@@ -447,9 +491,10 @@
         D.metalPath(turn, roundPath(cx - 2.3, c.y - 6.6, cx + 2.3, c.y + 6.6, 2), fin.steel, D.INK, 1.1);
         D.shine(turn, 'M ' + n(cx - 0.9) + ' ' + n(c.y - 4.8) + ' V ' + n(c.y + 4.8), D.PAPER, 0.9);
       }
-      // Under each door (the English captions need more room, toward the sides).
-      const at = en ? (room ? 260 : 100) : X((F.door[0] + F.door[2]) / 2);
-      D.text(view, at, 292, tr(lang, TEXT.m1.caption[side]), { 'font-size': 16, 'text-anchor': 'middle', 'data-part': 'caption', 'data-side': side });
+      // Under each door, its caption ends at the inner edge of its frame and
+      // runs outward (the English captions are long), so that the space
+      // between the two frames stays open down to the bottom.
+      D.text(view, X(F.frame[2]), 292, tr(lang, TEXT.m1.caption[side]), { 'font-size': 16, 'text-anchor': room ? 'start' : 'end', 'data-part': 'caption', 'data-side': side });
     });
     // The chosen part: a thick outline over the drawing.
     if (o.pick) {
@@ -464,7 +509,7 @@
       const x = en && item.xEn !== undefined ? item.xEn : item.x;
       const group = nameTag(names, { part: item.part, side: item.side, lines: lines, x: x, y: item.y, anchor: item.anchor,
         to: item.to, from: item.from, via: item.via, picked: picked, cls: 'door-name' + (picked ? ' is-picked' : ''),
-        fit: en && item.fitEn ? item.fitEn : undefined });
+        fit: en && item.fitEn ? item.fitEn : undefined, span: cardSpan(item) });
       if (item.bracket) bracket(group, item, group.firstChild);
     });
     // Numbers in place of the names (narrow screens: the style sheet shows
@@ -490,11 +535,22 @@
     return svg;
   }
   // The number of each part (the order of the name buttons), and where a
-  // number sits: at the end of its name nearest the part.
+  // number sits: at the end of its name nearest the part; under a door, in
+  // the middle of its bracket (a number is narrow: unlike the name 戸先, it
+  // needs no shift outward).
   const FRONT_NUMS = Object.freeze(TEXT.m1.parts.reduce(function (all, p, i) { all[p.id] = i + 1; return all; }, {}));
   const NUM_R = 12;
+  // The span of the dark card of a chosen name beside the doors: it ends 2
+  // units short of the outer edge of the frame next to it (the line of the
+  // frame stays whole beside シリンダー, a long name).
+  function cardSpan(item) {
+    const F = FRONT, side = F.frame[0] - 2;
+    if (item.anchor === 'end') return [1, side];
+    if (item.anchor === 'start' && item.side === 'room') return [mirror(side), F.w - 1];
+    return null;
+  }
   function numPlace(item) {
-    if (item.anchor === 'middle') return [item.x, item.y - 3];
+    if (item.bracket) return [(item.bracket[0] + item.bracket[1]) / 2, item.y - 3];
     if (item.anchor === 'end') return [Math.min(item.x, 74) - NUM_R, item.y - 5.6];
     return [item.x + NUM_R, item.y - 5.6];
   }
@@ -573,6 +629,10 @@
     // inward), so that the two names do not read as one line; the leader
     // ends on the ring itself, on its side toward them.
     D.ring(hitMark, hitAt[0], hitAt[1], 14, { class: 'door-hit', 'data-part': 'hit' });
+    // The dot of the drag mark stays in sight over the ring and its white
+    // edge (the ring shows only while the door is shut, so the dot is at its
+    // place in the shut door). It takes no pointer: a press goes to the mark.
+    if (o.drag) D.circle(hitMark, g.lock - 18, (g.door[0] + g.door[1]) / 2, g.mark, { fill: D.INK, stroke: 'none', 'pointer-events': 'none', class: 'door-grip-dot', 'data-part': 'drag-dot' });
     const toward = (out ? 55 : -55) * Math.PI / 180;
     D.label(hitMark, { x: 258, y: out ? 236 : 78, text: tr(lang, TEXT.plan.hit), to: [hitAt[0] + 14 * Math.cos(toward), hitAt[1] + 14 * Math.sin(toward)], part: 'hit' });
     // Names: the hinges on the left, the frame on the right, on the sides
@@ -792,9 +852,10 @@
       [b.frame, b.wall].forEach(function (r) { r.setAttribute('x', D.n(x0)); r.setAttribute('width', D.n(w)); });
       b.texts.forEach(function (t) { t.setAttribute('x', D.n(x0 + w / 2)); });
     });
-    // The head sticks out on the right: the arc stands 2 units left of the
-    // middle of the gap, so that the mark keeps clear of both boxes.
-    D.arcArrow(picture, left + w + TURN.gap / 2 - 2, mid + 3, 9, 180, 360, { part: 'orient-mark', width: 2.2, headLength: 7, headWidth: 9 });
+    // The arc stands in the middle of the gap: the head ends at the right
+    // end of the circle (its tip) and leans in along the arc, so the mark
+    // reaches about as far right as left and keeps clear of both boxes.
+    D.arcArrow(picture, left + w + TURN.gap / 2, mid + 3, 9, 180, 360, { part: 'orient-mark', width: 2.2, headLength: 7, headWidth: 9 });
     return left + w * 2 + TURN.gap;
   }
   function setTurn(svg, turn) {
@@ -880,10 +941,14 @@
         now: state.pickFront ? 'door-m1-' + state.pickFront : null }, c)
     }, c);
   }
+  // The note on the door stop sits right under the frame of the figure
+  // (outside it, so that it is read after the figure and the figure saved
+  // for print stays as it was), as narrow as the figure.
   function cardSwing(c) {
     return UI.card({
       id: 'card-door-swing', num: 2, title: TEXT.m2.title, lead: TEXT.m2.lead,
-      figure: UI.stage({ id: 'door-swing-plan', figure: 'fig-door-swing', cls: 'door-plan-stage' }),
+      figure: UI.stage({ id: 'door-swing-plan', figure: 'fig-door-swing', cls: 'door-plan-stage' }) +
+        '<p class="note door-m2-stops" id="door-m2-stops">' + UI.html(c.t(TEXT.m2.stops)) + '</p>',
       control: UI.radios({ id: 'door-m2-swing', label: TEXT.m2.label, items: [{ id: SWING_IDS[0], label: TEXT.swing.out }, { id: SWING_IDS[1], label: TEXT.swing.in }], now: 'door-m2-' + state.swing }, c),
       result: UI.result({ id: 'door-m2-result', variants: SWINGS.map(s => swingResult(c, s)), now: swingResult(c, state.swing) }, c),
       compare: UI.compare({ id: 'door-m2-compare', variants: SWINGS.map(s => TEXT.m2.compare[s]), now: TEXT.m2.compare[state.swing] }, c),
@@ -901,10 +966,22 @@
       notes: TEXT.m3.note
     }, c);
   }
+  // The button もう一度回す, laid on the plan of card 4 (css/door.css puts it
+  // under the band of the tag, between the caption and the name of the
+  // space at the top right, so that the card keeps its height). It is not
+  // the control of the card (that stays the two radio buttons): it changes
+  // nothing but shows the half turn again (replayTurn), so the app brings
+  // no result into sight after it (data-replay). Hidden for a door that
+  // opens inward (it does not turn); the CSS leaves it out with reduced
+  // motion and in print.
+  function replayButton(c) {
+    return '<button type="button" id="' + REPLAY_ID + '" class="door-replay" data-replay="" aria-label="' + UI.esc(UI.plain(c.t(TEXT.m4.replay.name))) + '"' +
+      (state.swing === 'out' ? '' : ' hidden') + '>' + UI.html(c.t(TEXT.m4.replay.label)) + '</button>';
+  }
   function cardHinge(c) {
     return UI.card({
       id: 'card-door-hinge', num: 4, title: TEXT.m4.title, lead: [TEXT.m4.lead[0], TEXT.m4.view[state.swing]], leadIds: [null, 'door-m4-lead-view'],
-      figure: UI.stage({ id: 'door-hinge-plan', figure: 'fig-door-hinge', cls: 'door-plan-stage' }),
+      figure: UI.stage({ id: 'door-hinge-plan', figure: 'fig-door-hinge', cls: 'door-plan-stage', over: replayButton(c) }),
       control: UI.radios({ id: 'door-m4-hinge', label: TEXT.m4.label, items: [{ id: HINGE_IDS[0], label: TEXT.m4.right }, { id: HINGE_IDS[1], label: TEXT.m4.left }], now: 'door-m4-' + state.hinge }, c) +
         '<p class="note door-m4-reason" id="door-m4-reason"' + (state.swingChanged ? '' : ' hidden') + '>' +
         (state.swingChanged ? UI.html(hingeReason(c, state.swing, state.hinge)) : '') + '</p>',
@@ -987,15 +1064,20 @@
     if (runs.hinge) { runs.hinge.stop(); return; }
     const svg = ctx.$('door-hinge-plan');
     if (!svg) return;
-    const desc = hingeResult(ctx, state.swing, state.hinge).text;
-    if (intro.shown && introAllowed()) {
-      drawHanding(svg, { lang: ctx.lang, swing: state.swing, hinge: state.hinge, view: 'other', turn: 1, say: 'pull', orient: true, desc: desc });
-      svg.classList.add('door-intro');
-      return;
-    }
+    if (intro.shown && introAllowed()) { drawUpright(svg); return; }
     intro.shown = false;
     svg.classList.remove('door-intro', 'door-turning');
-    drawHanding(svg, { lang: ctx.lang, swing: state.swing, hinge: state.hinge, view: 'pull', orient: true, desc: desc });
+    drawHanding(svg, { lang: ctx.lang, swing: state.swing, hinge: state.hinge, view: 'pull', orient: true, desc: hingeResult(ctx, state.swing, state.hinge).text });
+  }
+  // The plan of card 4 drawn the way up of cards 2 and 3, where a half turn
+  // starts (the first one, or one of the button もう一度回す): the outside at
+  // the top, with its tag; the person, the side and the hinges hidden (the
+  // class door-intro). Its name and description read aloud stay those of
+  // card 4 (say pull).
+  function drawUpright(svg) {
+    svg.classList.remove('door-turning');
+    drawHanding(svg, { lang: ctx.lang, swing: state.swing, hinge: state.hinge, view: 'other', turn: 1, say: 'pull', orient: true, desc: hingeResult(ctx, state.swing, state.hinge).text });
+    svg.classList.add('door-intro');
   }
   // Card 4, a door that opens outward: the half turn the first time its
   // plan comes into sight. From the moment the plan starts to come into
@@ -1004,7 +1086,9 @@
   // are not shown yet: the class door-intro); once about 0.6 of it is in
   // sight (farIn: in a window too short for 0.6, once it fills the window)
   // it holds (0.7 s) and turns half round clockwise (0.9 s) to its own way up,
-  // the words fading out during the turn as in card 5. Once only. It runs
+  // the words fading out during the turn as in card 5. Once only by itself
+  // (the button もう一度回す shows it again as often as it is pressed:
+  // replayTurn). It runs
   // through UI.play (three times as long with ゆっくり, counted while it
   // goes), changes no state, moves no focus, and adds nothing read aloud:
   // the name, the description and the result stay those of card 4. Not for
@@ -1072,6 +1156,12 @@
     intro.due = false;
     intro.shown = false;
     svg.classList.add('door-intro');
+    turnHalf(svg);
+  }
+  // The half turn itself, from the way up of cards 2 and 3 already drawn:
+  // it holds (0.7 s), then turns half round (0.9 s) to the plan of card 4.
+  // The same for the first half turn and for the button もう一度回す.
+  function turnHalf(svg) {
     runs.hinge = UI.play(ctx, [
       { wait: INTRO.hold },
       { ms: 0, step: () => svg.classList.add('door-turning') },
@@ -1082,6 +1172,27 @@
       runs.hinge = null;
       drawHinge();
     });
+  }
+  // The button もう一度回す on the plan: the half turn again, as often as it
+  // is pressed, with the pictures and the times of the first one (through
+  // UI.play: three times as long with ゆっくり). Pressed before or during a
+  // half turn (the first one or its own), it starts again from the way up
+  // of cards 2 and 3; the first half turn is then given up for good (never
+  // two at once, and none by itself after the button). It changes no state,
+  // no result and nothing read aloud, and the focus stays on the button.
+  // Only for a door that opens outward, and not with reduced motion or in
+  // print (the button is not shown there). It does not need
+  // IntersectionObserver. Anything else pressed or changed while it turns
+  // ends it as it ends the first one (stopIntro).
+  function replayTurn() {
+    if (!ctx || state.swing !== 'out' || ctx.reduced() || printing()) return;
+    const svg = ctx.$('door-hinge-plan');
+    if (!svg) return;
+    intro.due = false;
+    intro.shown = false;
+    if (runs.hinge) { runs.hinge.stop(false); runs.hinge = null; }
+    drawUpright(svg);
+    turnHalf(svg);
   }
   // A press on a control, a scene, another tab, a change of language or
   // theme, print, reduced motion or a new width of the window: a half turn
@@ -1094,14 +1205,16 @@
     if (intro.shown) { intro.shown = false; drawHinge(); }
   }
   // Once for the page: a press anywhere (heard before the control does its
-  // work), a new width of the window (not a new height alone: a phone
-  // hides its address bar as the page scrolls), print, reduced motion.
+  // work; a press on もう一度回す starts its half turn again instead), a new
+  // width of the window (not a new height alone: a phone hides its address
+  // bar as the page scrolls), print, reduced motion.
   function bindIntroStops() {
     if (introBound || !root.document || !root.document.addEventListener) return;
     introBound = true;
     root.document.addEventListener('click', function (event) {
       const t = event.target;
-      if (t && t.closest && t.closest('button, a, summary, input, select, label')) stopIntro();
+      if (!t || !t.closest || t.closest('#' + REPLAY_ID)) return;
+      if (t.closest('button, a, summary, input, select, label')) stopIntro();
     }, true);
     if (typeof root.addEventListener === 'function') {
       let width = root.innerWidth;
@@ -1127,6 +1240,10 @@
     const result = hingeResult(ctx, state.swing, state.hinge);
     drawHinge();
     UI.setResult(ctx, 'door-m4-result', result);
+    // もう一度回す: only for a door that opens outward (an inward door does
+    // not turn).
+    const replay = ctx.$(REPLAY_ID);
+    if (replay) replay.hidden = state.swing !== 'out';
     // The line over the drawing follows the swing chosen in card 2.
     const lead = ctx.$('door-m4-lead-view');
     if (lead) UI.setRich(lead, ctx.t(TEXT.m4.view[state.swing]));
@@ -1422,6 +1539,7 @@
     bindDrag();
     bindSlider();
     UI.bindRadios(c, HINGE_IDS, id => chooseHinge(id === HINGE_IDS[0] ? 'right' : 'left'));
+    UI.onPress(c, REPLAY_ID, replayTurn);
     UI.onPress(c, 'door-m5-toggle', toggleView);
     UI.bindNames(c, EDGE_IDS, id => pickEdge(id ? id.slice('door-m6-'.length) : null));
     UI.trackFold(c, 'door-four', open => { state.open.four = open; });

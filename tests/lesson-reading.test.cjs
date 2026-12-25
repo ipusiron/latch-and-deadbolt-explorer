@@ -70,10 +70,12 @@ test('card 11 says that a deadlatch alone does not lock and what decides it; the
 test('cards 11 and 12: the notes under the drawings say that the door opens inward and that the bevel faces the outside; the tag of card 11 says so too', () => {
   for (const lang of ['ja', 'en']) {
     const page = boot({ lang, hash: '#theory-11' });
-    const words = lang === 'ja' ? '内開きの扉を開けた状態で、斜面は室外側（上）を向いています。' : 'inswing door, open, with the bevel facing the outside (up)';
+    // 11 shows the door open; 12 has two figures of the door shut and two of it open.
+    const words = { '11': lang === 'ja' ? '内開きの扉を開けた状態で、斜面は室外側（上）を向いています。' : 'inswing door, open, with the bevel facing the outside (up)',
+      '12': lang === 'ja' ? '内開きの扉で、斜面は室外側（上）を向いています。' : 'an inswing door, with the bevel facing the outside (up)' };
     for (const n of ['11', '12']) {
       const foot = page.need('card-theory-' + n).querySelectorAll('p.small').map(p => p.textContent).join(' ');
-      assert.ok(foot.includes(words), n + ' ' + lang);
+      assert.ok(foot.includes(words[n]), n + ' ' + lang);
     }
     const tag = page.need('learn-11-pin').querySelectorAll('text').map(t => t.textContent);
     assert.ok(tag.includes(lang === 'ja' ? '内開きの扉を開けた状態' : 'Inswing door, open'), lang);
@@ -103,9 +105,9 @@ test('where to start: the menu, the list of key points and the chapters name the
   assert.deepEqual(copy(parts), [['first', '01', '03'], ['first', '04', '06'], ['first', '07', '08'], ['first', '09', '10'], ['more', '11', '15'], ['more', '16', '21']]);
 });
 
-test('cards 02 and 08: the other names are folded under the text (ストライク and トロヨケ; 合掌錠 and 戸先錠)', () => {
+test('cards 02 and 08: the other names are folded under the text (ストライク and トロヨケ; 合掌錠)', () => {
   const page = boot({ lang: 'ja', hash: '#learn' });
-  for (const [n, words, summary] of [['02', ['ストライク', 'トロヨケ'], '別の呼び名'], ['08', ['合掌錠', '戸先錠'], 'ほかの引き戸の錠の名前']]) {
+  for (const [n, words, summary] of [['02', ['ストライク', 'トロヨケ'], '別の呼び名'], ['08', ['合掌錠'], 'ほかの引き戸の錠の名前']]) {
     const card = page.need('card-theory-' + n);
     const text = card.children.filter(p => p.classList.contains('lead')).map(p => p.textContent).join('');
     assert.ok(text.length > 40, n);
@@ -120,4 +122,39 @@ test('cards 02 and 08: the other names are folded under the text (ストライ�
   // The edge lock stays in the text of card 08 (the hook tab names it).
   assert.match(page.need('card-theory-08').textContent, /戸の端の引手の近くに付く錠は、引手錠（ひきてじょう）です。/);
   assert.deepEqual(copy(page.errors), []);
+});
+
+// 戸先錠 is the other name of 引手錠 (one lock, two names): it stands with
+// 引手錠 where card 08 first names it, in the key point and in the text,
+// with its reading kept whole; the fold says that a single sliding door
+// has the same lock, and does not give 戸先錠 to it as a name of its own.
+// English keeps the one name (no settled English name was found).
+test('card 08: 戸先錠 stands with 引手錠, as its other name, in the key point and in the text', () => {
+  for (const lang of ['ja', 'en']) {
+    const page = boot({ lang, hash: '#learn' });
+    const card = page.need('card-theory-08');
+    const point = card.querySelector('.learn-point').textContent.replace(lang === 'ja' ? '要点' : 'Key point', '');
+    const leads = card.children.filter(p => p.classList.contains('lead')).map(p => p.textContent);
+    const fold = page.need('learn-more-08').textContent;
+    if (lang === 'ja') {
+      assert.equal(point, '引違い戸の中央に付く錠が召合錠（めしあわせじょう）、戸の端の引手の近くに付く錠が引手錠（ひきてじょう）で、戸先錠（とさきじょう）とも呼びます。');
+      assert.equal(leads.filter(p => p.includes('戸先錠')).length, 1);
+      assert.ok(leads.includes('戸の端の引手の近くに付く錠は、引手錠（ひきてじょう）です。戸先錠（とさきじょう）とも呼びます。'));
+      // The name and its reading never break apart (in the point and in the text).
+      for (const where of [card.querySelector('.learn-point')].concat(card.children.filter(p => p.classList.contains('lead')))) {
+        if (!where.textContent.includes('戸先錠')) continue;
+        assert.equal(where.querySelectorAll('.nowrap').some(n => n.textContent === '戸先錠（とさきじょう）'), true);
+      }
+      assert.ok(fold.includes('1枚の引き戸の戸先に付く錠も、引手錠と呼びます。'));
+      assert.equal(fold.includes('戸先錠'), false);
+      // Never two locks side by side.
+      assert.equal(/戸先錠や|や戸先錠|戸先錠と引手錠|引手錠と戸先錠|戸先錠と呼びます/.test(card.textContent), false);
+    } else {
+      assert.equal(point, 'The lock in the middle of bypass sliding doors is the meeting-stile lock; the lock at the end of a door near the pull is the edge lock.');
+      assert.ok(leads.includes('A lock at the edge of a panel near the pull is an edge lock near the pull.'));
+      assert.ok(fold.includes('The lock on the leading edge of a single sliding door is an edge lock too.'));
+      assert.equal(/戸先|tosaki/i.test(card.textContent), false);
+    }
+    assert.deepEqual(copy(page.errors), []);
+  }
 });

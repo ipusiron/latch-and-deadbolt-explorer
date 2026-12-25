@@ -30,13 +30,32 @@
       still: ['本締まり（ロック状態）のまま', 'Still deadbolted (locked)']
     },
     rows: { latch: ['ラッチボルトの高さ', 'At the latch bolt'], deadbolt: ['デッドボルトの高さ', 'At the deadbolt'] },
+    // Card 3: two buttons, the thumbturn from the room side and the correct
+    // key from the outside. Each throws the deadbolt; once the door is
+    // deadbolted, both turn it back (逆に回す), and then both throw it again,
+    // as often as you like (no 最初に戻す). Turned back, each says what card 5
+    // says of the same movement (keys.thumbturn.done, keys.correct.done).
     thumbturn: {
-      title: ['サムターンで|本締まりに|する', 'Deadbolt the door with the thumbturn'],
+      // (No break before する: a narrow screen breaks before 本締まりにする.)
+      title: ['サムターンか|鍵で|本締まりにする', 'Deadbolt the door with the thumbturn or a key'],
       lead: ['この図の錠のデッドボルトは、室内側のサムターンか室外側の鍵を回したときだけ出入りし、バネでひとりでに出ることはありません（扉を閉めると自動で出る錠は' + UI.lesson('18', '座学18') + '）。デッドボルトが受座' + UI.nw('（うけざ）') + 'に入った状態を本締まり' + UI.nw('（ほんじまり）') + 'と呼びます。',
         'In the lock of these drawings, the deadbolt moves in and out only when you turn the thumbturn on the room side or a key from the outside, and no spring pushes it out by itself (for locks that throw it when the door closes, see ' + UI.lesson('18', 'card 18 in the Learn tab') + '). When the deadbolt is in the strike, the door is deadbolted.'],
-      button: ['サムターンを回す', 'Turn the thumbturn'],
-      done: ['デッドボルトが出て受座の穴に入り、本締まりになりました。',
-        'The deadbolt came out into the strike opening, and the door is now deadbolted.']
+      label: ['回す部品', 'What you turn'],
+      turn: {
+        // The words break before the thing turned, never before 回す alone.
+        button: ['室内側から|サムターンを回す', 'Turn the thumbturn from the room side'],
+        back: ['室内側から|サムターンを|逆に回す', 'Turn the thumbturn back from the room side'],
+        done: ['デッドボルトが出て受座の穴に入り、本締まりになりました。',
+          'The deadbolt came out into the strike opening, and the door is now deadbolted.']
+      },
+      // The key goes in as in card 5 and turns the other way, the way that
+      // throws the deadbolt (counterclockwise as seen from outside).
+      key: {
+        button: ['室外側から|合う鍵を回す', 'Turn the correct key from the outside'],
+        back: ['室外側から|合う鍵を|逆に回す', 'Turn the correct key back from the outside'],
+        done: ['シリンダーの中の筒（内筒）が回り、錠箱の中の仕組みを通ってデッドボルトが押し出されて受座の穴に入り、室内側のサムターンもいっしょに回りました（施錠）。',
+          'The plug (the turning part inside the cylinder) turned, the parts in the lock case pushed the deadbolt out into the strike opening, and the thumbturn on the room side turned with it (locked).']
+      }
     },
     handle: {
       title: ['本締まりの扉で|レバーハンドルを|操作する', 'Operate the lever handle on a deadbolted door'],
@@ -186,7 +205,9 @@
       { swatch: 'key-move', text: ['鍵のまわりの矢印：鍵を差し込む向きと回す向き', 'Arrows by the key: the way it goes in and the way it turns'] },
       { swatch: 'before', text: ['細かい点線：動く前の位置', 'Fine dots: where a part was before it moved'] },
       { swatch: 'hit', text: ['太い輪と「ここで当たる」：デッドボルトが戸枠に当たった所', 'Thick ring and “It hits here”: where the deadbolt hits the door frame'] },
-      { swatch: 'stop', text: ['丸と「ここで止まる」：受座に入ったまま扉を止めているデッドボルト', 'Circle and “Stops here”: the deadbolt that stays in the strike and holds the door'] },
+      // Card 4: the deadbolt does not move, it stays in the strike and keeps
+      // the door shut (ここで止まる is the place where a moving bolt stops).
+      { swatch: 'stop', text: ['丸と「ここで止まったまま」：受座に入ったまま扉を止め続けているデッドボルト', 'Circle and “Still held here”: the deadbolt that stays in the strike and keeps holding the door'] },
       { swatch: 'force', text: ['太い矢印：扉が閉まる向き', 'Thick arrow: the way the door closes'] },
       { swatch: 'faded', text: ['薄く描いた操作部：そのカードで操作しない部品', 'Pale controls: the parts the card does not use'] }
     ],
@@ -199,8 +220,10 @@
       ['室内側のレバーハンドルで、デッドボルトもいっしょに引き込む錠もある', 'On some locks, the lever handle on the room side pulls the deadbolt in as well'],
       ['「トイレのドア」タブの表示錠のように、室外側のハンドルを動かなくして、ラッチボルトだけで施錠する錠もある（守りの話は' + UI.lesson('11', '座学11〜15') + '）',
         'Like the privacy lock in the Toilet door tab, some locks lock with the latch bolt alone, by stopping the handle on the outside from moving (for how such a door is guarded, see ' + UI.lesson('11', 'cards 11–15 in the Learn tab') + ')'],
-      ['操作部の図では、差し込む向きがわかるように鍵だけを左上から見た斜めの形で描き（鍵は扉の面に垂直に差し込む）、鍵を縦に戻して抜く所は描いていない',
-        'In the drawing of the controls, only the key is drawn at a slant, as seen from the upper left, to show the way it goes in (a key goes in at right angles to the face of the door); turning it back upright and pulling it out are not drawn'],
+      // (Card 3 turns its key back with the deadbolt and draws it out; a key
+      // turned back alone, the deadbolt left where it is, is never drawn.)
+      ['操作部の図では、差し込む向きがわかるように鍵だけを左上から見た斜めの形で描き（鍵は扉の面に垂直に差し込む）、回した鍵だけを縦に戻す所（デッドボルトは動かさない）は描いていない',
+        'In the drawing of the controls, only the key is drawn at a slant, as seen from the upper left, to show the way it goes in (a key goes in at right angles to the face of the door); a key turned back upright on its own, with the deadbolt left where it is, is not drawn'],
       ['扉が閉まる動きは、蝶番のまわりの回転を省いて平行移動で描いた', 'The closing door is drawn moving straight, without its turn on the hinges']
     ]
   };
@@ -226,21 +249,42 @@
   // show) that follows the phase, or the movement while it plays.
 
   const KEYS = Object.freeze(['thumbturn', 'handle', 'keys', 'thrown']);
+  // Card 3: a set of two buttons, the thumbturn and the correct key.
+  const WAYS = Object.freeze(['turn', 'key']);
+  const TURN_SET = 'deadbolt-thumbturn-choose', TURN_WHY = TURN_SET + '-why';
   // Card 5: a set of three buttons (the line under it says why they wait).
   const CHOICES = Object.freeze(['correct', 'wrong', 'thumbturn']);
   const SET = 'deadbolt-keys-choose', WHY = SET + '-why';
-  // use: the parts of the strip the card moves ('both' before card 5 is
-  // pressed: the cylinder and the thumbturn); the rest are drawn pale.
+  // use: the parts of the strip the card moves ('both' before card 3 or 5
+  // is pressed: the cylinder and the thumbturn); the rest are drawn pale.
   // key: the key in the strip (keyIn: how far in; keyTurn: the key that
-  // fits, a quarter turn; keyTry: a wrong key, which gives a little and
-  // comes back); noTurn: the tag of a wrong key.
+  // fits, a quarter turn per unit, clockwise as seen from the outside, as
+  // in card 5, and the other way below 0, as in card 3; keyTry: a wrong
+  // key, which gives a little and comes back); noTurn: the tag of a wrong
+  // key. keyDir and keyTurning: the way the key turns now and how far
+  // that turn has gone, for the curved arrow (null: as keyTurn says);
+  // keyOut: the key is drawn out of the keyhole (no arrow of the way in).
+  // move: the way the deadbolt moves, for the arrow on it.
   // held: the deadbolt stays in the strike (card 4, once the lever handle
-  // has pulled the latch bolt in): a circle and ここで止まる on it.
+  // has pulled the latch bolt in): a circle and ここで止まったまま on it.
   const BASE = Object.freeze({ gap: 0, latch: 1, deadbolt: 1, lever: 0, thumbturn: 1, key: 'none', keyIn: 0, keyTurn: 0, keyTry: 0,
-    from: 'thumbturn', linkTop: false, linkBottom: false, hit: false, held: false, noTurn: false, use: 'none' });
+    keyDir: null, keyTurning: null, keyOut: false,
+    from: 'thumbturn', linkTop: false, linkBottom: false, move: 'in', hit: false, held: false, noTurn: false, use: 'none' });
   const at = function (over) { return Object.freeze(Object.assign({}, BASE, over)); };
   const POSES = Object.freeze({
-    thumbturn: { start: at({ deadbolt: 0, thumbturn: 0, use: 'thumbturn' }), end: at({ linkBottom: true, use: 'thumbturn' }) },
+    // Card 3: latched at the start; deadbolted with the thumbturn, or with
+    // the key (left in the keyhole, turned the way that throws the bolt);
+    // latched again with the thumbturn turned back, with the key turned
+    // back and drawn out (unkeyed), or with a key put in and turned as in
+    // card 5 once the thumbturn had thrown the bolt (opened).
+    thumbturn: {
+      start: at({ deadbolt: 0, thumbturn: 0, move: 'out', use: 'both' }),
+      turned: at({ linkBottom: true, move: 'out', use: 'thumbturn' }),
+      keyed: at({ key: 'correct', keyIn: 1, keyTurn: -1, from: 'key', linkBottom: true, move: 'out', use: 'cylinder' }),
+      unturned: at({ deadbolt: 0, thumbturn: 0, linkBottom: true, use: 'thumbturn' }),
+      unkeyed: at({ deadbolt: 0, thumbturn: 0, from: 'key', linkBottom: true, use: 'cylinder' }),
+      opened: at({ key: 'correct', keyIn: 1, keyTurn: 1, deadbolt: 0, thumbturn: 0, from: 'key', linkBottom: true, use: 'cylinder' })
+    },
     handle: { start: at({ use: 'lever' }), mid: at({ lever: 1, latch: 0, linkTop: true, held: true, use: 'lever' }), end: at({ held: true, use: 'lever' }) },
     keys: {
       start: at({ use: 'both' }),
@@ -252,7 +296,7 @@
   });
   // The state of a front door each phase shows (for the state diagram).
   const LOCKS = Object.freeze({
-    thumbturn: { start: 'latched', end: 'deadbolted' },
+    thumbturn: { start: 'latched', turned: 'deadbolted', keyed: 'deadbolted', unturned: 'latched', unkeyed: 'latched', opened: 'latched' },
     handle: { start: 'deadbolted', mid: 'deadbolted', end: 'deadbolted' },
     keys: { start: 'deadbolted', correct: 'latched', wrong: 'deadbolted', thumbturn: 'latched' },
     thrown: { start: 'open', end: 'open' }
@@ -287,6 +331,9 @@
     return p;
   }
   function done(key) { return state[key].phase !== 'start'; }
+  // Card 3: whether the door stands deadbolted (the two buttons then turn
+  // the deadbolt back).
+  function thrownBy3() { return LOCKS.thumbturn[state.thumbturn.phase] === 'deadbolted'; }
 
   function resultOf(key) {
     const phase = state[key].phase;
@@ -294,7 +341,14 @@
       if (phase === 'start') return UI.idle(TEXT.tags.deadbolted);
       return { text: TEXT.keys[phase].done, tag: phase === 'wrong' ? TEXT.tags.still : TEXT.tags.latched };
     }
-    if (key === 'thumbturn') return phase === 'end' ? { text: TEXT.thumbturn.done, tag: TEXT.tags.deadbolted } : UI.idle(TEXT.tags.latched);
+    if (key === 'thumbturn') {
+      if (phase === 'turned') return { text: TEXT.thumbturn.turn.done, tag: TEXT.tags.deadbolted };
+      if (phase === 'keyed') return { text: TEXT.thumbturn.key.done, tag: TEXT.tags.deadbolted };
+      // Turned back: the same movements as in card 5, in the same words.
+      if (phase === 'unturned') return { text: TEXT.keys.thumbturn.done, tag: TEXT.tags.latched };
+      if (phase === 'unkeyed' || phase === 'opened') return { text: TEXT.keys.correct.done, tag: TEXT.tags.latched };
+      return UI.idle(TEXT.tags.latched);
+    }
     if (key === 'handle') return phase === 'start' ? UI.idle(TEXT.tags.deadbolted) : { text: TEXT.handle.done, tag: TEXT.tags.still };
     return phase === 'end' ? { text: TEXT.thrown.done, tag: TEXT.tags.open } : UI.idle(TEXT.tags.open);
   }
@@ -302,7 +356,8 @@
   // (tag) where the result only asks for a button.
   function moving(r) { return r.text === UI.WORDS.idle ? { tag: r.tag } : r; }
   const VARIANTS = Object.freeze({
-    thumbturn: [UI.idle(TEXT.tags.latched), { text: TEXT.thumbturn.done, tag: TEXT.tags.deadbolted }],
+    thumbturn: [UI.idle(TEXT.tags.latched), { text: TEXT.thumbturn.turn.done, tag: TEXT.tags.deadbolted }, { text: TEXT.thumbturn.key.done, tag: TEXT.tags.deadbolted },
+      { text: TEXT.keys.thumbturn.done, tag: TEXT.tags.latched }, { text: TEXT.keys.correct.done, tag: TEXT.tags.latched }],
     handle: [UI.idle(TEXT.tags.deadbolted), { text: TEXT.handle.done, tag: TEXT.tags.still }],
     keys: [UI.idle(TEXT.tags.deadbolted), { text: TEXT.keys.correct.done, tag: TEXT.tags.latched },
       { text: TEXT.keys.wrong.done, tag: TEXT.tags.still }, { text: TEXT.keys.thumbturn.done, tag: TEXT.tags.latched }],
@@ -322,7 +377,7 @@
       Object.assign({ title: t(TEXT.rows.latch), cut: 'latch' }, base, { marks: Object.assign({ closing: closing },
         links ? { link: { from: 'spindle', active: p.linkTop, move: 'in' } } : {}) }),
       Object.assign({ title: t(TEXT.rows.deadbolt), cut: 'deadbolt' }, base, { marks: Object.assign({ closing: closing, hit: p.hit ? 'frame' : null, held: Boolean(p.held) },
-        links ? { link: { from: p.from, active: p.linkBottom, move: key === 'thumbturn' ? 'out' : 'in' } } : {}) })
+        links ? { link: { from: p.from, active: p.linkBottom, move: p.move } } : {}) })
     ];
   }
   // The parts of the strip (F8) the card moves; the rest are drawn pale.
@@ -361,8 +416,13 @@
     const room = key === 'thrown' ? { travel: GAP.thrown, whole: true } : {};
     paint(id(key, 'section'), 'draw', Object.assign({ lang: ctx.lang, title: t(TEXT.figures.section), desc: desc, view: 'case', frame: true, names: 'all', pick: null, rows: rows(key, p) }, room),
       { w: 360, h: 400 });
-    paint(id(key, 'strip'), 'drawStrip', { lang: ctx.lang, title: t(TEXT.figures.strip), desc: desc, active: active(p),
-      lever: p.lever, thumbturn: p.thumbturn, key: p.key, keyIn: p.keyIn, keyTurn: p.keyTurn, keyTry: p.keyTry, tag: p.noTurn ? t(TEXT.keys.noTurn) : null },
+    // keyDir, keyTurning and keyOut go only where they are set (card 3).
+    const extra = {};
+    if (p.keyDir !== null) extra.keyDir = p.keyDir;
+    if (p.keyTurning !== null) extra.keyTurning = p.keyTurning;
+    if (p.keyOut) extra.keyOut = true;
+    paint(id(key, 'strip'), 'drawStrip', Object.assign({ lang: ctx.lang, title: t(TEXT.figures.strip), desc: desc, active: active(p),
+      lever: p.lever, thumbturn: p.thumbturn, key: p.key, keyIn: p.keyIn, keyTurn: p.keyTurn, keyTry: p.keyTry, tag: p.noTurn ? t(TEXT.keys.noTurn) : null }, extra),
     { w: 360, h: 130 });
   }
   function set(key, values) { Object.assign(pose[key], values); draw(key); }
@@ -395,7 +455,18 @@
       UI.setBusy(ctx, ids, false, WHY);
       UI.setPressed(ctx, ids, done('keys') ? id('keys', state.keys.phase) : null);
       UI.setCompare(ctx, id('keys', 'compare'), done('keys') ? COMPARE : 'idle');
-    } else UI.setPrimary(ctx, id(key, 'go'), done(key) ? 'done' : 'ready', TEXT[key].button);
+    } else if (key === 'thumbturn') {
+      // The two buttons say what they do now: throw the deadbolt, or turn
+      // it back once the door is deadbolted. Neither is marked as pressed
+      // (see wayButtons).
+      const ids = WAYS.map(function (w) { return id('thumbturn', w); });
+      UI.setBusy(ctx, ids, false, TURN_WHY);
+      sayWays();
+    } else {
+      // Card 4 keeps its words: the lever handle, let go, has gone back by
+      // itself. Card 6 shows 最初に戻す once the door has met the frame.
+      UI.setPrimary(ctx, id(key, 'go'), key === 'thrown' && done(key) ? 'done' : 'ready', TEXT[key].button);
+    }
     if (moved) { state.current = LOCKS[key][state[key].phase]; drawFold(); }
   }
   // The timing of the strip (F8). A press first leaves the parts as they
@@ -410,11 +481,38 @@
   // How far the bolt has moved when the turn has gone k (0..1).
   function after(k) { return D.clamp((k - TIME.half) / (1 - TIME.half), 0, 1); }
   const MOVES = {
-    // Card 3: the thumbturn turns, and from halfway the deadbolt comes out.
-    thumbturn: function () {
+    // A thumbturn turns (on: it throws the deadbolt; off: it takes it back),
+    // and from halfway the deadbolt moves with it. Cards 3 and 5.
+    thumbturn: function (card, on) {
       return [
         { wait: TIME.hold },
-        { ms: TIME.turn, step: function (k) { set('thumbturn', { thumbturn: k, linkBottom: k >= TIME.half, deadbolt: after(k) }); } }
+        { ms: TIME.turn, step: function (k) { const a = after(k); set(card, { thumbturn: on ? k : 1 - k, linkBottom: k >= TIME.half, deadbolt: on ? a : 1 - a }); } }
+      ];
+    },
+    // The correct key waits in front of the keyhole, goes in upright, in
+    // line with the keyway, and turns a quarter turn with the plug:
+    // clockwise as seen from the outside takes the deadbolt back (card 5,
+    // and card 3 once the thumbturn has thrown it), the other way throws it
+    // (on, card 3). From 45 degrees on, the deadbolt moves and the
+    // thumbturn on the room side turns with it.
+    key: function (card, on) {
+      return [
+        { ms: TIME.hold, step: function () { set(card, { key: 'correct', from: 'key', keyIn: 0, keyTurn: 0 }); } },
+        { ms: TIME.insert, step: function (k) { set(card, { keyIn: k }); } },
+        { wait: TIME.pause },
+        { ms: TIME.turn, step: function (k) { const a = after(k); set(card, { keyTurn: on ? -k : k, linkBottom: k >= TIME.half, deadbolt: on ? a : 1 - a, thumbturn: on ? a : 1 - a }); } }
+      ];
+    },
+    // Card 3: the key that threw the deadbolt, still in the keyhole, turns
+    // back upright (clockwise) in the same time; from halfway the deadbolt
+    // goes in and the thumbturn turns back. Then the key comes out the way
+    // it went in (with no arrow: the straight arrow shows the way in).
+    keyBack: function (card) {
+      return [
+        { wait: TIME.hold },
+        { ms: TIME.turn, step: function (k) { const a = after(k); set(card, { keyTurn: k - 1, keyDir: 1, keyTurning: k, linkBottom: k >= TIME.half, deadbolt: 1 - a, thumbturn: 1 - a }); } },
+        { wait: TIME.pause },
+        { ms: TIME.insert, step: function (k) { set(card, { keyIn: 1 - k, keyOut: true }); } }
       ];
     },
     // Card 4: the lever handle pulls the latch bolt in; the door stays shut;
@@ -428,18 +526,9 @@
       ];
     },
     // Card 5: from deadbolted, the correct key, a wrong key or the thumbturn.
-    // The key waits in front of the keyhole, goes in upright, in line with
-    // the keyway, and the one that fits turns a quarter turn with the plug;
-    // from 45 degrees on, the deadbolt goes in and the thumbturn on the room
-    // side turns with it.
-    correct: function () {
-      return [
-        { ms: TIME.hold, step: function () { set('keys', { key: 'correct', from: 'key', keyIn: 0 }); } },
-        { ms: TIME.insert, step: function (k) { set('keys', { keyIn: k }); } },
-        { wait: TIME.pause },
-        { ms: TIME.turn, step: function (k) { const a = after(k); set('keys', { keyTurn: k, linkBottom: k >= TIME.half, deadbolt: 1 - a, thumbturn: 1 - a }); } }
-      ];
-    },
+    // The key that fits and the thumbturn take the deadbolt back as above
+    // (the same movements as when card 3 turns them back).
+    correct: function () { return MOVES.key('keys', false); },
     // A wrong key goes all the way in, gives a little twice when it is
     // turned and comes back (the plug stays); then the tag.
     wrong: function () {
@@ -452,12 +541,7 @@
       ];
     },
     // The thumbturn turns back, and from halfway the deadbolt goes in.
-    thumbturn2: function () {
-      return [
-        { wait: TIME.hold },
-        { ms: TIME.turn, step: function (k) { set('keys', { thumbturn: 1 - k, linkBottom: k >= TIME.half, deadbolt: 1 - after(k) }); } }
-      ];
-    },
+    thumbturn2: function () { return MOVES.thumbturn('keys', false); },
     // Card 6: the door closes until the square tip meets the frame.
     thrown: function () {
       return [{ ms: 600, step: function (k) { const g = lerp(GAP.thrown, GAP.frame, k); set('thrown', { gap: g, latch: latchAt(g), hit: k >= 1 }); } }];
@@ -471,17 +555,55 @@
     const handle = UI.play(ctx, parts, finish);
     if (handle.running) runs[key] = handle;
   }
+  // Cards 4 and 6 (one main button). Card 6 shows 最初に戻す once the door
+  // has met the frame. Card 4 keeps its words, and every press starts again
+  // from deadbolted (as the buttons of card 5 do): the lever handle goes
+  // down, the latch bolt goes in, and let go, both go back by themselves.
   function press(key) {
-    if (done(key)) {
+    if (key !== 'handle' && done(key)) {
       stopRun(key, false);
       state[key].phase = 'start';
       settle(key, true);
       return;
     }
+    const again = done(key);
+    if (again) {
+      stopRun(key, false);
+      state[key].phase = 'start';
+      pose[key] = poseFor(key);
+      draw(key);
+    }
     UI.setPrimary(ctx, id(key, 'go'), 'busy');
-    // The result keeps what it showed (and its tag) until the end, read once.
-    UI.holdResult(ctx, id(key, 'result'));
+    // The result keeps what it showed (and its tag) until the end, read
+    // once; pressed again, card 4 shows its start (as before the first
+    // press) until then.
+    UI.holdResult(ctx, id(key, 'result'), again ? resultOf(key) : undefined);
     run(key, MOVES[key](), function () { state[key].phase = 'end'; settle(key, true); });
+  }
+  // Card 3: the thumbturn (turn) or the correct key (key) throws the
+  // deadbolt, or, once the door is deadbolted, turns it back. Each
+  // movement starts where the card stands; the part the button turns is
+  // drawn as it is and the other pale. The key left in the keyhole by the
+  // key that threw the bolt stays there only for that key to turn it back
+  // (a press of the thumbturn takes it away, as a new press of card 5
+  // does); with no key in the keyhole, a key goes in and turns as in card 5.
+  function turnWay(way) {
+    const phase = state.thumbturn.phase, back = thrownBy3();
+    const inKey = back && way === 'key' && phase === 'keyed';
+    const end = !back ? (way === 'turn' ? 'turned' : 'keyed') : way === 'turn' ? 'unturned' : inKey ? 'unkeyed' : 'opened';
+    const moves = way === 'turn' ? MOVES.thumbturn('thumbturn', !back) : inKey ? MOVES.keyBack('thumbturn') : MOVES.key('thumbturn', !back);
+    stopRun('thumbturn', false);
+    const finish = function () { state.thumbturn.phase = end; settle('thumbturn', true); };
+    if (ctx.reduced()) { finish(); return; }
+    pose.thumbturn = Object.assign({}, POSES.thumbturn[back ? 'turned' : 'start'], {
+      use: way === 'turn' ? 'thumbturn' : 'cylinder', from: way === 'turn' ? 'thumbturn' : 'key', linkBottom: false, move: back ? 'in' : 'out'
+    }, inKey ? { key: 'correct', keyIn: 1, keyTurn: -1 } : {});
+    const ids = WAYS.map(function (w) { return id('thumbturn', w); });
+    // The result keeps what it showed (and its tag) until the end, read once.
+    UI.holdResult(ctx, id('thumbturn', 'result'));
+    UI.setBusy(ctx, ids, true, TURN_WHY);
+    draw('thumbturn');
+    run('thumbturn', moves, finish);
   }
   // Card 5: every button starts again from deadbolted.
   function choose(choice) {
@@ -519,12 +641,30 @@
     if (S && typeof S.group === 'function') return S.group('deadbolt', c);
     return UI.group({ id: 'deadbolt-g1', title: TEXT.see, body: '' }, c);
   }
+  // Card 3: the two buttons, a set (with the line under them that says why
+  // they wait), each with both its words (…を回す, out; …を逆に回す, back)
+  // in one place (UI.buttons with words), so that the button keeps the
+  // height of the longer words when they change and nothing under it moves.
+  // Neither is marked as pressed (no aria-pressed, so no check mark and no
+  // fill, unlike card 5): the words of the button pressed turn to the next
+  // step, so a mark would sit on what has not been done (…を逆に回す just
+  // after the turn, …を回す once it is turned back). The state is told by
+  // the words on the buttons and by the result and its tag; which part
+  // turned, by the strip and the result.
+  function waysNow() { return thrownBy3() ? 'back' : 'out'; }
+  function wayButtons(c) {
+    return UI.buttons({ id: TURN_SET, label: TEXT.thumbturn.label,
+      items: WAYS.map(function (w) { return { id: id('thumbturn', w), words: { out: TEXT.thumbturn[w].button, back: TEXT.thumbturn[w].back }, shown: waysNow() }; }) }, c);
+  }
+  // Show the words for now on the two buttons of card 3.
+  function sayWays() { WAYS.forEach(function (w) { UI.setWords(ctx, id('thumbturn', w), waysNow()); }); }
   function card(key, num, c) {
     const T = TEXT[key];
     const control = key === 'keys'
       ? UI.buttons({ id: SET, label: T.label, pressed: true, now: done('keys') ? id('keys', state.keys.phase) : null,
         items: CHOICES.map(function (choice) { return { id: id('keys', choice), label: T[choice].button }; }) }, c)
-      : UI.primary({ id: id(key, 'go'), label: done(key) ? UI.WORDS.again : T.button }, c);
+      : key === 'thumbturn' ? wayButtons(c)
+        : UI.primary({ id: id(key, 'go'), label: key === 'thrown' && done(key) ? UI.WORDS.again : T.button }, c);
     return UI.card({
       id: 'card-deadbolt-' + key, num: num, title: T.title, lead: T.lead,
       figure: rig(key, c), control: control,
@@ -552,6 +692,7 @@
     if (S && typeof S.bind === 'function') S.bind('deadbolt', c);
     KEYS.forEach(function (key) {
       if (key === 'keys') CHOICES.forEach(function (choice) { UI.onPress(c, id('keys', choice), function () { choose(choice); }); });
+      else if (key === 'thumbturn') WAYS.forEach(function (way) { UI.onPress(c, id('thumbturn', way), function () { turnWay(way); }); });
       else UI.onPress(c, id(key, 'go'), function () { press(key); });
       pose[key] = poseFor(key);
       draw(key);
@@ -575,7 +716,7 @@
   // buttons), for the link of its round number; like the page, they mark
   // no state in the diagram of the fold.
   const OWN = Object.freeze({
-    'deadbolt-thumbturn-start': ['thumbturn', 'start'], 'thumbturn-deadbolted': ['thumbturn', 'end'],
+    'deadbolt-thumbturn-start': ['thumbturn', 'start'], 'thumbturn-deadbolted': ['thumbturn', 'turned'], 'key-deadbolted': ['thumbturn', 'keyed'],
     'deadbolt-handle-start': ['handle', 'start'], 'deadbolted-handle': ['handle', 'mid'],
     'deadbolt-keys-start': ['keys', 'start'], 'key-correct': ['keys', 'correct'], 'key-wrong': ['keys', 'wrong'], 'thumbturn-inside': ['keys', 'thumbturn'],
     'deadbolt-thrown-start': ['thrown', 'start'], 'deadbolt-thrown-close': ['thrown', 'end'], 'lock-states': null
@@ -611,8 +752,12 @@
   // opts: { lang, current: 'open'|'latched'|'deadbolted'|null, title, desc }
   const STATES = Object.freeze(['open', 'latched', 'deadbolted']);
   // 400 wide: the text (16) stays 11px or more in a card 280px wide (the
-  // tab 座学 at a width of 320px).
-  const VIEW = Object.freeze({ w: 400, h: 516 });
+  // tab 座学 at a width of 320px). 518 high: the loops under 本締まり stand
+  // 2 below its box (LOOP_GAP), with their names under them.
+  const VIEW = Object.freeze({ w: 400, h: 518 });
+  // How far the ends of a loop stand from the box, as the straight arrows
+  // between the boxes do: the tip of a head does not touch the box.
+  const LOOP_GAP = 2;
   // Boxes one under another; the operations run in three lanes between them.
   const BOX = Object.freeze({ x: 90, w: 220, open: [20, 48], latched: [168, 64], deadbolted: [352, 64] });
   const LANE = Object.freeze({ down: 130, up: 190, without: 290 });
@@ -657,8 +802,9 @@
     D.line(without, LANE.without, b2, LANE.without, a2 + 11, { 'stroke-width': 1.6, 'stroke-dasharray': D.LINE.before.dash });
     D.head(without, LANE.without, a2, 270, { length: 11, width: 11 });
     lines(svg, LANE.without + 8, m2, pick(TEXT.diagram.without), 'start', 'op-without-key-label');
-    // A wrong key: a loop under 本締まり, back where it started.
-    const c3 = bottom('deadbolted'), loopX = BOX.x + BOX.w / 2;
+    // A wrong key: a loop under 本締まり, back where it started. The loop
+    // starts and ends LOOP_GAP under the box (its names follow it down).
+    const c3 = bottom('deadbolted') + LOOP_GAP, loopX = BOX.x + BOX.w / 2;
     D.arcArrow(svg, loopX, c3, 18, 0, 180, { part: 'op-wrong-key', width: 2.2 });
     lines(svg, loopX + 26, c3 + 28, pick(TEXT.diagram.wrong), 'start', 'op-wrong-key-label');
     // The handle on a deadbolted door (card 4): a loop of its own under
@@ -675,6 +821,6 @@
   return Object.freeze(C.register({
     id: 'deadbolt', TEXT: TEXT, panel: panel, bind: bind, show: show, stop: stop, scene: scene, drawStates: drawStates,
     // For the tests: the teaching values and the scenes of group 2.
-    GAP: GAP, STATES: STATES, VIEW: VIEW, TIME: TIME, SCENES: Object.freeze(Object.keys(OWN))
+    GAP: GAP, STATES: STATES, VIEW: VIEW, LOOP_GAP: LOOP_GAP, TIME: TIME, SCENES: Object.freeze(Object.keys(OWN))
   }));
 }));
