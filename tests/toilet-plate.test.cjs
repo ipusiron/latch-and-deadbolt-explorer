@@ -1,5 +1,5 @@
 'use strict';
-// Cards 5 and 6 of 「トイレのドア」: the push from the side is a thin plate
+// Cards 5 and 6 of 「トイレのドア」: the push on the bevel is a thin plate
 // that comes into the gap from the outside, along the edge of the door,
 // meets the bevel of the latch bolt and goes on as the latch bolt goes in.
 // Checked on the figures as the page draws them, frame by frame: the plate
@@ -277,8 +277,8 @@ test('the plate while things change: ゆっくり takes three times as long; red
 
 test('the words read aloud follow the plate: coming in, pushing the bevel, then left in fine dots; the result is read once, at the end', () => {
   const READ = {
-    ja: { entering: '外側から、板が隙間に入ってきます。', force: '隙間に入った板が、ラッチボルトの斜面を横から押しています。', left: '斜面を押した板は、扉が開く前の位置に細かい点線で残しています。', before: '細かい点線で囲んだ所は、開く前の扉の位置です。' },
-    en: { entering: 'A thin plate comes into the gap from the outside.', force: 'A thin plate in the gap pushes the bevel of the latch bolt from the side.', left: 'The thin plate that pushed the bevel stays in fine dots where it was before the door opened.', before: 'The area outlined in fine dots is where the door was before it opened.' }
+    ja: { entering: '外側から、板が隙間に入ってきます。', force: '隙間に入った板が、ラッチボルトの斜面を押しています。', left: '斜面を押した板は、扉が開く前の位置に細かい点線で残しています。', before: '細かい点線で囲んだ所は、開く前の扉の位置です。' },
+    en: { entering: 'A thin plate comes into the gap from the outside.', force: 'A thin plate in the gap pushes the bevel of the latch bolt.', left: 'The thin plate that pushed the bevel stays in fine dots where it was before the door opened.', before: 'The area outlined in fine dots is where the door was before it opened.' }
   };
   for (const lang of ['ja', 'en']) {
     const R = READ[lang];
@@ -319,7 +319,7 @@ test('card 5 says what pushes in the figure and why the card shows it; the plate
     const page = boot({ lang, hash: '#toilet' });
     const card = page.need('card-toilet-push');
     const lead = card.querySelectorAll(':scope > .lead').map(p => p.textContent).join('');
-    assert.equal(lead.endsWith(lang === 'ja' ? '「横から押す」のボタンを押すと、図の隙間に薄い板が入ってきて、この斜面を押します。' : 'When you press “Push from the side”, a thin plate comes into the gap in the drawing and pushes this bevel.'), true, lead);
+    assert.equal(lead.endsWith(lang === 'ja' ? '「斜面に沿って押し込む」のボタンを押すと、図の隙間に薄い板が入ってきて、この斜面を押します。' : 'When you press “Push in along the bevel”, a thin plate comes into the gap in the drawing and pushes this bevel.'), true, lead);
     // Why: the last of the lines under the result (the result and its two
     // lines stay where they were).
     const notes = card.querySelectorAll(':scope > .note').map(p => p.textContent);
@@ -330,7 +330,7 @@ test('card 5 says what pushes in the figure and why the card shows it; the plate
     assert.match(page.need('card-toilet-ways').textContent, lang === 'ja' ? /錠のメーカーが、外から開けるために用意した方法です。/ : /This is the way the lock manufacturer provides for opening it from outside\./);
     assert.match(page.need('card-toilet-ways').textContent, lang === 'ja' ? /錠のメーカーが用意した開け方ではなく/ : /This is not a way the lock manufacturer provides/);
     // The button, the title and the result keep their words.
-    assert.equal(page.text('toilet-push-go'), lang === 'ja' ? '横から押す' : 'Push from the side');
+    assert.equal(page.text('toilet-push-go'), lang === 'ja' ? '斜面に沿って押し込む' : 'Push in along the bevel');
     // Every sentence on the plate, in the cards and the folds of the tab:
     // 「板」 or 「薄い板」 (a thin plate) and what it does, nothing on the
     // plate itself.
@@ -364,7 +364,7 @@ test('the legend and the list of what is simplified: the plate has a sample of i
     assert.ok(gray(D.MATERIALS.push.fill) - gray(D.MATERIALS.plate.fill) >= 40 && gray(D.MATERIALS.latch.fill) - gray(D.MATERIALS.push.fill) >= 40);
     page.toggle('toilet-legend', true);
     const items = page.need('toilet-legend').querySelectorAll('li').map(li => li.textContent);
-    const plate = lang === 'ja' ? '灰色の細長い帯：斜面を横から押す板' : 'Long gray strip: the thin plate that pushes the bevel from the side';
+    const plate = lang === 'ja' ? '明るい色の細長い帯：斜面に沿ってラッチボルトを押し込む板' : 'Long bright strip: the thin plate that pushes the latch bolt in along its bevel';
     const arrow = lang === 'ja' ? '太い黒の矢印：扉が閉まる向き' : 'Thick black arrow: the way the door closes';
     assert.equal(items.indexOf(plate) >= 0 && items.indexOf(arrow) === items.indexOf(plate) + 1, true, items.join(' / '));
     // The sample is the plate's (a bar), the arrow's is the arrow.
@@ -373,8 +373,8 @@ test('the legend and the list of what is simplified: the plate has a sample of i
     assert.match(samples[items.indexOf(arrow)], /^<polygon /);
     page.toggle('toilet-simplified', true);
     const simplified = page.need('toilet-simplified').querySelectorAll('li').map(li => li.textContent);
-    assert.equal(simplified.includes(lang === 'ja' ? '扉が開いたあとの図では、閉まっていたときの扉の位置を細かい点線で示した。板も、扉が動く前の位置に細かい点線で残した（押し続けているのではない）。横から押されて開いた扉のラッチボルトは、引き込まれた位置のまま描いた（実際は、押されなくなるとバネで出てくる）'
-      : 'Once a door has opened, fine dots show where it was when shut. The thin plate stays in fine dots where it was before the door moved (it is no longer pushing). The latch bolt of a door opened by a push from the side is drawn where it was pushed in to (in fact its spring pushes it out again once nothing pushes it)'), true, simplified.join(' / '));
+    assert.equal(simplified.includes(lang === 'ja' ? '扉が開いたあとの図では、閉まっていたときの扉の位置を細かい点線で示した。板も、扉が動く前の位置に細かい点線で残した（押し続けているのではない）。斜面に沿って押し込まれたラッチボルトは、扉が開いたあとも押し込まれた位置のまま描いた（実際は、押されなくなるとバネで出てくる）'
+      : 'Once a door has opened, fine dots show where it was when shut. The thin plate stays in fine dots where it was before the door moved (it is no longer pushing). A latch bolt pushed in along its bevel is drawn where it was pushed in to, even after the door has opened (in fact its spring pushes it out again once nothing pushes it)'), true, simplified.join(' / '));
     assert.equal(simplified.includes(lang === 'ja' ? '板は、斜面を押す物を示す形だけを描いた' : 'The thin plate is drawn only as a shape that stands for what pushes the bevel'), true, simplified.join(' / '));
     assert.equal(simplified.some(s => (lang === 'ja' ? /戸当たりは省いた/ : /leave out the door stop/).test(s)), true);
     assert.deepEqual(copy(page.errors), [], lang);
@@ -383,8 +383,8 @@ test('the legend and the list of what is simplified: the plate has a sample of i
 
 test('the deadlatch is named as a lock of front doors, after the toilet lock that a push does not open; never tied to the emergency release', () => {
   const NOTE = {
-    ja: 'つまみで小さなデッドボルトを出す型の表示錠では、デッドボルトが扉を留めるので、横から押しても扉は開きません。玄関などの錠でも、デッドボルトで閉まった扉は、横から押しても開きません。玄関などの錠には、ラッチボルトが押し戻されないようにガードピンで止めるデッドラッチ（座学11・座学14）もあります。デッドラッチで閉まった扉は、受座の穴が合っていてガードピンが受座の面で押し込まれていれば、横から押しても開きません。',
-    en: 'With a privacy lock whose thumbturn throws a small deadbolt, the deadbolt holds the door, so a push from the side does not open the door. On a front door or the like, too, a door held shut by a deadbolt does not open when pushed from the side. Some locks of front doors and the like are deadlatches (see card 11 and card 14 in the Learn tab), which use a guard pin to stop the latch bolt from being pushed back. A door held by a deadlatch does not open when pushed from the side, if its strike opening fits and the face of the strike holds the guard pin in.'
+    ja: 'つまみで小さなデッドボルトを出す型の表示錠では、デッドボルトに斜面がないので押し込まれず、扉は開きません。玄関などの錠でも、デッドボルトで閉まった扉は、同じ理由で開きません。玄関などの錠には、ラッチボルトが斜面に沿って押し込まれないようにガードピンで止めるデッドラッチ（座学11・座学14）もあります。デッドラッチで閉まった扉は、受座の穴が合っていてガードピンが受座の面で押し込まれていれば、斜面を押されても開きません。',
+    en: 'With a privacy lock whose thumbturn throws a small deadbolt, the deadbolt has no bevel, so it is not pushed in and the door does not open. On a front door or the like, too, a door held shut by a deadbolt does not open, for the same reason. Some locks of front doors and the like are deadlatches (see card 11 and card 14 in the Learn tab), which use a guard pin so that the latch bolt cannot be pushed in along its bevel. A door held by a deadlatch does not open when the bevel is pushed, if its strike opening fits and the face of the strike holds the guard pin in.'
   };
   for (const lang of ['ja', 'en']) {
     const page = boot({ lang, hash: '#toilet' });

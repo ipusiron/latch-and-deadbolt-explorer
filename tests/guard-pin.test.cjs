@@ -80,14 +80,23 @@ test('card 12: the two states are said as 受座の面で押されている (the
   const squeeze = t => t.replace(/\s+(?=[^A-Za-z])|(?<=[^A-Za-z])\s+/g, '');
   const card = page => page.need('card-theory-12');
   assert.deepEqual(['pressed-side', 'pressed-handle', 'free-side', 'free-handle'].map(n => ja.need('learn-12-' + n).querySelector('[data-part="row-title"]').textContent),
-    ['受座の面で押されている×横から押す', '受座の面で押されている×ハンドル', '押されていない×横から押す', '押されていない×ハンドル']);
+    ['受座の面で押されている×斜面に沿って押し込む', '受座の面で押されている×ハンドル', '押されていない×斜面に沿って押し込む', '押されていない×ハンドル']);
   assert.deepEqual(['pressed-side', 'pressed-handle', 'free-side', 'free-handle'].map(n => en.need('learn-12-' + n).querySelector('[data-part="row-title"]').textContent),
-    ['Held in by the strike × push from the side', 'Held in by the strike × handle', 'Not held in × push from the side', 'Not held in × handle']);
+    ['Held in by the strike × push in along the bevel', 'Held in by the strike × handle', 'Not held in × push in along the bevel', 'Not held in × handle']);
+  // The head of the table names the two forces in the same words.
+  assert.deepEqual(card(ja).querySelectorAll('thead th').map(th => th.textContent), ['ガードピン', '斜面に沿って押し込む', 'ハンドルを操作する']);
+  assert.deepEqual(card(en).querySelectorAll('thead th').map(th => th.textContent), ['Guard pin', 'Push in along the bevel', 'Operate the handle']);
+  // Pushed at the bevel, the latch bolt is pushed in; from the handle, pulled in.
+  assert.deepEqual(card(ja).querySelectorAll('tbody tr')[1].querySelectorAll('td').map(td => td.textContent), ['ガードピンといっしょに押し込まれる', 'ガードピンといっしょに引き込まれる']);
+  assert.deepEqual(card(en).querySelectorAll('tbody tr')[1].querySelectorAll('td').map(td => td.textContent), ['Pushed in with the guard pin', 'Pulled in with the guard pin']);
   assert.deepEqual(card(ja).querySelectorAll('tbody th').map(th => th.textContent), ['受座の面で押されている（扉を閉めた状態）', '押されていない（扉を開けた状態）']);
   assert.deepEqual(card(en).querySelectorAll('tbody th').map(th => th.textContent), ['Held in by the strike (door shut)', 'Not held in (door open)']);
   const words = squeeze(textOf(card(ja).innerHTML));
-  assert.ok(words.includes('ラッチボルトが動かないのは、ガードピンが受座の面で押されたまま、横から押したときだけです。'));
-  assert.ok(words.includes('4通りのうち、ラッチボルトが動かないのは1つだけです。ガードピンが受座の面で押されたまま、横から押したときです。'));
+  assert.ok(words.includes('ラッチボルトが動かないのは、ガードピンが受座の面で押されたまま、斜面を押されたときだけです。'));
+  assert.ok(words.includes('4通りのうち、ラッチボルトが動かないのは1つだけです。ガードピンが受座の面で押されたまま、斜面を押されたときです。'));
+  // The plate in the note under the figures: a long bright strip (no name of a color).
+  assert.ok(words.includes('「斜面に沿って押し込む」の2枚で扉の端に沿っている、明るい色の細長い帯は、斜面を押す板です。「ハンドル」の2枚の矢印は、ラッチボルトが引き込まれる向きです。'));
+  assert.ok(textOf(card(en).innerHTML).replace(/\s+/g, ' ').includes('In the two “push in along the bevel” drawings, the long bright strip along the door edge is the thin plate that pushes the bevel.'));
   assert.ok(words.includes('「受座の面で押されている」2枚は扉を閉めた状態で、戸当たりは省いています（戸当たりは座学15で見ます）。「押されていない」2枚は扉を開けた状態で、戸枠は描いていません。'));
   // The way of saying it before (a finger, or the pin left alone) is gone,
   // from the lessons, the quiz and the help.

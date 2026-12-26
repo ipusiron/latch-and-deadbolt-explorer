@@ -50,6 +50,13 @@
   // the circle (ここで止まる), as the legends tell them apart; edge: the white
   // on each side of the line.
   const MARK = Object.freeze({ color: '#cf222e', ring: 4, stop: 2.8, edge: 1.6 });
+  // The blue of words that say a part holds (the tag 動かない of a deadlatch
+  // whose guard pin is held in): the same blue as the indicator 空き of the
+  // toilet lock (toilet.js TONE.vacant). On the white of a tag 6.3:1. The
+  // words say the result: the color alone never does, and no color is named
+  // on the screen. In a figure of one ink (capture-figures.py --ink) the
+  // words are black.
+  const SAFE = '#1d5bc4';
 
   // Materials, shared by the 2D figures and the 3D view. gray is the
   // brightness of the base color in gray (0-255, as Pillow's convert('L')).
@@ -68,9 +75,15 @@
     // or more darker than the deadbolt, the guard pin and the latch bolt
     // that pass through them.
     plate: Object.freeze({ fill: '#2b3439', edge: INK }),
-    // The flat plate of a push from the side, about 133: 40 or more from the
-    // latch bolt it meets, the faceplate it lies against and the white gap.
-    push: Object.freeze({ fill: '#7d878d', edge: INK }),
+    // The thin plate that pushes on the bevel: the one part in a color of
+    // its own, a bright red-purple with a darker edge of the same hue, so
+    // that it reads at a glance as a thing that does not belong to the
+    // lock. It is far from the brass of the latch bolt, the dark plates,
+    // the white gap, the red of a mark (MARK) and the blue of SAFE, for
+    // every kind of color vision. In gray about 120: 40 or more from the
+    // latch bolt it meets (193), the faceplate it lies against (50) and
+    // the white gap (255). On white 3.7:1, on the dark plates 3.4:1.
+    push: Object.freeze({ fill: '#f0368f', edge: '#7a1245' }),
     wall: Object.freeze({ fill: '#a5abaf', edge: INK }),            // the cut wall, about 170
     door: Object.freeze({ fill: '#ffffff', edge: INK }),
     ink: Object.freeze({ fill: INK, edge: INK })                    // springs, edges, center lines, about 40
@@ -420,7 +433,7 @@
 
   return Object.freeze({
     NS: NS, FONT: FONT, PAPER: PAPER, INK: INK, MUTED: MUTED, MIN_PX: MIN_PX, PRINT_SHARE: PRINT_SHARE,
-    LINE: LINE, MATERIALS: MATERIALS, MARK: MARK, PATTERNS: Object.freeze(Object.keys(PATTERNS)),
+    LINE: LINE, MATERIALS: MATERIALS, MARK: MARK, SAFE: SAFE, PATTERNS: Object.freeze(Object.keys(PATTERNS)),
     n: n, clamp: clamp, el: el, g: g, points: points, line: line, rect: rect, path: path, circle: circle,
     text: text, haloText: haloText, reset: reset, describe: describe, defs: defs, pattern: pattern,
     finishes: finishes, metalPath: metalPath, oval: oval, shine: shine,

@@ -26,11 +26,11 @@ const CASES = {
   'toilet T5': { view: 'latch', rows: [row({ swing: 'in', gap: 0.35, latch: 0.3, marks: { privacy: ['使用中', 'Occupied'], force: 'side', closing: false } })] },
   '座学10': { view: 'latch', travel: 0, rows: [row({ title: '内開きの扉（閉めた状態）', swing: 'in', marks: { force: 'side' } })] },
   // (The first of the four figures of 座学12 names the parts; the other three, as this one, only the guard pin.)
-  '座学12': { view: 'case', frame: false, travel: 0, names: 'pin', rows: [row({ title: '押されていない×横から押す', swing: 'in', pin: 'free', latch: 0, pinMoves: true, marks: { force: 'side', tags: [{ text: 'ガードピンといっしょに引き込まれる', at: 'latch' }] } })] },
+  '座学12': { view: 'case', frame: false, travel: 0, names: 'pin', rows: [row({ title: '押されていない×斜面に沿って押し込む', swing: 'in', pin: 'free', latch: 0, pinMoves: true, marks: { force: 'side', tags: [{ text: 'ガードピンといっしょに押し込まれる', at: 'latch' }] } })] },
   // The door shut in its frame: the face of the strike holds the guard pin in (a still figure of the lock case).
-  '座学12 押されている': { view: 'case', frame: true, travel: 0, rows: [row({ title: '受座の面で押されている×横から押す', swing: 'in', pin: 'pressed', marks: { force: 'side', tags: [{ text: '動かない', at: 'latch' }] } })] },
+  '座学12 押されている': { view: 'case', frame: true, travel: 0, rows: [row({ title: '受座の面で押されている×斜面に沿って押し込む', swing: 'in', pin: 'pressed', marks: { force: 'side', tags: [{ text: '動かない', at: 'latch', tone: 'safe' }] } })] },
   '座学11': { view: 'case', frame: false, travel: 0, rows: [row({ title: '扉を開けた状態', swing: 'in', pin: 'free' })] },
-  '座学14': { view: 'latch', travel: 0, rows: [row({ title: '大きすぎる穴', swing: 'in', pin: 'free', strike: 'large', marks: { force: 'side', tags: [{ text: '引き込まれる', at: 'latch' }] } })] },
+  '座学14': { view: 'latch', travel: 0, rows: [row({ title: '大きすぎる穴', swing: 'in', pin: 'free', strike: 'large', marks: { force: 'side', tags: [{ text: '押し込まれる', at: 'latch' }] } })] },
   '座学15': { view: 'edge', travel: 0, rows: [row({ title: '内開きの扉（閉めた状態）', swing: 'in', marks: { viewer: true } })] }
 };
 function draw(name, lang, over) {
@@ -250,7 +250,7 @@ test('the bolts move: the latch bolt goes in flush, the guard pin goes in with i
   assert.ok(Math.abs(tipOf(pressed, 'pin') - L.X(C.MODEL.pin.pressed)) < 1);
 });
 
-test('a push from the side is a flat plate in the gap, against the edge of the door, with its end on the bevel, and the word 板', () => {
+test('a push on the bevel is a flat plate in the gap, against the edge of the door, with its end on the bevel, and the word 板', () => {
   const M = C.MODEL;
   for (const name of ['toilet T5', '座学10', '座学14', '座学12', '座学12 押されている']) {
     for (const lang of ['ja', 'en']) {
@@ -687,9 +687,9 @@ test('座学11 and the four cases of 座学12: the names keep one order (and one
   // in by the face of the strike, the door is shut in its frame; not held
   // in, the door is open (no frame).
   const cases = {
-    'pressed-side': [true, row({ swing: 'in', pin: 'pressed', latch: 1, marks: { force: 'side', tags: [{ text: '動かない', at: 'latch' }] } })],
+    'pressed-side': [true, row({ swing: 'in', pin: 'pressed', latch: 1, marks: { force: 'side', tags: [{ text: '動かない', at: 'latch', tone: 'safe' }] } })],
     'pressed-handle': [true, row({ swing: 'in', pin: 'pressed', latch: 0, marks: { link: { from: 'spindle', active: true, move: 'in' }, tags: [{ text: '引き込まれる', at: 'latch' }] } })],
-    'free-side': [false, row({ swing: 'in', pin: 'free', latch: 0, pinMoves: true, marks: { force: 'side', tags: [{ text: 'ガードピンといっしょに引き込まれる', at: 'latch' }] } })],
+    'free-side': [false, row({ swing: 'in', pin: 'free', latch: 0, pinMoves: true, marks: { force: 'side', tags: [{ text: 'ガードピンといっしょに押し込まれる', at: 'latch' }] } })],
     'free-handle': [false, row({ swing: 'in', pin: 'free', latch: 0, pinMoves: true, marks: { link: { from: 'spindle', active: true, move: 'in' }, tags: [{ text: 'ガードピンといっしょに引き込まれる', at: 'latch' }] } })],
     'card 11': [false, row({ swing: 'in', pin: 'free' })]
   };

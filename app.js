@@ -36,8 +36,8 @@
       ['鎌デッドボルト', 'Hook bolt', '先が鎌のように曲がったデッドボルトです。支点を軸に回って出入りし、受座の裏に掛かります。', 'A deadbolt whose tip curves like a sickle. It turns on a pivot to come out and catches behind the strike.'],
       ['こじる・こじ破り', 'Prying', 'こじるは、扉などにむりやり力をかけて、戸枠から引き離そうとすることです。こじって扉を戸枠から引き離し、ボルトを受座から外す手口を、こじ破りと呼びます。', 'To pry is to force a door away from its frame. Prying the door far enough to take the bolt out of the strike is a known attack.'],
       ['引違い戸' + UI.nw('（ひきちがいど）') + '・召し合わせ' + UI.nw('（めしあわせ）') + '・召合錠' + UI.nw('（めしあわせじょう）'), 'Bypass sliding doors, meeting stiles and the meeting-stile lock', '2枚の戸が前後に重なって左右に滑る戸が引違い戸で、閉めたときに2枚が重なる部分が召し合わせです。召し合わせに付く錠を召合錠と呼びます。', 'Bypass sliding doors are two doors that overlap front and back and slide sideways. The edges where the two overlap when shut are the meeting stiles, and the lock there is the meeting-stile lock.'],
-      ['デッドラッチ', 'Deadlatch', 'ラッチボルトが横から押し戻されないように、小さな棒（ガードピン）で止める錠です。ガードピンは、扉を閉めると受座の面で押し込まれます。', 'A lock that uses a small pin (the guard pin) to stop the latch bolt from being pushed back from the side. The face of the strike presses the guard pin in when the door closes.'],
-      ['ガードピン', 'Guard pin', '扉を閉めると受座の面で押し込まれ、ラッチボルトが横から押し戻されないようにする小さな棒です。デッドラッチボタンやデッドロッキングプランジャーとも呼びます。シリンダーの部品にも、同じ名前のものがあります。', 'A small pin that the face of the strike presses in when the door closes. It stops the latch bolt from being pushed back from the side. It is also called a deadlatch button or a deadlocking plunger. A part of some cylinders has the same name.'],
+      ['デッドラッチ', 'Deadlatch', 'ラッチボルトが斜面に沿って押し込まれないように、小さな棒（ガードピン）で止める錠です。ガードピンは、扉を閉めると受座の面で押し込まれます。', 'A lock that uses a small pin (the guard pin) to hold the latch bolt so that it cannot be pushed in along its bevel. The face of the strike presses the guard pin in when the door closes.'],
+      ['ガードピン', 'Guard pin', '扉を閉めると受座の面で押し込まれ、ラッチボルトが斜面に沿って押し込まれないようにする小さな棒です。デッドラッチボタンやデッドロッキングプランジャーとも呼びます。シリンダーの部品にも、同じ名前のものがあります。', 'A small pin that the face of the strike presses in when the door closes. It holds the latch bolt so that it cannot be pushed in along its bevel. It is also called a deadlatch button or a deadlocking plunger. A part of some cylinders has the same name.'],
       ['受座' + UI.nw('（うけざ）') + 'と受座の舌', 'Strike and strike lip', '受座は戸枠に付く金具で、棒が入る穴があります。ストライクとも呼びます。受座の舌は受座の縁の曲がった所で、閉まってくるラッチボルトの斜面がここを滑ります。', 'The strike is the metal plate on the frame, with an opening for the bolts. The strike lip is its curved edge: the bevel of a closing latch bolt slides along it.'],
       ['箱受' + UI.nw('（はこうけ）'), 'Strike box', '受座の裏で穴の奥を覆う箱で、トロヨケとも呼びます。穴に入った棒の先は、この中に納まります。', 'The box behind the strike that closes off the back of the opening. The tip of a bolt in the opening sits inside it.'],
       ['戸当たり' + UI.nw('（とあたり）'), 'Door stop', '閉めた扉が当たって止まる所です。', 'Where a closed door rests against the frame.'],
@@ -80,12 +80,12 @@
     { title: ['扱わないこと', 'What this tool leaves out'], paragraphs: [
       ['実在する製品の名前・型番・寸法は扱いません。画面の扉と錠は架空のもので、大きさは教材のために決めた値です。',
         'This tool does not deal with the names, model numbers or dimensions of real products. The doors and locks on screen are made up, and their sizes are values chosen for teaching.'],
-      // The drawings of a push from the side (the toilet door, cards 10, 12
-      // and 14 of the lessons): the principle, up to the plate on the bevel
-      // and the latch bolt going in; nothing of the plate itself, of how one
-      // is put in, or of a way past a door stop.
-      ['斜面を横から押す図は、防犯と緊急時の知識のために、原理だけを示す図です。隙間に入った板が斜面を押して、ラッチボルトが引き込まれる所までを見せます。板の作り方や寸法、差し込み方、戸当たりのよけ方は扱いません。使っている扉の隙間に物を差し込んで試さないでください。',
-        'The drawings of a push on the bevel from the side show only the principle, as knowledge for security and for emergencies. They go as far as a thin plate in the gap pushing the bevel and the latch bolt moving back into the door. This tool does not deal with how to make such a plate or its sizes, how to put one in, or how to get past a door stop. Do not try slipping anything into the gaps of a door you use.'],
+      // The drawings of a latch bolt pushed in along its bevel (the toilet
+      // door, cards 10, 12 and 14 of the lessons): the principle, up to the
+      // plate on the bevel and the latch bolt going in; nothing of the plate
+      // itself, of how one is put in, or of a way past a door stop.
+      ['ラッチボルトを斜面に沿って押し込む図は、防犯と緊急時の知識のために、原理だけを示す図です。隙間に入った板が斜面を押して、ラッチボルトが扉の中へ押し込まれる所までを見せます。板の作り方や寸法、差し込み方、戸当たりのよけ方は扱いません。使っている扉の隙間に物を差し込んで試さないでください。',
+        'The drawings of a latch bolt pushed in along its bevel show only the principle, as knowledge for security and for emergencies. They go as far as a thin plate in the gap pushing the bevel and the latch bolt being pushed into the door. This tool does not deal with how to make such a plate or its sizes, how to put one in, or how to get past a door stop. Do not try slipping anything into the gaps of a door you use.'],
       ['本や資料の図版と文章は転載していません。参考資料は、題とリンクだけを載せています。',
         'No drawings or text are copied from books or other sources. The references are listed by title and link only.'],
       // True of the code: no network call anywhere, connect-src 'none' in

@@ -23,14 +23,14 @@ const SPEC = [
   ['開き戸で、まっすぐなデッドボルトが受座から抜けるのはいつ？', '隙間がボルトの出ている長さより広がったとき', ['扉を閉める向きに強く押したとき', '隙間がボルトの出ている長さより狭いうち'], '07'],
   // 13: the toilet door of this tool, in short (the explanation names the type).
   ['このツールのトイレの扉で、表示錠を掛けて外からハンドルを操作すると？', 'ラッチボルトは引き込まれない', ['ラッチボルトが引き込まれて開く', '表示が「空き」に変わる'], '09'],
-  ['「使用中」の扉が横から押されて開いたとき、表示はどうなる？', '「使用中」のまま', ['「空き」に変わる', '表示が消える'], '10'],
+  ['ラッチボルトが斜面に沿って押し込まれて、「使用中」の扉が開いたとき、表示はどうなる？', '「使用中」のまま', ['「空き」に変わる', '表示が消える'], '10'],
   // 15: in the words of the figures of card 12 (受座の面で押されている: the door
   // shut; 押されていない: the door open).
-  ['デッドラッチで、ラッチボルトが動かないのはどの組み合わせ？', 'ガードピンが受座の面で押されていて、横から押されたとき', ['ガードピンが押されていない状態（出たまま）で、横から押されたとき', 'ガードピンが受座の面で押されていて、ハンドルを操作したとき'], '12'],
+  ['デッドラッチで、ラッチボルトが動かないのはどの組み合わせ？', 'ガードピンが受座の面で押されていて、斜面を押されたとき', ['ガードピンが押されていない状態（出たまま）で、斜面を押されたとき', 'ガードピンが受座の面で押されていて、ハンドルを操作したとき'], '12'],
   ['ガードピンが受座の穴に入ってしまうと？', 'ふつうのラッチボルトと同じになる', ['扉が戸枠に当たって閉まらなくなる', 'ハンドルを操作しても引き込まれなくなる'], '14'],
   // 17: what catches by itself, and of those two which a push does not open
   // (the latch bolt alone does not lock).
-  ['扉を閉めるだけで掛かり、横から押されても開かないのはどれ？', 'デッドラッチ', ['ラッチボルト', 'デッドボルト'], '13'],
+  ['扉を閉めるだけで掛かり、斜面を押されても開かないのはどれ？', 'デッドラッチ', ['ラッチボルト', 'デッドボルト'], '13'],
   ['内開きの扉で、室外側から扉の端の隙間が見えにくいのはなぜ？', '戸当たりが室外側から隙間を覆うから', ['受座の舌が室外側に曲がり、隙間をふさぐから', 'ラッチボルトが長く、隙間を内側からふさぐから'], '15'],
   ['鍵を持っていない人でも、室内側からは本締まりを外せるのはなぜ？', '室内側のサムターンで動かせるから', ['室内側からは、バネでデッドボルトが戻るから', '室内側の鍵穴には、どの鍵でも入るから'], '16'],
   ['外開きの扉が室内側へ開かないのはなぜ？', '戸当たりが室内側にあり、扉が当たって止まるから', ['ラッチボルトが受座に掛かって、扉を止めるから', '蝶番が室内側にあり、扉を引き止めるから'], '03']
@@ -133,7 +133,7 @@ test('the answers agree with the rules of the lock in LatchCore', () => {
   assert.deepEqual([C.hookBolt('straight', 'swingPry', C.pry(3)).out, C.hookBolt('straight', 'swingPry', C.pry(4)).out], [false, true]);
   // 13: with the privacy lock set, the handle does not move.
   assert.equal(C.handle(lock({ door: 'closed', privacy: 'occupied', handleLocked: true })).moved, false);
-  // 14: a push from the side opens the door and leaves 使用中.
+  // 14: a push on the bevel opens the door and leaves 使用中.
   const pushed = C.pushSide(lock({ swing: 'in', door: 'closed', privacy: 'occupied', handleLocked: true }));
   assert.deepEqual([pushed.opened, pushed.state.privacy], [true, 'occupied']);
   // 15 and 16: the deadlatch and the opening of the strike.
@@ -446,7 +446,7 @@ test('the figures never give the answer away: no words of the right choice, no s
     // that says what a push would do.
     const q16 = page.need('quiz-fig-16'), w16 = figureWords(page, 'quiz-fig-16');
     assert.match(w16, lang === 'ja' ? /穴に入った/ : /In the opening/);
-    assert.doesNotMatch(w16, lang === 'ja' ? /引き込まれ|動かない|ふつう/ : /Pushed back|Does not move|ordinary/i);
+    assert.doesNotMatch(w16, lang === 'ja' ? /引き込まれ|押し込まれ|動かない|ふつう/ : /Pushed back|Pushed in|Does not move|ordinary/i);
     assert.equal(q16.querySelectorAll('[data-part="force"], [data-part="tag"]').length, 0);
     assert.ok(q16.querySelector('[data-part="pin"]'));
   }

@@ -38,7 +38,11 @@ handing-title), and write no title file.
 black, for one-colour print. Light gray lines get thinner by how light they
 were, so that a pattern keeps about the same tone (never under 0.3 units).
 The marks (the red rings and circles, data-mark="attention") turn black,
-as heavy, on their white edge.
+as heavy, on their white edge. The blue words of a tag (data-tone="safe")
+turn black too. The thin plate in the gap keeps its fill (a gray tone in
+one ink); its edge, and the fine dots where it was, turn black.
+Only the figures of the scene change: in the PNG of the whole card
+(_card.png), any other figure of the card stays as the page draws it.
 --plain: take off the rounded frame of each figure (its corners too, and
 the frame round a strip and a section drawn together, with the line between
 them) and the background between the figures of a grid or a pair.
@@ -205,6 +209,13 @@ PREPARE = r"""(o) => {
     // The marks (the red ring or circle of ここで当たる, ここで止まる and the
     // like, draw.js MARK): black, as heavy, on their white edge.
     for (const svg of svgs) for (const el of svg.querySelectorAll('[data-mark="attention"]')) { el.setAttribute('stroke', '#000000'); changed += 1; }
+    // The blue words of a tag (section.js tone 'safe', draw.js SAFE): black,
+    // as the red marks are. The words say the result without the color.
+    for (const svg of svgs) for (const el of svg.querySelectorAll('[data-tone="safe"] text, [data-tone="safe"] tspan')) { el.setAttribute('fill', '#000000'); changed += 1; }
+    // The thin plate in the gap (draw.js MATERIALS.push) keeps its fill, a
+    // gray tone in one ink; its colored edge, and the fine dots where it
+    // was once the door has opened, are lines: black.
+    for (const svg of svgs) for (const el of svg.querySelectorAll('[data-part="force-plate"], [data-part="force-before"]')) { el.setAttribute('stroke', '#000000'); changed += 1; }
   }
   return { titles: titles, changed: changed, states: states };
 }"""
@@ -486,7 +497,8 @@ def main():
     parser.add_argument('--lang', choices=['ja', 'en'], default='ja')
     parser.add_argument('--figure', help='Take one figure by its data-figure name (fig-...).')
     parser.add_argument('--no-title', action='store_true', help='Leave out the titles drawn in a figure, and write no title file.')
-    parser.add_argument('--ink', action='store_true', help='Draw thin gray lines and the red marks in pure black, for one-colour print.')
+    parser.add_argument('--ink', action='store_true', help='Draw thin gray lines and the red marks in pure black, for one-colour print.'
+                        ' The blue words of a tag and the edge of the thin plate turn black too; the fill of the plate stays.')
     parser.add_argument('--plain', action='store_true', help='Take off the rounded frames and the background between figures.')
     parser.add_argument('--min-line', type=float, metavar='MM',
                         help='Draw lines thinner than MM millimetres (at 115 mm wide) at MM (default: as the page draws them).')

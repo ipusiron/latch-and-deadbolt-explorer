@@ -202,31 +202,38 @@ test('座学14, the opening that fits: the words beside the ring start under the
 
 test('「トイレのドア」5・6: while the door is still shut with its latch bolt in, the figure is read as shut (not as starting to open)', () => {
   const READ = {
-    ja: { retracted: '扉は閉まったまま、ラッチボルトが引き込まれています。', opening: 'ラッチボルトが引き込まれ、扉が開き始めています。', during: '斜面が押されてラッチボルトが引き込まれ、扉はまだ閉まっています。' },
-    en: { retracted: 'The door is still shut, and the latch bolt is pulled in.', opening: 'The latch bolt is pulled in, and the door is starting to open.', during: 'The push on the bevel has moved the latch bolt in, and the door is still shut.' }
+    // Pushed at the bevel by the plate, the latch bolt is pushed in; the
+    // handle (after the emergency release) pulls it in.
+    ja: { push: { retracted: '扉は閉まったまま、ラッチボルトが押し込まれています。', opening: 'ラッチボルトが押し込まれ、扉が開き始めています。' },
+      handle: { retracted: '扉は閉まったまま、ラッチボルトが引き込まれています。', opening: 'ラッチボルトが引き込まれ、扉が開き始めています。' },
+      during: '斜面が押されてラッチボルトが押し込まれ、扉はまだ閉まっています。' },
+    en: { push: { retracted: 'The door is still shut, and the latch bolt is pushed in.', opening: 'The latch bolt is pushed in, and the door is starting to open.' },
+      handle: { retracted: 'The door is still shut, and the latch bolt is pulled in.', opening: 'The latch bolt is pulled in, and the door is starting to open.' },
+      during: 'The force on the bevel has pushed the latch bolt in, and the door is still shut.' }
   };
   for (const lang of ['ja', 'en']) {
-    const T = READ[lang];
     // The scene between: the same as the result under the figure says.
     const between = boot({ lang, hash: '#push-inswing-retracted', reduce: true });
     const desc = between.need('toilet-push-fig').querySelector('desc').textContent;
-    assert.equal(desc.startsWith(T.retracted), true, lang + ' ' + desc);
-    assert.equal(desc.includes(T.opening), false, lang);
-    assert.equal(between.need('card-toilet-push').textContent.includes(T.during), true, lang);
+    assert.equal(desc.startsWith(READ[lang].push.retracted), true, lang + ' ' + desc);
+    assert.equal(desc.includes(READ[lang].push.opening), false, lang);
+    assert.equal(between.need('card-toilet-push').textContent.includes(READ[lang].during), true, lang);
     // While it moves: shut for as long as the door has not moved, opening once it has.
     for (const [start, go, id] of [['toilet-push-start', 'toilet-push-go', 'toilet-push-fig'], ['toilet-ways-start', 'toilet-ways-push', 'toilet-ways-fig'], ['toilet-ways-start', 'toilet-ways-release', 'toilet-ways-fig']]) {
       const page = boot({ lang, hash: '#' + start, reduce: false });
       const shutAt = rectOf(page.need(id).querySelector('[data-part="door"]')).y0;
       page.click(go);
-      const seen = { retracted: 0, opening: 0 };
+      const T = READ[lang][go === 'toilet-ways-release' ? 'handle' : 'push'], other = READ[lang][go === 'toilet-ways-release' ? 'push' : 'handle'];
+      const seen = { retracted: 0, opening: 0, other: 0 };
       for (let t = 0; t < 4000 && (page.pending.frames || page.pending.timers); t += 16) {
         page.tick(16);
         const svg = page.need(id), words = svg.querySelector('desc').textContent;
         const moved = Math.abs(rectOf(svg.querySelector('[data-part="door"]')).y0 - shutAt) > 0.01;
         if (words.startsWith(T.retracted)) { seen.retracted += 1; assert.equal(moved, false, lang + ' ' + go + ' at ' + t); }
         if (words.startsWith(T.opening)) { seen.opening += 1; assert.equal(moved, true, lang + ' ' + go + ' at ' + t); }
+        if (words.startsWith(other.retracted) || words.startsWith(other.opening)) seen.other += 1;
       }
-      assert.ok(seen.retracted > 5 && seen.opening > 5, lang + ' ' + go + ' ' + JSON.stringify(seen));
+      assert.ok(seen.retracted > 5 && seen.opening > 5 && seen.other === 0, lang + ' ' + go + ' ' + JSON.stringify(seen));
       assert.deepEqual(copy(page.errors), [], lang + ' ' + go);
     }
   }
@@ -238,17 +245,17 @@ test('words put right: the plate is a strip in English (a bar is a bolt); the fi
   en.hash('#toilet');
   en.toggle('toilet-legend', true);
   const legend = en.need('toilet-legend').querySelectorAll('li').map(li => li.textContent);
-  assert.ok(legend.includes('Long gray strip: the thin plate that pushes the bevel from the side'), legend.join(' / '));
+  assert.ok(legend.includes('Long bright strip: the thin plate that pushes the latch bolt in along its bevel'), legend.join(' / '));
   assert.ok(legend.includes('Light bar: latch bolt'));
   for (const [scene, card] of [['theory-12', 'card-theory-12'], ['theory-14', 'card-theory-14']]) {
     en.hash('#' + scene);
     const text = en.need(card).textContent;
-    assert.match(text, /long strip along the door edge is the thin plate that pushes the bevel/i, card);
+    assert.match(text, /long bright strip along the door edge is the thin plate that pushes the bevel/i, card);
     assert.doesNotMatch(text, /long bar/i, card);
   }
   assert.doesNotMatch(en.need('app').textContent, /(long|gray) bar/i);
   // 座学14: each figure is read with what pushes.
-  for (const [page, words] of [[ja, '内開きの扉を閉めた状態です。扉の端に沿った板が、斜面を横から押しています。結果：'], [en, 'A closed inswing door. A thin plate along the door edge pushes the bevel from the side. Result: ']]) {
+  for (const [page, words] of [[ja, '内開きの扉を閉めた状態です。扉の端に沿った板が、斜面を押しています。結果：'], [en, 'A closed inswing door. A thin plate along the door edge pushes the bevel. Result: ']]) {
     page.hash('#theory-14');
     for (const id of ['learn-14-fit', 'learn-14-large', 'learn-14-offset']) {
       const desc = page.need(id).querySelector('desc').textContent;
@@ -259,8 +266,8 @@ test('words put right: the plate is a strip in English (a bar is a bolt); the fi
   // 座学21: the closed figures of 座学12 leave the door stop out too.
   ja.hash('#theory-21');
   en.hash('#theory-21');
-  assert.ok(ja.need('card-theory-21').textContent.includes('横から押す図（座学10・座学14）は、ラッチボルトのまわりだけを拡大し、戸当たりを省いた。座学12の、扉を閉めた2枚の図も戸当たりを省いた（戸当たりは座学15）'));
-  assert.ok(en.need('card-theory-21').textContent.includes('The drawings of a push from the side (card 10 and card 14) show only the area around the latch bolt, enlarged, and leave out the door stop. The two drawings of card 12 with the door closed leave out the door stop too (see card 15)'));
+  assert.ok(ja.need('card-theory-21').textContent.includes('板が斜面を押す図（座学10・座学14、「トイレのドア」タブの5・6）は、ラッチボルトのまわりだけを拡大し、戸当たりを省いた。座学12の、扉を閉めた2枚の図も戸当たりを省いた（戸当たりは座学15）'));
+  assert.ok(en.need('card-theory-21').textContent.includes('The drawings of a thin plate pushing the bevel (card 10, card 14, and cards 5 and 6 of the Toilet door tab) show only the area around the latch bolt, enlarged, and leave out the door stop. The two drawings of card 12 with the door closed leave out the door stop too (see card 15)'));
   // The deadlatch is a guard of front doors and the like (a toilet lock has none).
   ja.hash('#theory-10');
   en.hash('#theory-10');
@@ -272,14 +279,14 @@ test('words put right: the plate is a strip in English (a bar is a bolt); the fi
   assert.ok(en.need('card-toilet-push').textContent.includes('(for ways to protect a front door or the like, see cards 11–15 in the Learn tab).'));
   // Card 5 of the toilet door: what goes in is the latch bolt; the plate comes once the button is pressed.
   const lead = ja.need('card-toilet-push').querySelectorAll(':scope > .lead').map(p => p.textContent).join('');
-  assert.ok(lead.startsWith('ラッチボルトの斜面は、扉を閉めるときに受座の舌に押されてラッチボルトを引っ込ませる面で、内開きの扉では外側を向いています。'), lead);
-  assert.ok(lead.endsWith('「横から押す」のボタンを押すと、図の隙間に薄い板が入ってきて、この斜面を押します。'), lead);
-  assert.ok(ja.need('toilet-push-go').textContent.includes('横から押す'));
-  assert.ok(en.need('card-toilet-push').querySelectorAll(':scope > .lead').map(p => p.textContent).join('').endsWith('When you press “Push from the side”, a thin plate comes into the gap in the drawing and pushes this bevel.'));
-  assert.ok(en.need('toilet-push-go').textContent.includes('Push from the side'));
+  assert.ok(lead.startsWith('ラッチボルトの斜面は、扉を閉めるときに受座の舌に押される面です。内開きの扉では外側を向いています。'), lead);
+  assert.ok(lead.endsWith('「斜面に沿って押し込む」のボタンを押すと、図の隙間に薄い板が入ってきて、この斜面を押します。'), lead);
+  assert.ok(ja.need('toilet-push-go').textContent.includes('斜面に沿って押し込む'));
+  assert.ok(en.need('card-toilet-push').querySelectorAll(':scope > .lead').map(p => p.textContent).join('').endsWith('When you press “Push in along the bevel”, a thin plate comes into the gap in the drawing and pushes this bevel.'));
+  assert.ok(en.need('toilet-push-go').textContent.includes('Push in along the bevel'));
   // What the drawing of the opened door keeps simple: the latch bolt stays where it was pushed in to.
   ja.toggle('toilet-simplified', true);
-  assert.ok(ja.need('toilet-simplified').textContent.includes('横から押されて開いた扉のラッチボルトは、引き込まれた位置のまま描いた（実際は、押されなくなるとバネで出てくる）'));
+  assert.ok(ja.need('toilet-simplified').textContent.includes('斜面に沿って押し込まれたラッチボルトは、扉が開いたあとも押し込まれた位置のまま描いた（実際は、押されなくなるとバネで出てくる）'));
   // The notes of the repository use the words of the figures as they are now.
   const notes = fs.readFileSync(path.join(__dirname, '..', 'CLAUDE.md'), 'utf8');
   assert.doesNotMatch(notes, /押す力と結果の札/);

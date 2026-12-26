@@ -172,7 +172,7 @@ test('a shut door that opens outward shows its bevel by the dots alone; one that
     const legend = page.need('latch-legend').textContent;
     assert.match(legend, lang === 'ja' ? /名前のない点々の模様：ラッチボルトの斜面（外開きの扉を閉めた図では、斜面の名前を出さずに、この模様だけで示す）/ : /Dots with no name: the bevel of the latch bolt \(in a drawing of a shut door that opens outward, the bevel is not named, and these dots alone show it\)/);
     page.hash('#toilet');
-    assert.match(page.need('toilet-legend').textContent, lang === 'ja' ? /名前のない点々の模様：ラッチボルトの斜面（扉が閉まったままラッチボルトが引き込まれた図では、斜面の名前を出さずに、この模様だけで示す）/ : /Dots with no name: the bevel of the latch bolt \(in a drawing where the latch bolt is pulled in while the door is still shut, the bevel is not named, and these dots alone show it\)/);
+    assert.match(page.need('toilet-legend').textContent, lang === 'ja' ? /名前のない点々の模様：ラッチボルトの斜面（扉が閉まったままラッチボルトが引っ込んだ図では、斜面の名前を出さずに、この模様だけで示す）/ : /Dots with no name: the bevel of the latch bolt \(in a drawing where the latch bolt has gone in while the door is still shut, the bevel is not named, and these dots alone show it\)/);
     // 座学05 says it under its figure.
     page.hash('#theory-05');
     assert.match(page.need('card-theory-05').textContent, lang === 'ja' ? /点々の模様が、ラッチボルトの斜面です。/ : /The dots show the bevel of the latch bolt\./);

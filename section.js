@@ -47,13 +47,22 @@
   //                insert (0..1, with force: how far the plate has come in; 1 when not given),
   //                link: { from: 'spindle'|'thumbturn'|'key', active, move: 'in'|'out' },
   //                held (a deadbolt row: the bolt stays in the strike, ここで止まったまま),
-  //                privacy: [ja, en], viewer (座学15), tags: [{ text, at: 'latch' }],
+  //                privacy: [ja, en], viewer (座学15), tags: [{ text, at: 'latch' }]
+  //                  (with tone: 'safe', the words of that tag in the blue of
+  //                  D.SAFE and data-tone="safe" on it: a result that says the
+  //                  latch bolt holds; the box of the tag does not change),
   //                cause (a still figure: what is wrong with the strike opening, 座学14,
   //                  a tag at the left of the first tag, in the line under the row),
   //                opened (the door has opened: where it was shut, in fine dots),
   //                beforeTag (with opened, once the door has stopped: the words
   //                  that name those fine dots, 開く前の扉の位置) } }
-  //     Texts given (title, tags, beforeTag) are drawn as they are.
+  //     Texts given (title, tags, beforeTag) are drawn as they are. A title
+  //     on a line of its own that is too long for one line is broken after
+  //     its × (two lines, the letters as large).
+  //   opts.titleSet     the titles of the rows of the figures shown together
+  //                     with this one (a grid): when one of them takes two
+  //                     lines, this figure keeps room for two lines too and
+  //                     breaks its own title after its ×.
   //   opts.sides        the words for the two sides, { outside, room } (by
   //                     default 室外側 and 室内側; the toilet says 外側 and 内側)
   // drawStrip(svg, opts)  F8
@@ -205,6 +214,7 @@
     o.frame = o.frame !== false;
     o.whole = o.whole === true;
     o.rows = (Array.isArray(o.rows) && o.rows.length ? o.rows.slice(0, 2) : [{}]).map(rowOf);
+    o.titleSet = (Array.isArray(o.titleSet) ? o.titleSet : []).filter(Boolean).map(String);
     const fallback = !o.frame ? 0 : o.view === 'edge' ? (o.rows.some(r => r.marks.closing) ? 1 : 0) : 0.9;
     o.travel = Math.max(num(o.travel, 'travel', fallback), Math.max.apply(null, o.rows.map(r => r.gap)));
     return o;
@@ -214,6 +224,35 @@
   // its scale, its origin and the bands for the names above and below it.
 
   const BAND = 30, TITLE = 26, TAG = 44, LINE2 = 24;
+  // The title of a row on a line of its own starts TITLE_LEFT from the left
+  // edge and may run to TITLE_LEFT short of the right edge, by D.measure
+  // (which keeps room for the widest letters, so that the title fits with
+  // the fonts of every system). A title too long for that, with a × in it
+  // (the four cases of 座学12: the state of the guard pin × what is done),
+  // goes on two lines, broken after the ×: the letters keep their size.
+  // TITLE_STEP: from the first line down to the second. The figures shown
+  // together (a grid) pass the titles of them all (opts.titleSet): when one
+  // of them takes two lines, every figure of the set keeps room for two and
+  // breaks its own title after its ×, so that the figures stay level and
+  // read alike.
+  const TITLE_LEFT = 6, TITLE_SIZE = 16, TITLE_STEP = 20;
+  // The two lines of a title broken after its × (their texts, joined, are
+  // the title as given), or null where it has no × with words on both sides.
+  function titleParts(title) {
+    const text = String(title || ''), at = text.indexOf('×');
+    if (at < 1) return null;
+    const rest = text.slice(at + 1), second = rest.replace(/^\s+/, '');
+    if (!second) return null;
+    return [text.slice(0, at + 1) + rest.slice(0, rest.length - second.length), second];
+  }
+  // The two lines of a title that does not fit on one line of a figure w
+  // wide, or null: it fits, or it cannot be broken so that both lines fit.
+  function titleSplit(title, w) {
+    const room = w - 2 * TITLE_LEFT;
+    if (D.measure(title, TITLE_SIZE) <= room) return null;
+    const parts = titleParts(title);
+    return parts && parts.every(p => D.measure(p.trim(), TITLE_SIZE) <= room) ? parts : null;
+  }
   // Whether a row has a name on the second line of the band above it.
   function secondLineAbove(o, i) {
     const r = o.rows[i], up = r.swing === 'in' ? 'near' : 'far';
@@ -253,7 +292,12 @@
     const size = sizeOf(o), ext = extent(o), span = ext.far - ext.near, count = o.rows.length;
     // A row title on a line of its own where the bands are busy or the title is long.
     const ownTitle = o.rows.some(r => r.title) && (o.view === 'latch' || !o.frame || count === 1);
-    const titleH = ownTitle ? TITLE : 0;
+    // Two lines for the title where one of the titles (those of the rows,
+    // and those of the figures shown beside this one, opts.titleSet) is too
+    // long for one line and can be broken after its ×.
+    const w = 360;
+    const twoLines = ownTitle && o.rows.map(r => r.title).concat(o.titleSet).some(t => titleSplit(t, w) !== null);
+    const titleH = ownTitle ? TITLE + (twoLines ? TITLE_STEP : 0) : 0;
     // Tags under the row (still figures), or in the free room by the bolt;
     // the indicator of a privacy lock always has a line of its own there.
     const tagH = (o.travel === 0 && o.rows.some(r => (r.marks.tags || []).length)) || o.rows.some(r => r.marks.privacy) ? TAG : 0;
@@ -272,7 +316,6 @@
     // the arrow on the door.
     const leftMost = o.view === 'latch' ? 1.5 : !o.frame || still ? 1.62 : 1.95;
     const x0 = n(6 + leftMost * s);
-    const w = 360;
     let below = 0;
     const rows = o.rows.map(function (r, i) {
       const top = below;
@@ -287,6 +330,7 @@
         index: i, r: r, s: s, X0: x0, dir: dir, Yc: Yc, size: size, w: w, frame: o.frame, still: still,
         near: ext.near, far: ext.far, top: top, bottom: top + rowH + extra[i], spare: spare,
         title: r.title, titleY: ownTitle && r.title ? titleTop + 18 : null,
+        titleLines: twoLines ? titleParts(r.title) || [r.title] : [r.title],
         box: [boxTop, boxBottom],
         bands: { top: [boxTop - BAND, boxTop], bottom: [boxBottom, boxBottom + BAND] },
         tagY: tagH ? boxBottom + BAND + TAG / 2 : null,
@@ -572,7 +616,9 @@
     // just before the door moved, in fine dots. It stays there from the
     // first frame of the opening (while the door has barely moved it is
     // still drawn solid, like the door, which gets its dotted outline at
-    // the same moment): the plate never rides away with the door.
+    // the same moment): the plate never rides away with the door. The
+    // plate is the one part in a bright color (D.MATERIALS.push), on a
+    // white edge: a thing that does not belong to the lock.
     if (mk.force === 'side' && r.cut === 'latch') {
       const over = Boolean(mk.opened) && r.gap > 0.02;
       const Y = mk.opened ? R.Y : R.Yg;
@@ -591,7 +637,9 @@
       const force = D.g(marks, { 'data-part': 'force', 'data-force': 'side', 'data-from': 'outside', 'data-over': over ? 'true' : 'false' });
       const d = 'M ' + [[0, base], [0, end], [PLATE.thick, end], [PLATE.thick, base]].map(p => n(R.X(p[0])) + ' ' + n(Y(p[1]))).join(' L ') + ' Z';
       if (over) {
-        D.path(force, d, { fill: 'none', stroke: D.INK, 'stroke-width': D.LINE.before.width, 'stroke-dasharray': D.LINE.before.dash, 'data-part': 'force-before' });
+        // In the color of the edge of the plate, so that the fine dots read
+        // as where the plate was (the dots of the door beside them are dark).
+        D.path(force, d, { fill: 'none', stroke: D.MATERIALS.push.edge, 'stroke-width': D.LINE.before.width, 'stroke-dasharray': D.LINE.before.dash, 'data-part': 'force-before' });
       } else {
         D.path(force, d, { fill: D.PAPER, stroke: D.PAPER, 'stroke-width': 3, 'stroke-linejoin': 'round' });
         D.path(force, d, { fill: D.MATERIALS.push.fill, stroke: D.MATERIALS.push.edge, 'stroke-width': 1.2, 'stroke-linejoin': 'round', 'data-part': 'force-plate' });
@@ -1320,15 +1368,25 @@
     const width = widthOf || D.measure;
     return Math.max.apply(null, tagLines(text, size, room, width).map(l => width(l, size))) + 14;
   }
-  function drawTag(parent, x, y, text, size, room, anchor, widthOf) {
+  // tone 'safe': the words in the blue of D.SAFE (a result that says the
+  // part holds), and data-tone="safe" on the tag. The box of the tag (white,
+  // a dark line) and the weight and the size of the words stay the same.
+  // Without a tone the tag is drawn as ever.
+  const TONES = ['safe'];
+  function toneOf(spec) {
+    const tone = spec && typeof spec === 'object' ? spec.tone : null;
+    return tone === undefined || tone === null || tone === false || tone === '' ? null : check(tone, TONES, 'tone');
+  }
+  function drawTag(parent, x, y, text, size, room, anchor, widthOf, tone) {
     const width = widthOf || D.measure;
     const lines = tagLines(text, size, room, width), pad = 7, step = size * 1.3;
     const w = Math.max.apply(null, lines.map(l => width(l, size))) + pad * 2, h = step * lines.length + pad;
     const left = anchor === 'start' ? x : anchor === 'end' ? x - w : x - w / 2;
-    const group = D.g(parent, { 'data-part': 'tag', 'data-tag': 'true' });
+    const group = D.g(parent, { 'data-part': 'tag', 'data-tag': 'true', 'data-tone': tone === 'safe' ? 'safe' : undefined });
     D.rect(group, left, y - h / 2, w, h, { rx: 5, fill: D.PAPER, stroke: D.INK, 'stroke-width': 1.6 });
     lines.forEach(function (line, i) {
-      D.text(group, left + w / 2, y - h / 2 + pad / 2 + step * i + size * 1.02, line, { 'font-size': size, 'text-anchor': 'middle' });
+      D.text(group, left + w / 2, y - h / 2 + pad / 2 + step * i + size * 1.02, line,
+        Object.assign({ 'font-size': size, 'text-anchor': 'middle' }, tone === 'safe' ? { fill: D.SAFE } : null));
     });
     return { group: group, left: left, w: w, h: h, top: y - h / 2, bottom: y + h / 2 };
   }
@@ -1380,7 +1438,7 @@
       const bolt = R.r.cut === 'latch' ? latchShape(R.r) : deadShape(R.r);
       tags.forEach(function (spec, i) {
         const text = String(spec && typeof spec === 'object' ? spec.text : spec);
-        const size = L.size;
+        const size = L.size, tone = toneOf(spec);
         if (!text) return;
         // The point on the bolt the tag belongs to.
         const to = [R.X(bolt.tip - 0.12), R.Yg(0.5)];
@@ -1395,17 +1453,17 @@
           const c = drawTag(parent, x, R.tagY, cause, size, room, 'start', wordWidth);
           c.group.setAttribute('data-part', 'cause-tag');
           c.group.setAttribute('data-strike', R.r.strike);
-          drawTag(parent, x + wc + gap, R.tagY, text, size, room, 'start', wordWidth);
+          drawTag(parent, x + wc + gap, R.tagY, text, size, room, 'start', wordWidth, tone);
         } else if (R.tagY !== null) {
           // Still figures: a line of its own under the row (the result of
           // the whole figure, so without a leader).
-          drawTag(parent, L.w / 2, R.tagY + i * 40, text, size, L.w - 24, 'middle');
+          drawTag(parent, L.w / 2, R.tagY + i * 40, text, size, L.w - 24, 'middle', null, tone);
         } else if (R.spare >= TAG) {
           // A row with room to spare: over the names on the far side. Its
           // leader comes down to the bolt where it leaves the door, so that
           // the name of the bevel, right of it, keeps its leader clear.
           const y = R.dir < 0 ? R.top + R.spare / 2 : R.bottom - R.spare / 2;
-          const t = drawTag(parent, L.w / 2, y + i * 40, text, size, L.w - 24, 'middle');
+          const t = drawTag(parent, L.w / 2, y + i * 40, text, size, L.w - 24, 'middle', null, tone);
           // (A latch bolt past the faceplate is all bevel: the leader ends
           // nearer the door there, clear of the point of that name.)
           const root = R.X(Math.min(bolt.tip - 0.12, R.r.cut === 'latch' ? TAG_ROOT : G.strike.face - 0.02));
@@ -1414,7 +1472,7 @@
           // Otherwise in the free room beyond the frame on the far side, under
           // the words of the side in the corner.
           const x = R.X(0.5), y = R.dir < 0 ? R.box[0] + 50 + i * 40 : R.box[1] - 50 - i * 40;
-          drawTag(parent, x, y, text, size, L.w - x - 8, 'start');
+          drawTag(parent, x, y, text, size, L.w - x - 8, 'start', null, tone);
         }
       });
     });
@@ -1561,7 +1619,14 @@
     L.rows.forEach(function (R) {
       if (!R.title) return;
       const y = R.titleY !== null ? R.titleY : R.bands.top[1] - 9;
-      D.text(words, 6, y, R.title, { 'font-size': 16, 'data-part': 'row-title' });
+      if (R.titleY === null || R.titleLines.length < 2) {
+        D.text(words, TITLE_LEFT, y, R.title, { 'font-size': TITLE_SIZE, 'data-part': 'row-title' });
+        return;
+      }
+      // Two lines (layout): one text, each line a tspan, so that the text
+      // of the element stays the title as given.
+      const title = D.text(words, TITLE_LEFT, y, null, { 'font-size': TITLE_SIZE, 'data-part': 'row-title', 'data-lines': R.titleLines.length });
+      R.titleLines.forEach(function (part, i) { D.el(title, 'tspan', { x: TITLE_LEFT, y: n(y + i * TITLE_STEP) }, part); });
     });
     drawNames(L, o, words);
     lipOver(svg, words, o);

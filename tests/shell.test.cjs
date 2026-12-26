@@ -215,9 +215,10 @@ test('the help opens and closes with ×, Esc and a press outside, and gives the 
   assert.equal(page.visible('help'), false);
   const text = page.need('help').textContent;
   assert.ok(text.includes('実在する製品の名前・型番・寸法は扱いません。画面の扉と錠は架空のもので、大きさは教材のために決めた値です。'));
-  // The push from the side: the drawings show the principle (a plate on the
-  // bevel, the latch bolt going in), and the help says what is left out.
-  assert.ok(text.includes('斜面を横から押す図は、防犯と緊急時の知識のために、原理だけを示す図です。隙間に入った板が斜面を押して、ラッチボルトが引き込まれる所までを見せます。板の作り方や寸法、差し込み方、戸当たりのよけ方は扱いません。使っている扉の隙間に物を差し込んで試さないでください。'));
+  // The latch bolt pushed in along its bevel: the drawings show the
+  // principle (a plate on the bevel, the latch bolt going in), and the help
+  // says what is left out.
+  assert.ok(text.includes('ラッチボルトを斜面に沿って押し込む図は、防犯と緊急時の知識のために、原理だけを示す図です。隙間に入った板が斜面を押して、ラッチボルトが扉の中へ押し込まれる所までを見せます。板の作り方や寸法、差し込み方、戸当たりのよけ方は扱いません。使っている扉の隙間に物を差し込んで試さないでください。'));
   assert.equal(text.includes('物を差し込む方法'), false);
   assert.ok(text.includes('扉はドラッグかスライダーで開け閉めできます（矢印キー・Home・Endでも動きます）。'));
   assert.ok(text.includes('立体の図は、ドラッグか向きのボタンで回せます（矢印キーでも回り、Homeキーで最初の向き「斜め上から」に戻ります）。部品の名前のカードの図も、ドラッグと矢印キーで回せます。'));

@@ -111,34 +111,36 @@
         'Once the privacy lock of this tool (the kind that stops the handle outside from moving) is set, operating the handle from outside does not pull the latch bolt in. To open the door from outside, use the emergency release. Some privacy locks throw a small deadbolt with the thumbturn instead.'],
       hints: [['座学09の、要点の下の2つ目の段落を読みましょう。', 'Read the second paragraph under the key point of card 09.'],
         ['このツールの表示錠（外側のハンドルを動かなくする型）は、外からハンドルでラッチボルトを引き込めないようにします。', 'The privacy lock of this tool (the kind that stops the handle outside from moving) keeps the handle outside from pulling the latch bolt in.']] },
-    { q: ['「使用中」の扉が|横から押されて|開いたとき、|表示は|どうなる？', 'When a door showing Occupied opens because of a push from the side, what does the indicator show?'],
+    { q: ['ラッチボルトが|斜面に沿って|押し込まれて、|「使用中」の扉が|開いたとき、|表示は|どうなる？', 'When a door showing Occupied opens because its latch bolt was pushed in along its bevel, what does the indicator show?'],
       choices: [['「使用中」のまま', 'Still Occupied'], ['「空き」に変わる', 'It changes to Vacant'], ['表示が消える', 'It goes blank']], correct: 0, card: '10', tryIt: ['two-ways-push', 'toilet', 6],
-      why: ['横から押すと、表示錠は外れないまま、ラッチボルトだけが押し戻されます。表示は「使用中」のままです。',
-        'A push from the side moves back only the latch bolt and leaves the privacy lock on. The indicator still shows Occupied.'],
-      hints: [['座学10で、非常解錠で開けた場合と、横から押された場合の違いを読みましょう。', 'On card 10, read how opening with the emergency release differs from a push from the side.'],
-        ['非常解錠は表示錠も外しますが、横から押されたときは、表示錠に何も起きません。', 'The emergency release takes off the privacy lock as well, but a push from the side does not touch it.']] },
+      why: ['斜面を押されると、表示錠は外れないまま、ラッチボルトだけが押し込まれます。表示は「使用中」のままです。',
+        'When the bevel is pushed, only the latch bolt is pushed in, and the privacy lock stays on. The indicator still shows Occupied.'],
+      hints: [['座学10で、非常解錠で開けた場合と、ラッチボルトが斜面に沿って押し込まれた場合の違いを読みましょう。', 'On card 10, read how opening with the emergency release differs from the latch bolt being pushed in along its bevel.'],
+        ['非常解錠は表示錠も外しますが、斜面を押されたときは、表示錠に何も起きません。', 'The emergency release takes off the privacy lock as well, but a push on the bevel does not touch it.']] },
     { q: ['デッドラッチで、|ラッチボルトが|動かないのは|どの組み合わせ？', 'On a deadlatch, in which case does the latch bolt stay put?'],
-      // In the words of the titles of the figures of card 12 (受座の面で押さ
-      // れている: the door shut; 押されていない: the door open).
-      choices: [['ガードピンが|押されていない|状態|（出たまま）で、|横から|押されたとき', 'The guard pin is not held in (it is out), and the bolt is pushed from the side'], ['ガードピンが|受座の面で|押されていて、|横から|押されたとき', 'The guard pin is held in by the strike, and the bolt is pushed from the side'], ['ガードピンが|受座の面で|押されていて、|ハンドルを|操作したとき', 'The guard pin is held in by the strike, and the handle is operated']], correct: 1, card: '12',
-      why: ['ガードピンが受座の面で押されていると、横から押してもラッチボルトは動きません。ハンドルを操作すれば、いつでも引き込まれます。',
-        'While the face of the strike holds the guard pin in, a push from the side does not move the latch bolt. The handle still pulls it in at any time.'],
+      // The guard pin in the words of the titles of the figures of card 12
+      // (受座の面で押されている: the door shut; 押されていない: the door open).
+      // The force is named by its cause only (斜面を押されたとき): a choice
+      // does not say whether the latch bolt goes in.
+      choices: [['ガードピンが|押されていない|状態|（出たまま）で、|斜面を|押されたとき', 'The guard pin is not held in (it is out), and the bevel is pushed'], ['ガードピンが|受座の面で|押されていて、|斜面を|押されたとき', 'The guard pin is held in by the strike, and the bevel is pushed'], ['ガードピンが|受座の面で|押されていて、|ハンドルを|操作したとき', 'The guard pin is held in by the strike, and the handle is operated']], correct: 1, card: '12',
+      why: ['ガードピンが受座の面で押されていると、斜面を押されてもラッチボルトは動きません。ハンドルを操作すれば、いつでも引き込まれます。',
+        'While the face of the strike holds the guard pin in, a push on the bevel does not move the latch bolt. The handle still pulls it in at any time.'],
       hints: [['座学12の4つの図の札を見比べましょう。', 'Compare the tags on the four drawings on card 12.'],
         ['4通りのうち、ラッチボルトが動かないのは1つだけで、ハンドルを操作したときはいつでも引き込まれます。', 'The latch bolt stays put in only one of the four cases, and the handle always pulls it in.']] },
     { q: ['ガードピンが|受座の穴に|入ってしまうと？', 'What happens if the guard pin goes into the strike opening?'],
       choices: [['扉が|戸枠に当たって|閉まらなくなる', 'The door hits the frame and no longer closes'], ['ハンドルを|操作しても|引き込まれなくなる', 'Operating the handle no longer pulls it in'], ['ふつうの|ラッチボルトと|同じになる', 'It works like an ordinary latch bolt']], correct: 2, card: '14',
-      why: ['穴に入ったガードピンは押し込まれずに出たままなので、横から押されると、ラッチボルトはガードピンといっしょに引き込まれます。',
-        'A guard pin in the opening is not pressed in and stays out, so a push from the side pushes the latch bolt back in together with the pin.'],
-      hints: [['座学14の3つの図で、「引き込まれる」の札が付いた図を見てください。', 'Among the three drawings on card 14, look at the ones tagged “Pushed back in”.'],
+      why: ['穴に入ったガードピンは、受座の面で押し込まれずに出たままです。斜面を押されると、ラッチボルトはガードピンといっしょに押し込まれます。',
+        'A guard pin in the opening is not pressed in by the face of the strike and stays out. When the bevel is then pushed, the latch bolt is pushed in together with the pin.'],
+      hints: [['座学14の3つの図で、「押し込まれる」の札が付いた図を見てください。', 'Among the three drawings on card 14, look at the ones tagged “Pushed in”.'],
         ['ガードピンが働くのは、受座の面に当たって押し込まれているときだけです。', 'The guard pin works only while the face of the strike holds it in.']] },
     // 17: what catches by itself (the latch bolt and the deadlatch), and of
-    // those two, which a push from the side does not open (the deadlatch).
+    // those two, which a push on the bevel does not open (the deadlatch).
     // The latch bolt alone does not lock (latched, card 06).
-    { q: ['扉を閉めるだけで|掛かり、|横から押されても|開かないのは|どれ？', 'Which catches when you just close the door, and is not opened by a push from the side?'],
+    { q: ['扉を閉めるだけで|掛かり、|斜面を押されても|開かないのは|どれ？', 'Which catches when you just close the door, and is not opened by a push on the bevel?'],
       choices: [['ラッチボルト', 'The latch bolt'], ['デッドラッチ', 'The deadlatch'], ['デッドボルト', 'The deadbolt']], correct: 1, card: '13',
-      why: ['閉めるだけで掛かるのは、ラッチボルトとデッドラッチです。そのうち横から押されても開かないのは、ガードピンが受座の面で押し込まれたデッドラッチです。デッドボルトは、鍵かサムターンで出したときだけ掛かります。',
-        'The latch bolt and the deadlatch catch when you just close the door. Of the two, a push from the side does not open the deadlatch, whose guard pin is held in by the face of the strike. The deadbolt catches only when a key or the thumbturn throws it.'],
-      hints: [['座学13の表で「締まり方」と「横から押すと」の行を見比べましょう。', 'Compare the rows “How it catches” and “Pushed from the side” in the table on card 13.'],
+      why: ['閉めるだけで掛かるのは、ラッチボルトとデッドラッチです。そのうち斜面を押されても開かないのは、ガードピンが受座の面で押し込まれたデッドラッチです。デッドボルトは、鍵かサムターンで出したときだけ掛かります。',
+        'The latch bolt and the deadlatch catch when you just close the door. Of the two, a push on the bevel does not open the deadlatch, whose guard pin is held in by the face of the strike. The deadbolt catches only when a key or the thumbturn throws it.'],
+      hints: [['座学13の表で「締まり方」と「斜面を押されると」の行を見比べましょう。', 'Compare the rows “How it catches” and “When the bevel is pushed” in the table on card 13.'],
         ['閉めるだけで掛かる2つのうち、ガードピンが付いているほうです。', 'Of the two that catch when you close the door, it is the one with a guard pin.']] },
     { q: ['内開きの扉で、|室外側から|扉の端の隙間が|見えにくいのは|なぜ？', 'On an inswing door, why is the gap at the door edge hard to see from the outside?'],
       choices: [['戸当たりが|室外側から|隙間を覆うから', 'The door stop covers the gap from the outside'], ['受座の舌が|室外側に曲がり、|隙間をふさぐから', 'The strike lip bends to the outside and closes the gap'], ['ラッチボルトが|長く、|隙間を|内側から|ふさぐから', 'The latch bolt is long and fills the gap from inside']], correct: 0, card: '15',

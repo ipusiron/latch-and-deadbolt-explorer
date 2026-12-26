@@ -21,7 +21,7 @@ test('card 13: the latch bolt has no locking job (latched); the key point and qu
       // Its own row: the latch bolt and the deadlatch do not lock.
       assert.match(words, /施錠の働き ない（仮締まり）/);
       assert.match(words, /施錠の働き ない（ハンドルからはいつでも開く）/);
-      assert.equal(point, '閉めるだけで掛かるのは、ラッチボルトとデッドラッチです。そのうち横から押されても開かないのは、受座の穴が合っていてガードピンが受座の面で押し込まれたデッドラッチです。');
+      assert.equal(point, '閉めるだけで掛かるのは、ラッチボルトとデッドラッチです。そのうち斜面を押されても開かないのは、受座の穴が合っていてガードピンが受座の面で押し込まれたデッドラッチです。');
       // The latch bolt is not said to be free of 掛け忘れ as an upside.
       assert.doesNotMatch(words, /掛け忘れが起きないのは/);
     } else {
@@ -35,11 +35,14 @@ test('card 13: the latch bolt has no locking job (latched); the key point and qu
   const q = copy(page.window.LatchQuizTab.QUESTIONS)[16];
   assert.equal(q.card, '13');
   assert.equal(q.correct, 1);
-  assert.equal(q.q[1], 'Which catches when you just close the door, and is not opened by a push from the side?');
+  assert.equal(q.q[1], 'Which catches when you just close the door, and is not opened by a push on the bevel?');
   assert.deepEqual(q.choices.map(c => c[1]), ['The latch bolt', 'The deadlatch', 'The deadbolt']);
   assert.doesNotMatch(q.q[1] + q.why[1] + q.hints.map(h => h[1]).join(''), /forget/);
-  assert.equal(plain(q.q[0]), '扉を閉めるだけで掛かり、横から押されても開かないのはどれ？');
-  assert.match(q.why[0], /^閉めるだけで掛かるのは、ラッチボルトとデッドラッチです。そのうち横から押されても開かないのは、/);
+  assert.equal(plain(q.q[0]), '扉を閉めるだけで掛かり、斜面を押されても開かないのはどれ？');
+  assert.match(q.why[0], /^閉めるだけで掛かるのは、ラッチボルトとデッドラッチです。そのうち斜面を押されても開かないのは、/);
+  // The hint names the row of the table on card 13 in the words of the table.
+  assert.equal(q.hints[0][0], '座学13の表で「締まり方」と「斜面を押されると」の行を見比べましょう。');
+  assert.equal(q.hints[0][1], 'Compare the rows “How it catches” and “When the bevel is pushed” in the table on card 13.');
   // The README says the latch bolt does not lock.
   assert.ok(/閉めるだけで掛かるラッチボルトには、施錠の働きはありません。/.test(read('README.md')));
   assert.ok(/A latch bolt catches when you just close the door, but it does not lock\./.test(read('README.en.md')));

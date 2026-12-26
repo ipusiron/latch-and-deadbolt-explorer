@@ -62,8 +62,8 @@ test('card 11 says that a deadlatch alone does not lock and what decides it; the
   assert.match(flat(page.need('card-theory-11')), /そのため、デッドラッチだけでは施錠になりません。施錠になるかどうかは、室外側からハンドルなどでラッチボルトを引き込めるかどうかで決まります。/);
   const en = boot({ lang: 'en', hash: '#theory-11' });
   assert.ok(en.need('card-theory-11').textContent.includes('So a deadlatch alone does not lock the door. Whether the door is locked depends on whether the latch bolt can be pulled in from outside, for example with a handle.'));
-  assert.ok(read('README.md').includes('デッドラッチも、横から押し戻されるのを防ぐだけで、施錠の働きはありません（室外側のハンドルが動く扉では、ハンドルで開きます）。'));
-  assert.ok(read('README.en.md').includes('A deadlatch only stops the latch bolt being pushed back; it does not lock either (on a door whose outside handle turns, the handle opens it).'));
+  assert.ok(read('README.md').includes('デッドラッチも、ラッチボルトが斜面に沿って押し込まれるのを防ぐだけで、施錠の働きはありません（室外側のハンドルが動く扉では、ハンドルで開きます）。'));
+  assert.ok(read('README.en.md').includes('A deadlatch only stops the latch bolt being pushed in along its bevel; it does not lock either (on a door whose outside handle turns, the handle opens it).'));
   assert.deepEqual(copy(page.errors.concat(en.errors)), []);
 });
 

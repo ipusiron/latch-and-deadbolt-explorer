@@ -104,9 +104,11 @@ test('the plate lies in the gap against the edge of the door and ends on the bev
       // of a bolt that is out, at its far edge once it is all the way in.
       const want = G.bolt.y0 + (G.bolt.y1 - G.bolt.y0) * (1 - latch);
       assert.ok(Math.abs(P.end - R.Y(want)) < 0.02, at + ' ' + P.end + ' / ' + R.Y(want));
-      // The paint of the plate: gray, 40 or more from the latch bolt, the faceplate and the white gap.
+      // The paint of the plate (its bright fill and its darker edge): in gray
+      // 40 or more from the latch bolt, the faceplate and the white gap.
       const fill = P.node.getAttribute('fill');
       assert.equal(fill, D.MATERIALS.push.fill, at);
+      assert.equal(P.node.getAttribute('stroke'), D.MATERIALS.push.edge, at);
       for (const other of [D.MATERIALS.latch.fill, D.MATERIALS.plate.fill, '#ffffff']) assert.ok(Math.abs(D.luma(fill) - D.luma(other)) >= 40, at + ' ' + other);
     }
   }

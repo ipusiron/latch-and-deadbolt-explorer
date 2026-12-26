@@ -286,23 +286,27 @@
         ['多目的トイレでは、車いすのまま出入りしやすい引き戸がすすめられています。',
           'Sliding doors, which are easy to pass through in a wheelchair, are recommended for multipurpose toilets.']
       ], see: [['toilet-swings-table', 'toilet', 1]] } },
-    { n: '10', title: ['横から押すと|引き込まれる理由', 'Why a push from the side moves the latch bolt in'],
-      point: ['閉まった扉でも、斜面に横から力がかかると、ラッチボルトは引き込まれます。', 'Even on a closed door, a force on the bevel from the side pushes the latch bolt back in.'],
+    { n: '10', title: ['斜面に沿って|押し込まれる理由', 'Why the latch bolt can be pushed in along its bevel'],
+      point: ['閉まった扉でも、斜面に力がかかると、ラッチボルトは斜面に沿って扉の中へ押し込まれます。', 'Even on a closed door, a force on the bevel pushes the latch bolt in along its bevel, into the door.'],
       paras: [
-        ['扉を閉めるとき、受座の舌に押された斜面は、ラッチボルトを扉の中へ押し込みます。閉まった扉でも、斜面に横から力がかかれば、同じ動きでラッチボルトは引き込まれます。',
-          'As a door closes, the strike lip pushes on the bevel and drives the latch bolt into the door. On a closed door, a force on the bevel from the side moves the latch bolt in the same way.'],
-        ['横からの力とは、ラッチボルトが出入りする向きと直角に交わる向き（図では室外側から室内側へ）の力です。',
-          'A force from the side is one at right angles to the way the latch bolt moves in and out (in the drawing, from the outside toward the room side).'],
-        ['非常解錠で開けると表示錠も外れますが、横から押されて開いた場合は、表示が「使用中」のまま残ります。',
-          'Opening with the emergency release also takes off the privacy lock, but when the door opens because the bevel was pushed from the side, the indicator stays at Occupied.'],
+        ['扉を閉めるとき、受座の舌に押された斜面は、ラッチボルトを扉の中へ押し込みます。閉まった扉でも、斜面に力がかかれば、同じ動きでラッチボルトは扉の中へ押し込まれます。',
+          'As a door closes, the strike lip pushes on the bevel and drives the latch bolt into the door. On a closed door, a force on the bevel pushes the latch bolt into the door in the same way.'],
+        // Which way the force goes, without the word 横: across the way the
+        // latch bolt moves. Then why it moves the latch bolt all the same
+        // (the face is slanted), and that the latch bolt goes straight in
+        // (斜面に沿って does not say that it moves aslant).
+        ['この力は、ラッチボルトが出入りする向きと直角に交わる向き（図では室外側から室内側へ）の力です。面が斜めなので、この力を受けたラッチボルトは、扉の中へまっすぐ押し込まれます。',
+          'This force is at right angles to the way the latch bolt moves in and out (in the drawing, from the outside toward the room side). Because the face is slanted, this force pushes the latch bolt straight into the door.'],
+        ['非常解錠で開けると表示錠も外れますが、ラッチボルトが斜面に沿って押し込まれて扉が開いた場合は、表示が「使用中」のまま残ります。',
+          'Opening with the emergency release also takes off the privacy lock, but when the door opens because the latch bolt was pushed in along its bevel, the indicator stays at Occupied.'],
         ['ラッチボルトだけで閉まっている扉は、開く向きにかかわらず、斜面に力がかかれば開きます。守り方は、玄関などの錠に使われるデッドラッチ（' + UI.lesson('11', '座学11〜14') + '）と、戸当たり（' + UI.lesson('15', '座学15') + '）で見ます。',
           'A door held only by its latch bolt opens when a force reaches the bevel, whichever way it swings. The deadlatch, used in locks of front doors and the like (' + UI.lesson('11', 'cards 11 to 14') + '), and the door stop (' + UI.lesson('15', 'card 15') + ') show how to guard it.']
       ],
       // The names in English, of the attack and of its guards (so that a
       // search in English finds the guards too): folded, under the text.
       more: { summary: ['この手口と守りの英語での呼び名', 'What the attack and its guards are called'], paras: [
-        ['斜面に力をかけてラッチボルトを押し戻す手口は、英語でロイディング（loiding）と呼ばれます。',
-          'Pushing a latch bolt back by forcing its bevel is called loiding.'],
+        ['斜面に力をかけてラッチボルトを押し込む手口は、英語でロイディング（loiding）と呼ばれます。',
+          'Pushing a latch bolt in by forcing its bevel is called loiding.'],
         ['守りの側の英語の呼び名は、デッドラッチがdeadlatchかdeadlocking latch、外開きの扉の隙間を覆うガードプレートがlatch guardです。',
           'On the side of the guards, a deadlatch is also called a deadlocking latch, and the guard plate that covers the gap of an outswing door is called a latch guard.']
       ] },
@@ -310,19 +314,19 @@
       // (LatchSection, marks.force): the principle only. Why the drawing is
       // here, and what is left out, in one paragraph. The door stop is left
       // out of the drawing, not out of real doors.
-      foot: [['図の「板」は、扉の端に沿って隙間にある、まっすぐな薄い板です。板の端が斜面を押すと、ラッチボルトは扉の中へ引き込まれます。',
-        'The “Thin plate” in the drawing is a straight thin plate in the gap, lying along the door edge. When its end pushes on the bevel, the latch bolt moves back into the door.'],
+      foot: [['図の「板」は、扉の端に沿って隙間にある、まっすぐな薄い板です。板の端が斜面を押すと、ラッチボルトは扉の中へ押し込まれます。',
+        'The “Thin plate” in the drawing is a straight thin plate in the gap, lying along the door edge. When its end pushes on the bevel, the latch bolt is pushed into the door.'],
         ['この図が示すのは原理だけです。防犯と、緊急時に中の人を助け出すための知識として載せています。板の作り方や使い方は扱いません。',
           'This drawing shows only the principle. It is here as knowledge for security and for emergencies, when someone inside has to be rescued. It does not deal with how to make or use such a plate.'],
         ['図はラッチボルトのまわりだけを拡大したもので、戸当たりは省いています（戸当たりは' + UI.lesson('15', '座学15') + 'で見ます）。実際の内開きの扉では、戸当たりが室外側から扉の端の隙間を覆っています。',
           'The drawing shows only the area around the latch bolt, enlarged, and leaves out the door stop (' + UI.lesson('15', 'card 15') + ' shows the door stop). On a real inswing door, the door stop covers the gap at the door edge from the outside.']] },
     { n: '11', title: ['デッドラッチの|仕組みと呼び名', 'How a deadlatch works, and its names'],
-      point: ['受座の面で押し込まれたガードピンが、ラッチボルトが押し戻されないように止めます。', 'A guard pin pressed in by the face of the strike stops the latch bolt from being pushed back.'],
+      point: ['受座の面で押されたガードピンが、ラッチボルトを止めて、斜面に沿って押し込まれないようにします。', 'A guard pin pressed in by the face of the strike holds the latch bolt so that it cannot be pushed in along its bevel.'],
       paras: [
         // Named by what it does, not by where the pin sits (beside the
         // latch bolt in the drawings; above or below it on some locks).
-        ['デッドラッチは、ラッチボルトが横から押し戻されないように、小さな棒（ガードピン）で止める錠です。ガードピンは扉を閉めると受座の面で押し込まれ、押し込まれている間はラッチボルトを止めます。ハンドルを操作すれば、ラッチボルトはいつでも引き込まれます。',
-          'A deadlatch uses a small pin (the guard pin) to stop the latch bolt from being pushed back from the side. When the door closes, the face of the strike presses the guard pin in, and while it is pressed in, it holds the latch bolt. Operating the handle pulls the latch bolt in at any time.'],
+        ['デッドラッチは、ラッチボルトが斜面に沿って押し込まれないように、小さな棒（ガードピン）で止める錠です。ガードピンは扉を閉めると受座の面で押し込まれ、押し込まれている間はラッチボルトを止めます。ハンドルを操作すれば、ラッチボルトはいつでも引き込まれます。',
+          'A deadlatch uses a small pin (the guard pin) to hold the latch bolt so that it cannot be pushed in along its bevel. When the door closes, the face of the strike presses the guard pin in, and while it is pressed in, it holds the latch bolt. Operating the handle pulls the latch bolt in at any time.'],
         // It guards against a push, and does not lock by itself: whether the
         // door is locked is decided by what can pull the latch bolt in from
         // outside (card 13 says the same under its table).
@@ -347,21 +351,25 @@
     { n: '12', title: ['デッドラッチの|4通り', 'Four cases of a deadlatch'],
       // The two states of the guard pin are the door shut (the face of the
       // strike holds it in) and the door open (nothing holds it in).
-      point: ['ラッチボルトが動かないのは、ガードピンが受座の面で押されたまま、横から押したときだけです。', 'The latch bolt stays put only when the bevel is pushed from the side while the face of the strike holds the guard pin in.'],
+      point: ['ラッチボルトが動かないのは、ガードピンが受座の面で押されたまま、斜面を押されたときだけです。', 'The latch bolt stays put only when the bevel is pushed while the face of the strike holds the guard pin in.'],
       paras: [
-        // Two choices, one sentence each, then the four cases.
-        ['ガードピンの状態は、受座の面で押されている（扉を閉めた状態）か、押されていない（扉を開けた状態）かの2通りです。力のかけ方は、横から押すか、ハンドルを操作するかの2通りです。この2つを組み合わせると、4通りになります。',
-          'The guard pin is either held in by the face of the strike (the door shut) or not held in (the door open). The force is either a push from the side or operating the handle. Together they make four cases.'],
-        ['4通りのうち、ラッチボルトが動かないのは1つだけです。ガードピンが受座の面で押されたまま、横から押したときです。',
-          'In only one of the four does the latch bolt stay put: a push from the side while the face of the strike holds the guard pin in.']
+        // Two choices, one sentence each (the two forces in the words of
+        // the head of the table, each with what it does to the latch bolt:
+        // pushes it in, pulls it in), then the four cases.
+        ['ガードピンの状態は、受座の面で押されている（扉を閉めた状態）か、押されていない（扉を開けた状態）かの2通りです。ラッチボルトにかかる力は、斜面に沿って押し込む力か、ハンドルを操作して引き込む力かの2通りです。この2つを組み合わせると、4通りになります。',
+          'The guard pin is either held in by the face of the strike (the door shut) or not held in (the door open). The force on the latch bolt is either a push in along the bevel or the pull of the handle when it is operated. Together they make four cases.'],
+        ['4通りのうち、ラッチボルトが動かないのは1つだけです。ガードピンが受座の面で押されたまま、斜面を押されたときです。',
+          'In only one of the four does the latch bolt stay put: the bevel is pushed while the face of the strike holds the guard pin in.']
       ],
+      // Pushed at the bevel, the latch bolt is pushed in (押し込まれる); from
+      // the handle, it is pulled in (引き込まれる).
       table: { caption: ['デッドラッチの4通り', 'Four cases of a deadlatch'],
-        head: [['ガードピン', 'Guard pin'], ['横から押す', 'Push from the side'], ['ハンドルを|操作する', 'Operate the handle']],
+        head: [['ガードピン', 'Guard pin'], ['斜面に沿って|押し込む', 'Push in along the bevel'], ['ハンドルを|操作する', 'Operate the handle']],
         rows: [
           [['受座の面で|押されている|（扉を閉めた|状態）', 'Held in by the strike (door shut)'], ['動かない', 'Does not move'], ['引き込まれる（ハンドルからはいつでも開く）', 'Pulled in (the handle always opens it)']],
-          [['押されて|いない|（扉を開けた|状態）', 'Not held in (door open)'], ['ガードピンといっしょに引き込まれる', 'Pushed back in with the guard pin'], ['ガードピンといっしょに引き込まれる', 'Pulled in with the guard pin']]
+          [['押されて|いない|（扉を開けた|状態）', 'Not held in (door open)'], ['ガードピンといっしょに押し込まれる', 'Pushed in with the guard pin'], ['ガードピンといっしょに引き込まれる', 'Pulled in with the guard pin']]
         ] },
-      notes: [['この図の錠では、押されていないガードピンは、ラッチボルトといっしょに引き込まれます。ガードピンの動きは、錠の作りによって違うことがあります。',
+      notes: [['この図の錠では、押されていないガードピンは、ラッチボルトといっしょに引っ込みます。ガードピンの動きは、錠の作りによって違うことがあります。',
         'In the lock of these drawings, a guard pin that is not held in goes in together with the latch bolt. How the guard pin moves can differ with the design of the lock.']],
       // The two figures of the shut door leave the door stop out, as the
       // figures round the latch bolt do (card 15 shows it).
@@ -369,14 +377,14 @@
         'Each drawing shows an inswing door, with the bevel facing the outside (up). In the two drawings “held in by the strike”, the door is shut and the door stop is left out (' + UI.lesson('15', 'card 15') + ' shows the door stop). In the two “not held in”, the door is open and the frame is not drawn.'],
         // The plate of the two pushes (named 板 in the first figure), the
         // arrows of the two handles, and where the names are.
-        ['「横から押す」の2枚で扉の端に沿っている細長い帯は、斜面を押す板です。「ハンドル」の2枚の矢印は、ラッチボルトが引き込まれる向きです。部品の名前は最初の図にだけ書き、ガードピンの名前はどの図にも書いています。',
-          'In the two “push from the side” drawings, the long strip along the door edge is the thin plate that pushes the bevel. In the two “handle” drawings, the arrow shows the way the latch bolt is pulled in. The parts are named in the first drawing only, and the guard pin in all four.']] },
+        ['「斜面に沿って押し込む」の2枚で扉の端に沿っている、明るい色の細長い帯は、斜面を押す板です。「ハンドル」の2枚の矢印は、ラッチボルトが引き込まれる向きです。部品の名前は最初の図にだけ書き、ガードピンの名前はどの図にも書いています。',
+          'In the two “push in along the bevel” drawings, the long bright strip along the door edge is the thin plate that pushes the bevel. In the two “handle” drawings, the arrow shows the way the latch bolt is pulled in. The parts are named in the first drawing only, and the guard pin in all four.']] },
     { n: '13', title: ['ラッチボルト・|デッドラッチ・|デッドボルトを|比べる', 'Comparing the latch bolt, the deadlatch and the deadbolt'],
       // Two points compared, one sentence each (the only key point in two).
       // What catches by itself first (no lock to forget, and the latch bolt
       // alone does not lock), then which of the two holds against a push.
-      point: ['閉めるだけで掛かるのは、ラッチボルトとデッドラッチです。そのうち横から押されても開かないのは、受座の穴が合っていてガードピンが受座の面で押し込まれたデッドラッチです。',
-        'The latch bolt and the deadlatch catch when you just close the door. Of the two, a push from the side does not open the deadlatch, as long as its strike opening fits and the face of the strike holds its guard pin in.'],
+      point: ['閉めるだけで掛かるのは、ラッチボルトとデッドラッチです。そのうち斜面を押されても開かないのは、受座の穴が合っていてガードピンが受座の面で押し込まれたデッドラッチです。',
+        'The latch bolt and the deadlatch catch when you just close the door. Of the two, a push on the bevel does not open the deadlatch, as long as its strike opening fits and the face of the strike holds its guard pin in.'],
       paras: [
         ['扉を閉めるだけで掛かるラッチボルトとデッドラッチ、鍵かサムターンで掛けるデッドボルトを、同じ項目で比べます。',
           'The latch bolt and the deadlatch catch when you just close the door; the deadbolt is thrown with a key or the thumbturn. Here they are side by side on the same points.']
@@ -385,7 +393,10 @@
         groups: [
           { name: ['ラッチボルト', 'Latch bolt'], rows: [
             [['締まり方', 'How it catches'], ['扉を閉めるだけで掛かる', 'Catches when you just close the door']],
-            [['横から押すと', 'Pushed from the side'], ['斜面を押されると引き込まれる', 'Goes back in when the bevel is pushed']],
+            // The row of a push at the bevel: the latch bolt is pushed in
+            // along it, a deadlatch whose guard pin is held in does not
+            // move, and a deadbolt has no bevel to push.
+            [['斜面を|押されると', 'When the bevel is pushed'], ['斜面に沿って押し込まれる', 'Is pushed in along its bevel']],
             // Whether it locks, apart from whether it can be forgotten: the
             // latch bolt and the deadlatch catch by themselves, and neither
             // locks the door.
@@ -395,26 +406,26 @@
             [['こじって|引き離されると', 'When pried away'], ['受座から抜けることがある', 'Can come out of the strike']],
             [['役割', 'Job'], ['閉めた扉を留める', 'Holds the closed door']],
             [['よい点', 'Upside'], ['閉めるだけで扉が留まる', 'Closing the door is enough to hold it shut']],
-            [['困る点', 'Downside'], ['横から押されると開く。施錠の働きはない', 'Opens when pushed from the side. It does not lock']]] },
+            [['困る点', 'Downside'], ['斜面に沿って押し込まれると、扉が開く。施錠の働きはない', 'When it is pushed in along its bevel, the door opens. It does not lock']]] },
           { name: ['デッドラッチ', 'Deadlatch'], rows: [
             [['締まり方', 'How it catches'], ['扉を閉めるだけで掛かる（ガードピンも受座の面で押し込まれる）', 'Catches when you just close the door (the strike also presses the guard pin in)']],
-            [['横から押すと', 'Pushed from the side'], ['ガードピンが押し込まれていれば動かない', 'Does not move while the guard pin is held in']],
+            [['斜面を|押されると', 'When the bevel is pushed'], ['ガードピンが押し込まれていれば動かない', 'Does not move while the guard pin is held in']],
             [['施錠の働き', 'Locking'], ['ない（ハンドルからはいつでも開く）', 'None (the handle always opens it)']],
             [['掛け忘れ', 'Forgetting to set it'], ['起きない（閉めるだけで、ガードピンの守りも掛かる）', 'Cannot happen (just closing the door sets the guard pin too)']],
             [['取り付けの|影響', 'Effect of fitting'], ['受座の穴の大きさや位置が合わないと、ガードピンが穴に入って働かない。扉と戸枠の隙間が広すぎても、ガードピンが受座の面で押し込まれず働かない', 'If the strike opening is the wrong size or in the wrong place, the guard pin goes into it and the deadlatch does not work. If the gap between the door and the frame is too wide, the face of the strike does not hold the guard pin in, and the deadlatch does not work either']],
             [['こじって|引き離されると', 'When pried away'], ['受座から抜けることがある', 'Can come out of the strike']],
-            [['役割', 'Job'], ['閉めた扉を、横から押されても開かないように留める', 'Holds the closed door so that a push from the side does not open it']],
-            [['よい点', 'Upside'], ['閉めるだけで、ガードピンの守りも掛かる。受座の穴が合っていて、扉を閉めるとガードピンが受座の面で押し込まれれば、横から押されても開かない', 'Just closing the door sets the guard pin too. If the strike opening fits and the face of the strike presses the guard pin in when the door is shut, a push from the side does not open it']],
+            [['役割', 'Job'], ['閉めた扉を、斜面を押されても開かないように留める', 'Holds the closed door so that a push on the bevel does not open it']],
+            [['よい点', 'Upside'], ['閉めるだけで、ガードピンの守りも掛かる。受座の穴が合っていて、扉を閉めるとガードピンが受座の面で押し込まれれば、斜面を押されても開かない', 'Just closing the door sets the guard pin too. If the strike opening fits and the face of the strike presses the guard pin in when the door is shut, a push on the bevel does not open it']],
             [['困る点', 'Downside'], ['施錠の働きはない。受座の穴の大きさや位置、扉と戸枠の隙間しだいで働かなくなり、取り付けの出来にいちばん左右される', 'It does not lock. It stops working if the strike opening is the wrong size or in the wrong place, or if the gap between the door and the frame is too wide, so it depends most on how well it is fitted']]] },
           { name: ['デッドボルト', 'Deadbolt'], rows: [
             [['締まり方', 'How it catches'], ['鍵かサムターンで出したときだけ掛かる', 'Catches only when a key or the thumbturn throws it']],
-            [['横から押すと', 'Pushed from the side'], ['引っ込まない', 'Does not go in']],
+            [['斜面を|押されると', 'When the bevel is pushed'], ['斜面がなく、押し込まれない', 'Has no bevel, so it is not pushed in']],
             [['施錠の働き', 'Locking'], ['ある（本締まり）', 'Yes (the door is deadbolted)']],
             [['掛け忘れ', 'Forgetting to set it'], ['起きる', 'Can happen']],
             [['取り付けの|影響', 'Effect of fitting'], ['受座の穴の位置や深さが合わないと、受座に入らないか、最後まで出ない', 'If the opening is in the wrong place or too shallow, it does not go into the strike, or does not come all the way out']],
             [['こじって|引き離されると', 'When pried away'], ['受座から抜けることがある（' + UI.lesson('07', '座学07') + '）', 'Can come out of the strike (' + UI.lesson('07', 'card 07') + ')']],
             [['役割', 'Job'], ['扉を施錠する', 'Locks the door']],
-            [['よい点', 'Upside'], ['横から押しても引っ込まず、ラッチボルトより強い力に耐える', 'Does not go in when pushed from the side, and holds against stronger forces than a latch bolt']],
+            [['よい点', 'Upside'], ['斜面がないので押し込まれず、ラッチボルトより強い力に耐える', 'Has no bevel, so it is not pushed in, and it holds against stronger forces than a latch bolt']],
             [['困る点', 'Downside'], ['掛ける手間があり、掛け忘れが起きる。こじって扉を引き離されると、受座から抜けることがある（' + UI.lesson('07', '座学07') + '）', 'It takes an effort to throw, so you can forget it. If the door is pried away, it can come out of the strike (' + UI.lesson('07', 'card 07') + ')']]] }
         ] },
       // Right under the table: the deadlatch does not lock by itself (not
@@ -425,10 +436,10 @@
       // The strike opening, and the gap between the door and the frame.
       point: ['受座の穴が大きすぎたりずれていたり、扉と戸枠の隙間が広がったりすると、デッドラッチは働きません。', 'If the strike opening is too large or out of place, or the gap between the door and the frame has grown, a deadlatch does not work.'],
       paras: [
-        ['デッドラッチが働くかどうかは、戸枠に付けた受座の穴に大きく左右されます。穴の大きさと位置が合っていて、扉を閉めたときにガードピンが受座の面で押し込まれていれば、横から押してもラッチボルトは動きません。',
-          'Whether a deadlatch works depends largely on the opening of the strike on the frame. If the opening is the right size and in the right place, and the face of the strike holds the guard pin in when the door is shut, a push from the side does not move the latch bolt.'],
-        ['穴が大きすぎたり、ガードピンの側へずれていたりすると、ガードピンも穴に入って出たままになります。このとき横から押されると、ラッチボルトはふつうのラッチボルトと同じように引き込まれます。',
-          'If the opening is too large or has moved toward the guard pin, the guard pin also goes into the opening and stays out. A push from the side then moves the latch bolt back in, just as with an ordinary latch bolt.'],
+        ['デッドラッチが働くかどうかは、戸枠に付けた受座の穴に大きく左右されます。穴の大きさと位置が合っていて、扉を閉めたときにガードピンが受座の面で押し込まれていれば、斜面を押されてもラッチボルトは動きません。',
+          'Whether a deadlatch works depends largely on the opening of the strike on the frame. If the opening is the right size and in the right place, and the face of the strike holds the guard pin in when the door is shut, a push on the bevel does not move the latch bolt.'],
+        ['穴が大きすぎたり、ガードピンの側へずれていたりすると、ガードピンも穴に入って出たままになります。このとき斜面を押されると、ラッチボルトはふつうのラッチボルトと同じように、斜面に沿って押し込まれます。',
+          'If the opening is too large or has moved toward the guard pin, the guard pin also goes into the opening and stays out. When the bevel is then pushed, the latch bolt is pushed in along its bevel, just as an ordinary latch bolt is.'],
         // Not only the opening: a gap too wide for the guard pin to reach the
         // face of the strike. The guard pin sits beside the flat side of the
         // latch bolt, so a sagging door or a warped frame matters only when it
@@ -449,8 +460,8 @@
           'What you can check on your own door by eye, without tools, is listed on ' + UI.lesson('19', 'card 19') + '.']
       ] },
       notes: [['錠の守りは、製品を選んだときだけでなく、取り付けたときにも決まります。', 'How well a lock guards a door is decided not only when the product is chosen but also when it is fitted.']],
-      foot: [['図はどれも、内開きの扉を閉めた状態です。扉の端に沿った細長い帯は、斜面を横から押す板です。ラッチボルトの上の矢印は、引き込まれる向きです。太い輪は、扉を閉めたときにガードピンの先がある所です。',
-        'Each drawing shows a closed inswing door. The long strip along the door edge is the thin plate that pushes the bevel from the side. The arrow on the latch bolt shows the way it is pulled in. The thick ring shows where the tip of the guard pin is with the door shut.'],
+      foot: [['図はどれも、内開きの扉を閉めた状態です。扉の端に沿った、明るい色の細長い帯は、斜面を押す板です。ラッチボルトの上の矢印は、押し込まれる向きです。太い輪は、扉を閉めたときにガードピンの先がある所です。',
+        'Each drawing shows a closed inswing door. The long bright strip along the door edge is the thin plate that pushes the bevel. The arrow on the latch bolt shows the way it is pushed in. The thick ring shows where the tip of the guard pin is with the door shut.'],
         // A guard pin in the opening is free (as with the door open, card
         // 11). The names of the parts are in the first figure only, so that
         // the other two show only what differs.
@@ -616,7 +627,7 @@
         // How many front doors have two locks is not said (no source).
         ['錠は1つにした（玄関の扉には、錠が2つ付いたものもある）', 'Each door has one lock (some front doors have two)'],
         ['トイレの表示錠の中の仕組みは省いた', 'The parts inside the privacy lock of the toilet are left out'],
-        ['横から押す図（' + UI.lesson('10', '座学10') + '・' + UI.lesson('14', '座学14') + '）は、ラッチボルトのまわりだけを拡大し、戸当たりを省いた。' + UI.lesson('12', '座学12') + 'の、扉を閉めた2枚の図も戸当たりを省いた（戸当たりは' + UI.lesson('15', '座学15') + '）', 'The drawings of a push from the side (' + UI.lesson('10', 'card 10') + ' and ' + UI.lesson('14', 'card 14') + ') show only the area around the latch bolt, enlarged, and leave out the door stop. The two drawings of ' + UI.lesson('12', 'card 12') + ' with the door closed leave out the door stop too (see ' + UI.lesson('15', 'card 15') + ')']
+        ['板が斜面を押す図（' + UI.lesson('10', '座学10') + '・' + UI.lesson('14', '座学14') + '、' + UI.nw('「トイレのドア」タブ') + 'の5・6）は、ラッチボルトのまわりだけを拡大し、戸当たりを省いた。' + UI.lesson('12', '座学12') + 'の、扉を閉めた2枚の図も戸当たりを省いた（戸当たりは' + UI.lesson('15', '座学15') + '）', 'The drawings of a thin plate pushing the bevel (' + UI.lesson('10', 'card 10') + ', ' + UI.lesson('14', 'card 14') + ', and cards 5 and 6 of the Toilet door tab) show only the area around the latch bolt, enlarged, and leave out the door stop. The two drawings of ' + UI.lesson('12', 'card 12') + ' with the door closed leave out the door stop too (see ' + UI.lesson('15', 'card 15') + ')']
       ],
       sources: true }
   ];
@@ -660,10 +671,12 @@
   const PINS = [['pressed', 'side'], ['pressed', 'handle'], ['free', 'side'], ['free', 'handle']];
   // The guard pin pressed: the door shut, the face of the strike holds it
   // in (the frame is drawn); free: the door open, nothing holds it in.
+  // The tags: pushed at the bevel, the latch bolt is pushed in (押し込まれ
+  // る); from the handle, it is pulled in (引き込まれる).
   const PIN_TEXT = {
-    'pressed-side': { title: ['受座の面で押されている×横から押す', 'Held in by the strike × push from the side'], tag: ['動かない', 'Does not move'] },
+    'pressed-side': { title: ['受座の面で押されている×斜面に沿って押し込む', 'Held in by the strike × push in along the bevel'], tag: ['動かない', 'Does not move'] },
     'pressed-handle': { title: ['受座の面で押されている×ハンドル', 'Held in by the strike × handle'], tag: ['引き込まれる（ハンドルからはいつでも開く）', 'Pulled in (the handle always opens it)'] },
-    'free-side': { title: ['押されていない×横から押す', 'Not held in × push from the side'], tag: ['ガードピンといっしょに引き込まれる', 'Pushed back in with the guard pin'] },
+    'free-side': { title: ['押されていない×斜面に沿って押し込む', 'Not held in × push in along the bevel'], tag: ['ガードピンといっしょに押し込まれる', 'Pushed in with the guard pin'] },
     'free-handle': { title: ['押されていない×ハンドル', 'Not held in × handle'], tag: ['ガードピンといっしょに引き込まれる', 'Pulled in with the guard pin'] }
   };
   const PIN_STATE = {
@@ -675,9 +688,14 @@
     large: ['大きすぎる穴', 'Opening too large'],
     offset: ['ずれている穴', 'Opening moved']
   };
-  // The tags of card 14 (a push from the side): the bolt stays, or the push
-  // moves it back in.
-  const MOVES = { still: ['動かない', 'Does not move'], moves: ['引き込まれる', 'Pushed back in'] };
+  // The tags of card 14 (a push at the bevel): the bolt stays, or it is
+  // pushed in.
+  const MOVES = { still: ['動かない', 'Does not move'], moves: ['押し込まれる', 'Pushed in'] };
+  // The tag on the latch bolt of a figure of cards 12 and 14. held: the
+  // bevel is pushed and the latch bolt does not move (the one result that
+  // the guard pin is for). Only that tag takes the tone that LatchSection
+  // writes in the blue of LatchDiagrams.SAFE; its words say the result too.
+  const latchTag = (text, held) => (held ? { text: text, at: 'latch', tone: 'safe' } : { text: text, at: 'latch' });
   // Beside the ring round the tip of the guard pin in card 14: the face of
   // the strike holds it in, or it has gone into the opening.
   const PIN_NOTE = { face: ['受座の面で止まる', 'At the strike face'], hole: ['穴に入った', 'In the opening'] };
@@ -759,7 +777,7 @@
       desc: c.t(['外側にはハンドル、表示、非常解錠の溝とボタン、内側にはハンドルと表示錠のつまみがあります。', 'Outside: the handle, the indicator and the emergency release (a slot and a button). Inside: the handle and the thumbturn of the privacy lock.'])
     }) }],
     '10': [{ id: 'learn-10-push', name: 'fig-learn-10-push', draw: (svg, c) => section(svg, c, {
-      title: c.t(['斜面に横から力がかかる（内開きの扉）', 'A force on the bevel from the side (inswing door)']),
+      title: c.t(['斜面に力がかかる（内開きの扉）', 'A force on the bevel (inswing door)']),
       desc: c.t(['閉まった内開きの扉です。扉の端に沿って隙間にある板の端が、室外側を向いた斜面に当たっています。', 'A closed inswing door. A thin plate in the gap lies along the door edge, and its end rests on the bevel, which faces the outside.']),
       view: 'latch',
       rows: [row({ title: c.t(['内開きの扉（閉めた状態）', 'Inswing door (closed)']), marks: { force: 'side' } })]
@@ -782,14 +800,18 @@
         section(svg, c, {
           title: c.t(text.title),
           desc: c.t(['デッドラッチの4通りの1つです。', 'One of the four cases of a deadlatch. ']) + c.t(PIN_STATE[pin]) +
-            (force === 'side' ? c.t(['扉の端に沿った板が、斜面を横から押しています。', 'A thin plate along the door edge pushes the bevel from the side. ']) : '') + c.t(['結果：', 'Result: ']) + c.t(text.tag),
+            (force === 'side' ? c.t(['扉の端に沿った板が、斜面を押しています。', 'A thin plate along the door edge pushes the bevel. ']) : '') + c.t(['結果：', 'Result: ']) + c.t(text.tag),
           // The parts are named in the first figure only; the guard pin, the
           // theme, stays named in all four.
           view: 'case', frame: pin === 'pressed', names: idx === 0 ? 'all' : 'pin',
+          // The titles of all four: where one is too long for one line, the
+          // four figures break theirs after the × alike and stay level.
+          titleSet: PINS.map(p => c.t(PIN_TEXT[p[0] + '-' + p[1]].title)),
           rows: [row({
             title: c.t(text.title), pin: pin, latch: result.latchMoves ? 0 : 1, pinMoves: result.pinMoves,
             marks: Object.assign(force === 'side' ? { force: 'side' } : { link: { from: 'spindle', active: true, move: 'in' } },
-              { tags: [{ text: c.t(text.tag), at: 'latch' }] })
+              // The one case that holds against the push: its tag in blue.
+              { tags: [latchTag(c.t(text.tag), force === 'side' && !result.latchMoves)] })
           })]
         });
       }
@@ -801,13 +823,13 @@
         const tag = c.t(test.latchMoves ? MOVES.moves : MOVES.still);
         section(svg, c, {
           title: c.t(STRIKE_TEXT[strike]),
-          desc: c.t(['内開きの扉を閉めた状態です。扉の端に沿った板が、斜面を横から押しています。結果：', 'A closed inswing door. A thin plate along the door edge pushes the bevel from the side. Result: ']) + tag,
+          desc: c.t(['内開きの扉を閉めた状態です。扉の端に沿った板が、斜面を押しています。結果：', 'A closed inswing door. A thin plate along the door edge pushes the bevel. Result: ']) + tag,
           view: 'latch',
           // The names of the parts in the first figure only: the other two
           // keep what differs (the ring and its words, the arrows, the tags).
           names: strike === 'fit' ? 'all' : 'none',
           rows: [row({ title: c.t(STRIKE_TEXT[strike]), pin: test.pin, strike: strike, marks: { force: 'side',
-            pinNote: c.t(test.pin === 'pressed' ? PIN_NOTE.face : PIN_NOTE.hole), move: test.latchMoves ? 'in' : null, tags: [{ text: tag, at: 'latch' }],
+            pinNote: c.t(test.pin === 'pressed' ? PIN_NOTE.face : PIN_NOTE.hole), move: test.latchMoves ? 'in' : null, tags: [latchTag(tag, !test.latchMoves)],
             cause: CAUSE[strike] ? c.t(CAUSE[strike]) : null } })]
         });
       }

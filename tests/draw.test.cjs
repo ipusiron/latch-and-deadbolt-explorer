@@ -225,9 +225,10 @@ test('materials: the brightness in gray of each part, and 40 or more between par
   // guard pin that pass through them, in a printed figure of one ink.
   assert.ok(L('plate') >= 45 && L('plate') <= 55, 'plate ' + L('plate'));
   for (const b of ['deadbolt', 'latch', 'pin']) assert.ok(Math.abs(L(b) - L('plate')) >= 40, b + '/plate ' + Math.abs(L(b) - L('plate')));
-  // The plate of a push from the side: 40 or more from the latch bolt it
-  // meets, the faceplate it lies against and the white of the gap.
-  assert.ok(L('push') >= 125 && L('push') <= 140, 'push ' + L('push'));
+  // The thin plate that pushes on the bevel (a bright color of its own,
+  // about 120 in gray): 40 or more from the latch bolt it meets, the
+  // faceplate it lies against and the white of the gap.
+  assert.ok(L('push') >= 110 && L('push') <= 130, 'push ' + L('push'));
   for (const b of ['latch', 'plate']) assert.ok(Math.abs(L(b) - L('push')) >= 40, b + '/push ' + Math.abs(L(b) - L('push')));
   assert.ok(255 - L('push') >= 40);
   assert.equal(D.luma('#ffffff'), 255);

@@ -240,7 +240,7 @@ test('the front door: closing, the handle, the thumbturn and the keys (table of 
   assert.equal(C.stateName(outOpen), 'open');
 });
 
-test('pushing from the side: the bevel gives way, the flat side and a pressed pin do not', () => {
+test('a push on the bevel: the bevel gives way, the flat side and a pressed pin do not', () => {
   const inShut = C.close(C.lockState({ swing: 'in' })).state;
   const push = C.pushSide(inShut);
   assert.equal(push.result, 'bevel');
@@ -259,7 +259,7 @@ test('pushing from the side: the bevel gives way, the flat side and a pressed pi
   assert.equal(C.pushSide(Object.assign({}, inShut, { pin: 'free' })).pinMoves, true);
 });
 
-test('the toilet: privacy lock, emergency release, closing an empty locked door, pushing from the side', () => {
+test('the toilet: privacy lock, emergency release, closing an empty locked door, a push on the bevel', () => {
   const shut = C.close(C.lockState({ swing: 'in' })).state;
   const occupied = C.turnKnob(shut);
   assert.equal(occupied.privacy, 'occupied');
@@ -274,7 +274,7 @@ test('the toilet: privacy lock, emergency release, closing an empty locked door,
   const empty = C.close(C.turnKnob(C.lockState({ swing: 'in', door: 'open' })));
   assert.equal(empty.state.door, 'closed');
   assert.equal(C.handle(empty.state).moved, false);
-  // Occupied and shut, pushed from the side: it opens and stays occupied.
+  // Occupied and shut, pushed at the bevel: it opens and stays occupied.
   const pushed = C.pushSide(occupied);
   assert.equal(pushed.opened, true);
   assert.equal(pushed.state.privacy, 'occupied');

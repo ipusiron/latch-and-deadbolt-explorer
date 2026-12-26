@@ -31,12 +31,12 @@
   const lesson = function (card, label) { return UI.lesson(card, label); };
 
   const TEXT = {
-    guide: ['トイレの扉の錠を例に、外と内から見比べ、表示錠' + UI.nw('（ひょうじじょう）') + 'を掛けてから非常解錠' + UI.nw('（ひじょうかいじょう）') + 'で外すまでの手順をたどります。ラッチボルトの斜面を横から押すと何が起きるかも確かめます。',
-      'Using the lock of a toilet door, compare the outside and the inside, and follow the steps from setting the privacy lock to releasing it from outside. Also see what happens when the bevel of the latch bolt is pushed from the side.'],
+    guide: ['トイレの扉の錠を例に、外と内から見比べ、表示錠' + UI.nw('（ひょうじじょう）') + 'を掛けてから非常解錠' + UI.nw('（ひじょうかいじょう）') + 'で外すまでの手順をたどります。ラッチボルトの斜面が押されると何が起きるかも確かめます。',
+      'Using the lock of a toilet door, compare the outside and the inside, and follow the steps from setting the privacy lock to releasing it from outside. Also see what happens when the bevel of the latch bolt is pushed.'],
     groups: [
       ['外と内から見比べる', 'Compare the outside and the inside'],
       ['表示錠と非常解錠', 'The privacy lock and the emergency release'],
-      ['斜面を横から押す', 'Push the bevel from the side']
+      ['斜面に沿って押し込む', 'Push in along the bevel']
     ],
     sides: {
       title: ['外側と内側', 'The outside and the inside'],
@@ -51,10 +51,11 @@
         'The door in this tab opens inward, into the cubicle. Doors open this way in toilets with a row of cubicles, such as at a station.']],
       // Under the result, right above the fold of how toilet doors open:
       // the other type of privacy lock, then the other places and the table.
+      // The push is named by its card (5): this card comes before any push.
       // Why this tab draws the type with a latch bolt: to show how the latch
       // bolt moves (not because it is the type such toilets have).
-      places: [['個室が並んだトイレには、ラッチボルトがなく、つまみで小さなデッドボルトを出す型の表示錠もあります。この型では、横から押しても扉は開きません（6で比べます）。このタブでは、ラッチボルトの動きを見るために、ハンドルとラッチボルトの付いた型を描いています。',
-        'Toilets with a row of cubicles also have privacy locks with no latch bolt, whose thumbturn throws a small deadbolt. With that type, a push from the side does not open the door (compared in card 6). This tab draws the type with a handle and a latch bolt, to show how the latch bolt moves.'],
+      places: [['個室が並んだトイレには、ラッチボルトがなく、つまみで小さなデッドボルトを出す型の表示錠もあります。5のように押されても、この型ではデッドボルトに斜面がないので押し込まれず、扉は開きません（6で比べます）。このタブでは、ラッチボルトの動きを見るために、ハンドルとラッチボルトの付いた型を描いています。',
+        'Toilets with a row of cubicles also have privacy locks with no latch bolt, whose thumbturn throws a small deadbolt. With that type, the deadbolt has no bevel, so it is not pushed in and the door does not open when pushed as in card 5 (compared in card 6). This tab draws the type with a handle and a latch bolt, to show how the latch bolt moves.'],
       ['家庭のトイレでは外開きが、多目的トイレでは引き戸がすすめられています。場所による違いは、下の' + UI.nw('「トイレの扉の開き方」') + 'の表で比べられます。',
         'Doors that open outward are recommended for toilets at home, and sliding doors for multipurpose toilets. The table “How toilet doors open” below compares the places.']],
       // Under the result: what the rose (座) in the drawing is.
@@ -153,31 +154,34 @@
       note: ['外側の非常解錠で元に戻せます。', 'The emergency release on the outside can undo this.']
     },
     push: {
-      title: ['斜面を|横から押す', 'Push the bevel from the side'],
-      // What a push from the side is (its direction, in words as in the
-      // figure), then what pushes in the figure once the button is pressed:
-      // a thin plate in the gap (the figure has no plate before that).
-      lead: ['ラッチボルトの斜面は、扉を閉めるときに受座の舌に押されてラッチボルトを引っ込ませる面で、内開きの扉では外側を向いています。「横から押す」とは、ラッチボルトが出入りする向きと直角に交わる向き（図では外側から内側へ）の力が、この斜面にかかることです。「横から押す」のボタンを押すと、図の隙間に薄い板が入ってきて、この斜面を押します。',
-        'The bevel of the latch bolt is the face that the strike lip pushes when the door closes, which moves the latch bolt in; on a door that opens inward, it faces the outside. A push from the side is a force on this bevel at right angles to the way the latch bolt moves in and out (in the drawing, from the outside toward the inside). When you press “Push from the side”, a thin plate comes into the gap in the drawing and pushes this bevel.'],
-      button: ['横から押す', 'Push from the side'],
-      result: ['斜面が押されてラッチボルトが引き込まれ、表示は「使用中」のままでも扉は開きます。',
-        'The push on the bevel moves the latch bolt back in, so the door opens even though the indicator still shows “Occupied”.'],
+      title: ['斜面に沿って|押し込む', 'Push in along the bevel'],
+      // What the bevel is and which way it faces, then which way it is
+      // pushed (from the outside toward the inside; card 10 of the Learn tab
+      // tells the direction in full), then what pushes in the figure once
+      // the button is pressed: a thin plate in the gap (the figure has no
+      // plate before that). Short, so that the figure, the button and the
+      // result stay on one screen.
+      lead: ['ラッチボルトの斜面は、扉を閉めるときに受座の舌に押される面です。内開きの扉では外側を向いています。この斜面が外側から内側へ押されると、ラッチボルトは斜面に沿って扉の中へ押し込まれます。「斜面に沿って押し込む」のボタンを押すと、図の隙間に薄い板が入ってきて、この斜面を押します。',
+        'The bevel of the latch bolt is the face that the strike lip pushes when the door closes. On a door that opens inward, it faces the outside. When this bevel is pushed from the outside toward the inside, the latch bolt is pushed in along its bevel, into the door. When you press “Push in along the bevel”, a thin plate comes into the gap in the drawing and pushes this bevel.'],
+      button: ['斜面に沿って押し込む', 'Push in along the bevel'],
+      result: ['斜面が押されてラッチボルトが押し込まれ、表示は「使用中」のままでも扉は開きます。',
+        'The force on the bevel pushes the latch bolt in, so the door opens even though the indicator still shows “Occupied”.'],
       // The frame between (the scene push-inswing-retracted): the latch bolt
       // is in, and the door has not moved yet.
-      during: ['斜面が押されてラッチボルトが引き込まれ、扉はまだ閉まっています。',
-        'The push on the bevel has moved the latch bolt in, and the door is still shut.'],
+      during: ['斜面が押されてラッチボルトが押し込まれ、扉はまだ閉まっています。',
+        'The force on the bevel has pushed the latch bolt in, and the door is still shut.'],
       // Under the result: first that a privacy lock of the other type (a
-      // small deadbolt, named in card 1) is not opened by a push, so that
+      // small deadbolt, named in card 1) has no bevel to push, so that
       // this card is not read as true of every toilet cubicle; then that
       // the way a door opens does not guard it either (the guards of the
       // lessons are those of front doors and the like: a toilet lock has
       // no deadlatch); then why this
       // card shows the principle (for guarding a door, and for an
       // emergency), with the way the lock manufacturer provides (card 3).
-      note: [['つまみで小さなデッドボルトを出す型の表示錠では、横から押しても扉は開きません（6で比べます）。',
-        'With a privacy lock whose thumbturn throws a small deadbolt, a push from the side does not open the door (compared in card 6).'],
-      ['外開きの扉でも、斜面に力がかかれば同じように引き込まれるので、開く向きだけでは守れません（玄関などの扉の守り方は' + lesson('11', '座学11〜15') + '）。',
-        'On a door that opens outward too, a force on the bevel pushes the latch bolt back in the same way, so the direction a door opens cannot protect it by itself (for ways to protect a front door or the like, see ' + lesson('11', 'cards 11–15 in the Learn tab') + ').'],
+      note: [['つまみで小さなデッドボルトを出す型の表示錠では、デッドボルトに斜面がないので押し込まれず、扉は開きません（6で比べます）。',
+        'With a privacy lock whose thumbturn throws a small deadbolt, the deadbolt has no bevel, so it is not pushed in and the door does not open (compared in card 6).'],
+      ['外開きの扉でも、斜面に力がかかればラッチボルトは同じように押し込まれるので、開く向きだけでは守れません（玄関などの扉の守り方は' + lesson('11', '座学11〜15') + '）。',
+        'On a door that opens outward too, a force on the bevel pushes the latch bolt in the same way, so the direction a door opens cannot protect it by itself (for ways to protect a front door or the like, see ' + lesson('11', 'cards 11–15 in the Learn tab') + ').'],
       ['このカードでは、防犯（ラッチボルトだけでは錠にならないこと）と緊急時（中の人を助け出すとき）の知識として、この原理を確かめます。外から開けるために錠のメーカーが用意した方法は、非常解錠です（3でたどります）。',
         'This card shows the principle as knowledge for security (a latch bolt alone does not make a lock) and for emergencies (when someone inside has to be rescued). The way the lock manufacturer provides for opening the door from outside is the emergency release (followed in card 3).']],
       // Under the card: what the drawing leaves out, and that a real door
@@ -186,12 +190,12 @@
         'The drawing shows only the area around the latch bolt, enlarged, and leaves out the door stop (the door stop is in ' + lesson('15', 'card 15 in the Learn tab') + '). On a real door that opens inward, the door stop covers the gap at the door edge from the outside.']
     },
     ways: {
-      title: ['非常解錠と、|横から|押された場合を|比べる', 'Compare the emergency release with a push from the side'],
-      lead: ['「使用中」の扉を、非常解錠で開けた場合と、横から押された場合で比べます。',
-        'Compare an “Occupied” door opened with the emergency release and one pushed from the side.'],
+      title: ['非常解錠と、|斜面に沿って|押し込まれた場合を|比べる', 'Compare the emergency release with a latch bolt pushed in along its bevel'],
+      lead: ['「使用中」の扉を、非常解錠で開けた場合と、ラッチボルトが斜面に沿って押し込まれた場合で比べます。',
+        'Compare an “Occupied” door opened with the emergency release and one whose latch bolt was pushed in along its bevel.'],
       label: ['比べる場合', 'Case to compare'],
       release: ['非常解錠で|開けた場合', 'Opened with the emergency release'],
-      push: ['横から|押された場合', 'Pushed from the side'],
+      push: ['斜面に沿って|押し込まれた場合', 'Pushed in along the bevel'],
       results: {
         release: ['扉が開き、表示は「空き」に戻りました。', 'The door opened, and the indicator went back to “Vacant”.'],
         push: ['扉は開きましたが、表示は「使用中」のままです。', 'The door opened, but the indicator still shows “Occupied”.']
@@ -206,7 +210,7 @@
             'It cannot be used on a lock that has no emergency release, or on a broken lock. A privacy lock can be released from outside with something like a coin, so it is not a security lock.']
         },
         push: {
-          explain: ['錠のメーカーが用意した開け方ではなく、表示錠は外れずに、ラッチボルトだけが押し戻されました。', 'This is not a way the lock manufacturer provides: the privacy lock stayed on, and only the latch bolt was pushed back.'],
+          explain: ['錠のメーカーが用意した開け方ではなく、表示錠は外れずに、ラッチボルトだけが押し込まれました。', 'This is not a way the lock manufacturer provides: the privacy lock stayed on, and only the latch bolt was pushed in.'],
           // A sentence, as in the other rows (the row stays, so that the
           // three rows keep the same form): nothing good, said once.
           pro: ['この開き方には、よい点はありません。', 'This way of opening has no upside.'],
@@ -217,16 +221,16 @@
         }
       },
       // Under 結果の説明・よい点・困る点 (they do not split the result from
-      // them): what holds against a push. First the toilet lock that does
-      // (the small deadbolt of the other type of privacy lock, named in
-      // cards 1 and 5, in the same words); then the locks of front doors
+      // them): what a push on a bevel does not open. First the toilet lock
+      // that has no bevel to push (the small deadbolt of the other type of
+      // privacy lock, named in cards 1 and 5, in the same words); then the locks of front doors
       // and the like, said to be those: the deadbolt and the deadlatch. A
       // deadlatch guards a front door; it is not a part of a toilet lock,
       // and has nothing to do with the emergency release. Then what to do
       // when someone is shut in: who does what, as 座学09 says it (the
       // link goes there).
-      note: ['つまみで小さなデッドボルトを出す型の表示錠では、デッドボルトが扉を留めるので、横から押しても扉は開きません。玄関などの錠でも、デッドボルトで閉まった扉は、横から押しても開きません。玄関などの錠には、ラッチボルトが押し戻されないようにガードピンで止めるデッドラッチ（' + lesson('11', '座学11') + '・' + lesson('14', '座学14') + '）もあります。デッドラッチで閉まった扉は、受座の穴が合っていてガードピンが受座の面で押し込まれていれば、横から押しても開きません。',
-        'With a privacy lock whose thumbturn throws a small deadbolt, the deadbolt holds the door, so a push from the side does not open the door. On a front door or the like, too, a door held shut by a deadbolt does not open when pushed from the side. Some locks of front doors and the like are deadlatches (see ' + lesson('11', 'card 11') + ' and ' + lesson('14', 'card 14') + ' in the Learn tab), which use a guard pin to stop the latch bolt from being pushed back. A door held by a deadlatch does not open when pushed from the side, if its strike opening fits and the face of the strike holds the guard pin in.'],
+      note: ['つまみで小さなデッドボルトを出す型の表示錠では、デッドボルトに斜面がないので押し込まれず、扉は開きません。玄関などの錠でも、デッドボルトで閉まった扉は、同じ理由で開きません。玄関などの錠には、ラッチボルトが斜面に沿って押し込まれないようにガードピンで止めるデッドラッチ（' + lesson('11', '座学11') + '・' + lesson('14', '座学14') + '）もあります。デッドラッチで閉まった扉は、受座の穴が合っていてガードピンが受座の面で押し込まれていれば、斜面を押されても開きません。',
+        'With a privacy lock whose thumbturn throws a small deadbolt, the deadbolt has no bevel, so it is not pushed in and the door does not open. On a front door or the like, too, a door held shut by a deadbolt does not open, for the same reason. Some locks of front doors and the like are deadlatches (see ' + lesson('11', 'card 11') + ' and ' + lesson('14', 'card 14') + ' in the Learn tab), which use a guard pin so that the latch bolt cannot be pushed in along its bevel. A door held by a deadlatch does not open when the bevel is pushed, if its strike opening fits and the face of the strike holds the guard pin in.'],
       shutIn: ['中の人が閉じ込められたときは、外にいる人が非常解錠を使います。非常解錠がなければ、自分で開けようとせずに、施設の人など周りに知らせて助けを呼びます（' + lesson('09', '座学09') + '）。',
         'If the person inside is shut in, someone outside uses the emergency release. If there is none, do not try to open the door yourself; tell the people around, such as the staff of the building, and call for help (' + lesson('09', 'card 09 in the Learn tab') + ').']
     },
@@ -278,14 +282,20 @@
       open: ['扉は開いています。', 'The door is open.'],
       closing: ['扉が閉まる途中で、ラッチボルトは受座に押されて引っ込んでいます。', 'The door is closing, and the strike pushes the latch bolt in.'],
       // The latch bolt in, and the door has not moved yet (the frame
-      // between: the result under the figure says the same).
+      // between: the result under the figure says the same). Two sets of
+      // words, by what moved the latch bolt in: the handle pulls it in
+      // (引き込まれる; card 6 after the emergency release), a push on the
+      // bevel pushes it in (押し込まれる; cards 5 and 6 with the plate).
       retracted: ['扉は閉まったまま、ラッチボルトが引き込まれています。', 'The door is still shut, and the latch bolt is pulled in.'],
       opening: ['ラッチボルトが引き込まれ、扉が開き始めています。', 'The latch bolt is pulled in, and the door is starting to open.'],
       opened: ['ラッチボルトが引き込まれ、扉が開きました。', 'The latch bolt was pulled in, and the door opened.'],
+      pushedIn: ['扉は閉まったまま、ラッチボルトが押し込まれています。', 'The door is still shut, and the latch bolt is pushed in.'],
+      pushedOpening: ['ラッチボルトが押し込まれ、扉が開き始めています。', 'The latch bolt is pushed in, and the door is starting to open.'],
+      pushedOpened: ['ラッチボルトが押し込まれ、扉が開きました。', 'The latch bolt was pushed in, and the door opened.'],
       // The plate of cards 5 and 6: on its way in, pushing, and (once the
       // door has opened) left in fine dots where it was.
       entering: ['外側から、板が隙間に入ってきます。', 'A thin plate comes into the gap from the outside.'],
-      force: ['隙間に入った板が、ラッチボルトの斜面を横から押しています。', 'A thin plate in the gap pushes the bevel of the latch bolt from the side.'],
+      force: ['隙間に入った板が、ラッチボルトの斜面を押しています。', 'A thin plate in the gap pushes the bevel of the latch bolt.'],
       plateBefore: ['斜面を押した板は、扉が開く前の位置に細かい点線で残しています。', 'The thin plate that pushed the bevel stays in fine dots where it was before the door opened.'],
       before: ['細かい点線で囲んだ所は、開く前の扉の位置です。', 'The area outlined in fine dots is where the door was before it opened.']
     },
@@ -296,11 +306,11 @@
       { swatch: 'dots', text: ['点々の模様：ラッチボルトの斜面', 'Dots: bevel of the latch bolt'] },
       // Pushed in while the door is still shut, the bevel is not named (see
       // section.js: no leader comes from the outside into the gap).
-      { swatch: 'dots', text: ['名前のない点々の模様：ラッチボルトの斜面（扉が閉まったままラッチボルトが引き込まれた図では、斜面の名前を出さずに、この模様だけで示す）',
-        'Dots with no name: the bevel of the latch bolt (in a drawing where the latch bolt is pulled in while the door is still shut, the bevel is not named, and these dots alone show it)'] },
+      { swatch: 'dots', text: ['名前のない点々の模様：ラッチボルトの斜面（扉が閉まったままラッチボルトが引っ込んだ図では、斜面の名前を出さずに、この模様だけで示す）',
+        'Dots with no name: the bevel of the latch bolt (in a drawing where the latch bolt has gone in while the door is still shut, the bevel is not named, and these dots alone show it)'] },
       { swatch: 'plate', text: ['厚い濃い線：フロント・受座', 'Thick dark line: faceplate and strike'] },
       { swatch: 'box', text: ['実線の箱：箱受', 'Box with a solid line: strike box'] },
-      { swatch: 'push', text: ['灰色の細長い帯：斜面を横から押す板', 'Long gray strip: the thin plate that pushes the bevel from the side'] },
+      { swatch: 'push', text: ['明るい色の細長い帯：斜面に沿ってラッチボルトを押し込む板', 'Long bright strip: the thin plate that pushes the latch bolt in along its bevel'] },
       { swatch: 'force', text: ['太い黒の矢印：扉が閉まる向き', 'Thick black arrow: the way the door closes'] },
       { swatch: 'before', text: ['細かい点線：動く前の位置', 'Fine dots: where a part was before it moved'] },
       { swatch: 'grain', text: ['縦の細い線：扉の面（正面から見た図）', 'Fine upright lines: face of the door (front views)'] },
@@ -310,7 +320,7 @@
       ['表示錠の中の仕組みは省いた', 'The parts inside the privacy lock are left out'],
       ['トイレの錠の作りは製品によって違う', 'How a toilet lock is made differs from product to product'],
       ['真上から見た断面図（2・4〜6）は、ラッチボルトのまわりだけを拡大し、戸当たりは省いた（戸当たりは' + lesson('15', '座学15') + 'で見る）', 'The sections seen from above (cards 2 and 4 to 6) show only the area around the latch bolt, enlarged, and leave out the door stop (the door stop is in ' + lesson('15', 'card 15 in the Learn tab') + ')'],
-      ['扉が開いたあとの図では、閉まっていたときの扉の位置を細かい点線で示した。板も、扉が動く前の位置に細かい点線で残した（押し続けているのではない）。横から押されて開いた扉のラッチボルトは、引き込まれた位置のまま描いた（実際は、押されなくなるとバネで出てくる）', 'Once a door has opened, fine dots show where it was when shut. The thin plate stays in fine dots where it was before the door moved (it is no longer pushing). The latch bolt of a door opened by a push from the side is drawn where it was pushed in to (in fact its spring pushes it out again once nothing pushes it)'],
+      ['扉が開いたあとの図では、閉まっていたときの扉の位置を細かい点線で示した。板も、扉が動く前の位置に細かい点線で残した（押し続けているのではない）。斜面に沿って押し込まれたラッチボルトは、扉が開いたあとも押し込まれた位置のまま描いた（実際は、押されなくなるとバネで出てくる）', 'Once a door has opened, fine dots show where it was when shut. The thin plate stays in fine dots where it was before the door moved (it is no longer pushing). A latch bolt pushed in along its bevel is drawn where it was pushed in to, even after the door has opened (in fact its spring pushes it out again once nothing pushes it)'],
       // The plate stands for what pushes: a shape only (nothing of how
       // one is made or used).
       ['板は、斜面を押す物を示す形だけを描いた', 'The thin plate is drawn only as a shape that stands for what pushes the bevel'],
@@ -328,7 +338,7 @@
                            // back ('back': 空き again, with its own result)
     release: null,         // card 3: 'groove' | 'button' (the last one used)
     empty: false,          // card 4: the door has been closed
-    push: false,           // card 5: pushed from the side (true), or 'retracted':
+    push: false,           // card 5: the latch bolt pushed in (true), or 'retracted':
                            // the latch bolt in, the door still shut (its scene)
     ways: null,            // card 6: 'release' | 'push'
     // The folds: how toilet doors open (card 1), and those after the cards.
@@ -350,13 +360,17 @@
   const OPEN = 0.9, OPENING = 0.35, OPENED = 0.55, PULLED = 0.3, DRAWN = 0;
 
   // ---- The section (LatchSection.draw). fig: { gap, latch, privacy,
-  // force, insert, closing }. force: the plate of a push from the side;
+  // force, insert, closing }. force: the plate that pushes the bevel;
   // insert (0..1, 1 when not given): how far the plate has come into the
   // gap (1: its end on the bevel).
 
   function inserted(fig) { return fig.insert === undefined ? 1 : fig.insert; }
   function cutDesc(fig) {
-    const door = fig.gap === 0 && fig.latch === 1 ? TEXT.read.shut : fig.gap >= OPEN ? TEXT.read.open : fig.closing ? TEXT.read.closing : fig.openedTag ? TEXT.read.opened : fig.gap === 0 ? TEXT.read.retracted : TEXT.read.opening;
+    // What moved the latch bolt in: the plate on the bevel (pushed in), or
+    // the handle (pulled in).
+    const R = TEXT.read, pushed = Boolean(fig.force);
+    const door = fig.gap === 0 && fig.latch === 1 ? R.shut : fig.gap >= OPEN ? R.open : fig.closing ? R.closing
+      : fig.openedTag ? (pushed ? R.pushedOpened : R.opened) : fig.gap === 0 ? (pushed ? R.pushedIn : R.retracted) : (pushed ? R.pushedOpening : R.opening);
     const parts = [door, TEXT.read.shows[fig.privacy]];
     // The plate: on its way in, pushing the bevel, or (the door open) left
     // in fine dots where it was.
@@ -1063,7 +1077,7 @@
       { ms: 550, step: function (p) { fig.latch = lerp(1, end, p); show(); } },
       { ms: 650, step: function (p) { fig.opened = true; fig.gap = lerp(0, OPENED, p); show(); } }];
   }
-  // The first part of a push from the side (cards 5 and 6): the plate
+  // The first part of a push on the bevel (cards 5 and 6): the plate
   // comes into the gap from the outside, along the edge of the door, until
   // its end meets the bevel (insert 0 to 1). In the part after it (opening)
   // the plate goes on and the latch bolt goes in: LatchSection draws the end

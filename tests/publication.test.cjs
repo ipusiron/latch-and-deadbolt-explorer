@@ -346,8 +346,8 @@ test('the use cases start with the uses of this tool, three or more, each with a
   const out = steps.find(k => C.hookBolt('straight', 'swingPry', C.pry(k)).out);
   assert.deepEqual([stops, out], [1, 4]);
   const jaItems = items(ja).join('\n'), enItems = items(en).join('\n');
-  assert.ok(jaItems.includes('ラッチボルトが動かないのは「受座の面で押されている×横から押す」の1通りだけで、残りの3通りでは引き込まれる'));
-  assert.ok(enItems.includes('the latch bolt stays put in only one, “held in by the strike × push from the side”; in the other three it is pulled in'));
+  assert.ok(jaItems.includes('ラッチボルトが動かないのは「受座の面で押されている×斜面に沿って押し込む」の1通りだけで、残りの3通りでは引っ込む'));
+  assert.ok(enItems.includes('the latch bolt stays put in only one, “held in by the strike × push in along the bevel”; in the other three it goes in'));
   assert.ok(jaItems.includes('鎌は' + stops + 'で受座の裏に掛かって止まり、まっすぐなデッドボルトは' + out + 'で受座から抜ける'));
   assert.ok(enItems.includes('the hook catches behind the strike and stops at ' + stops + ', and the straight deadbolt comes out of the strike at ' + out));
   // The backward latch bolt does not close (the result of card 6).

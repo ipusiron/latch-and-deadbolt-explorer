@@ -44,8 +44,9 @@ const OFF_SCREEN = ['効く', '走る', '照合', '突き合わせ', '断定', '
     // The indicator of a toilet says 使用中 (and 空き), not 在室.
     '在室',
     // 合鍵 reads as a copied key; 直交 is hard for the readers; the two doors
-    // are named by their side; a push from the side is not a way to open a door.
-    '合鍵', '直交', '手前の戸', '奥の戸', '横から押して開け', '隙間などから', '召し合わせの隙間から', '薄い物が入る',
+    // are named by their side; a push from the side is not a way to open a door
+    // (nor is pushing the latch bolt in along its bevel, as it is said now).
+    '合鍵', '直交', '手前の戸', '奥の戸', '横から押して開け', '斜面に沿って押し込んで開け', '押し込んで開け', '斜面を押して開け', '隙間などから', '召し合わせの隙間から', '薄い物が入る',
     // Hard words for the readers, said in plainer ones.
     '模式', '金物', '施工業者', '開口部', '部材'];
 
@@ -183,6 +184,9 @@ test('English screen: no Japanese, no names of colors, no words run together', (
   const spelling = 'The hook bolt is also written as one word, hookbolt.';
   assert.equal(text.split(spelling).length - 1, 1);
   assert.doesNotMatch(text.replace(spelling, ''), /Latchbolt|Hookbolt|duplicate key/i);
+  // Pushing the latch bolt in along its bevel is not said as a way to open
+  // a door (as 押し込んで開け… is kept off the Japanese screen).
+  assert.doesNotMatch(text, /push(?:es|ed|ing)? (?:it |the latch bolt )?in along (?:the|its) bevel to open|open(?:s|ed|ing)? (?:it|the door|a door) by pushing|how to push (?:in|the bevel|a latch bolt)/i);
 });
 
 // ---- What this tool never shows (NEVER), over every word on screen
@@ -298,6 +302,17 @@ test('noscript: the words the screen keeps out, NEVER, and the toilet door only 
   assert.match(toilet.ja, /表示錠.*非常解錠/);
   assert.match(toilet.en, /privacy lock.*emergency release/);
   for (const t of [ja, en]) assert.doesNotMatch(t, /溝|硬貨|ボタン|手順|横から押すと|横から押して|slot|coin|steps|push from the side/i);
+  // The same in the words used now: the line of the toilet door names no
+  // bevel and no push, and pushing the latch bolt in along its bevel is
+  // named in one place only, the definition of the deadlatch, as what the
+  // deadlatch stops.
+  assert.doesNotMatch(toilet.ja, /斜面|押し込|押す|板/);
+  assert.doesNotMatch(toilet.en, /bevel|push|plate/i);
+  const stops = { ja: 'ラッチボルトが斜面に沿って押し込まれないように、', en: 'so that it cannot be pushed in along its bevel.' };
+  assert.equal(ja.split(stops.ja).length - 1, 1);
+  assert.equal(en.split(stops.en).length - 1, 1);
+  assert.doesNotMatch(ja.replace(stops.ja, ''), /斜面に沿って押し込|押し込んで開け|斜面を押すと|斜面を押して/);
+  assert.doesNotMatch(en.replace(stops.en, ''), /push(?:es|ed|ing)? in along|push(?:es|ed|ing)? (?:on )?(?:the|its) bevel/i);
 });
 
 test('README: the column of what each term is follows the help, or the description of the part on screen, sentence by sentence', () => {

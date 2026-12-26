@@ -8,7 +8,7 @@ const pad = n => String(n).padStart(2, '0');
 const NUMBERS = Array.from({ length: 21 }, (_, i) => pad(i + 1));
 // The titles of the 21 cards and the chapters, as the specification names them.
 const TITLES = ['扉と戸枠をまたぐ棒', '扉まわりの部品の名前', '外開き・内開きと開き勝手', 'ラッチボルトとデッドボルト', '斜面の向きと内開き・外開き',
-  '仮締まり・本締まりと3つの状態', '鎌デッドボルトの3つの場面', '引き戸の錠の名前', 'トイレの錠と非常解錠', '横から押すと引き込まれる理由',
+  '仮締まり・本締まりと3つの状態', '鎌デッドボルトの3つの場面', '引き戸の錠の名前', 'トイレの錠と非常解錠', '斜面に沿って押し込まれる理由',
   'デッドラッチの仕組みと呼び名', 'デッドラッチの4通り', 'ラッチボルト・デッドラッチ・デッドボルトを比べる', '受座の穴に左右される守りと点検', '戸当たりと隙間の覆い',
   '鍵とサムターンと、玄関の錠を狙う手口', '防犯建物部品と鎌デッドボルト', '自動で施錠する錠と閉め出し', '自宅の扉で目で見る点', '玄関の錠のシリンダーと関連ツール', 'この図と参考資料'];
 const CHAPTERS = [['扉と戸枠', 3], ['ラッチボルトとデッドボルト', 3], ['鎌デッドボルトと引き戸', 2], ['トイレの扉', 2], ['デッドラッチと取り付けの守り', 5], ['玄関の錠と自宅の扉', 6]];
@@ -171,17 +171,19 @@ test('the figures of other modules get the states of the specification (LatchCor
   // 08 and 09.
   assert.deepEqual([one('learn-08-plan').name, one('learn-08-plan').opts.view], ['drawPlan', 'whole']);
   assert.deepEqual([one('learn-09-faces').name, one('learn-09-faces').opts.side, one('learn-09-faces').opts.release], ['drawFaces', 'both', 'both']);
-  // 10: the bevel of a shut inswing door, pushed from the side.
+  // 10: the bevel of a shut inswing door, pushed by the plate.
   const push = one('learn-10-push');
+  assert.equal(push.opts.title, '斜面に力がかかる（内開きの扉）');
   assert.equal(push.opts.view, 'latch');
   assert.deepEqual([push.opts.rows[0].swing, push.opts.rows[0].gap, push.opts.rows[0].marks.force], ['in', 0, 'side']);
   // 11: the door open (no frame), so the guard pin is free (out), and no force.
   const open = one('learn-11-pin');
   assert.equal(open.opts.frame, false);
   assert.deepEqual([open.opts.rows[0].pin, open.opts.rows[0].latch, open.opts.rows[0].marks.force], ['free', 1, undefined]);
-  // 12: four cases; the latch bolt stays put only when the face of the strike holds the pin in and the force is from the side.
-  // A guard pin not held in goes in with the latch bolt, from a push and from the handle alike.
-  const tags = { 'pressed-side': '動かない', 'pressed-handle': '引き込まれる（ハンドルからはいつでも開く）', 'free-side': 'ガードピンといっしょに引き込まれる', 'free-handle': 'ガードピンといっしょに引き込まれる' };
+  // 12: four cases; the latch bolt stays put only when the face of the strike holds the pin in and the force is on the bevel.
+  // A guard pin not held in goes in with the latch bolt, from a push and from the handle alike:
+  // pushed at the bevel it is pushed in (押し込まれる), from the handle it is pulled in (引き込まれる).
+  const tags = { 'pressed-side': '動かない', 'pressed-handle': '引き込まれる（ハンドルからはいつでも開く）', 'free-side': 'ガードピンといっしょに押し込まれる', 'free-handle': 'ガードピンといっしょに引き込まれる' };
   let still = 0;
   for (const [pin, force] of [['pressed', 'side'], ['pressed', 'handle'], ['free', 'side'], ['free', 'handle']]) {
     const call = one('learn-12-' + pin + '-' + force), r = call.opts.rows[0], rule = C.deadlatch(pin, force);
@@ -198,11 +200,11 @@ test('the figures of other modules get the states of the specification (LatchCor
     if (!rule.latchMoves) still += 1;
   }
   assert.equal(still, 1);
-  // 14: the three openings of the strike, shut, pushed from the side.
+  // 14: the three openings of the strike, shut, pushed at the bevel.
   for (const strike of C.STRIKES) {
     const call = one('learn-14-' + strike), r = call.opts.rows[0], rule = C.strikeTest(strike);
     assert.deepEqual([r.strike, r.pin, r.swing, r.gap, r.marks.force], [strike, C.strikePin(strike), 'in', 0, 'side']);
-    assert.equal(r.marks.tags[0].text, rule.latchMoves ? '引き込まれる' : '動かない');
+    assert.equal(r.marks.tags[0].text, rule.latchMoves ? '押し込まれる' : '動かない');
   }
   assert.equal(one('learn-14-fit').opts.rows[0].marks.tags[0].text, '動かない');
   // 15: the viewer outside and the door stop; no force at all.
@@ -477,10 +479,11 @@ test('the fixed lines and the points the quiz asks about are in the lessons', ()
   assert.match(card('05'), /逆向きに付けると、平らな面が受座に突き当たり、扉は閉まりません。/);
   assert.match(card('07'), /ボルトが出る向きと戸が滑る向きが同じです。/);
   assert.match(card('09'), /外からハンドルを操作しても、ラッチボルトは引き込まれません。/);
-  assert.match(card('10'), /横から押されて開いた場合は、表示が「使用中」のまま残ります。/);
+  assert.match(card('10'), /ラッチボルトが斜面に沿って押し込まれて扉が開いた場合は、表示が「使用中」のまま残ります。/);
   assert.match(card('10'), /ロイディング（loiding）/);
   assert.match(card('12'), /4通りのうち、ラッチボルトが動かないのは1つだけです。/);
-  assert.match(card('12'), /この図の錠では、押されていないガードピンは、ラッチボルトといっしょに引き込まれます。ガードピンの動きは、錠の作りによって違うことがあります。/);
+  // From a push and from the handle alike: 引っ込む, the word for both.
+  assert.match(card('12'), /この図の錠では、押されていないガードピンは、ラッチボルトといっしょに引っ込みます。ガードピンの動きは、錠の作りによって違うことがあります。/);
   assert.match(card('14'), /錠の守りは、製品を選んだときだけでなく、取り付けたときにも決まります。/);
   assert.match(card('15'), /戸当たりがあっても、わずかな隙間は残るので、戸当たりだけで守れるわけではありません（デッドラッチやデッドボルトと組み合わせます）。/);
   assert.match(card('15'), /室外側からは隙間もラッチボルトも見えにくくなります。/);
@@ -516,9 +519,12 @@ test('the fixed lines and the points the quiz asks about are in the lessons', ()
   // face of the strike holds the guard pin in; the opening does not decide
   // it alone.
   assert.match(card('13'), /受座の穴が合っていてガードピンが受座の面で押し込まれたデッドラッチです。/);
-  assert.match(card('13'), /閉めるだけで、ガードピンの守りも掛かる。受座の穴が合っていて、扉を閉めるとガードピンが受座の面で押し込まれれば、横から押されても開かない/);
-  assert.match(card('14'), /デッドラッチが働くかどうかは、戸枠に付けた受座の穴に大きく左右されます。穴の大きさと位置が合っていて、扉を閉めたときにガードピンが受座の面で押し込まれていれば、横から押してもラッチボルトは動きません。/);
-  assert.doesNotMatch(card('13') + card('14'), /受座の穴で決まります|掛け忘れが起きず、横から押されても開かない/);
+  assert.match(card('13'), /閉めるだけで、ガードピンの守りも掛かる。受座の穴が合っていて、扉を閉めるとガードピンが受座の面で押し込まれれば、斜面を押されても開かない/);
+  assert.match(card('14'), /デッドラッチが働くかどうかは、戸枠に付けた受座の穴に大きく左右されます。穴の大きさと位置が合っていて、扉を閉めたときにガードピンが受座の面で押し込まれていれば、斜面を押されてもラッチボルトは動きません。/);
+  assert.doesNotMatch(card('13') + card('14'), /受座の穴で決まります|掛け忘れが起きず、(横から|斜面を)押されても開かない/);
+  // A latch bolt that does not move is never said to be 押し込んでも動かない
+  // (pushed in and yet not moving).
+  assert.doesNotMatch(['10', '11', '12', '13', '14'].map(card).join(''), /押し込んでも(動か|開か)|押し込まれても(動か|開か)/);
   assert.match(card('14'), /調べた建物では毎回/);
   // 19: what each guard brings with it (effort and problems, not losses).
   assert.match(card('19'), /守りを強くすると、そのぶん増える手間や困ることもあります。/);
@@ -536,7 +542,9 @@ test('the fixed lines and the points the quiz asks about are in the lessons', ()
   assert.match(flat('17'), /ただし、鎌デッドボルトでも、受座や戸枠が弱いと受座ごと壊されることがあります。防犯建物部品の錠では、受座をこじ破る手口に耐えるように、デッドボルトと受座にも工夫がされています。/);
   assert.match(flat('17'), /こじ破りの対策としては、ワンドア・ツーロック（座学16）や、扉と戸枠の隙間を覆うガードプレート（座学15）も挙げられています。/);
   // 12: the two choices one sentence each, then the four cases.
-  assert.match(flat('12'), /ガードピンの状態は、受座の面で押されている（扉を閉めた状態）か、押されていない（扉を開けた状態）かの2通りです。力のかけ方は、横から押すか、ハンドルを操作するかの2通りです。この2つを組み合わせると、4通りになります。/);
+  assert.match(flat('12'), /ガードピンの状態は、受座の面で押されている（扉を閉めた状態）か、押されていない（扉を開けた状態）かの2通りです。ラッチボルトにかかる力は、斜面に沿って押し込む力か、ハンドルを操作して引き込む力かの2通りです。この2つを組み合わせると、4通りになります。/);
+  // ...in the words of the head of its table.
+  assert.deepEqual(page.need('card-theory-12').querySelectorAll('thead th').map(th => th.textContent), ['ガードピン', '斜面に沿って押し込む', 'ハンドルを操作する']);
   // 10 and 14: the door stop is left out of the drawings, not out of real doors.
   for (const n of ['10', '14']) assert.match(flat(n), /戸当たりは省いています（戸当たりは座学15で見ます）。実際の内開きの扉では、戸当たりが室外側から扉の端の隙間を覆っています。/, n);
   // Plain words for the readers.
@@ -553,7 +561,7 @@ test('the fixed lines and the points the quiz asks about are in the lessons', ()
   assert.deepEqual([...new Set(body17.match(/\d+/g))].sort(), ['5', '7']);
   // 13 compares the three locks on the same nine points: group by group
   // on a phone, and on a wide screen one point per row, one lock per column.
-  const POINTS = ['締まり方', '横から押すと', '施錠の働き', '掛け忘れ', '取り付けの影響', 'こじって引き離されると', '役割', 'よい点', '困る点'];
+  const POINTS = ['締まり方', '斜面を押されると', '施錠の働き', '掛け忘れ', '取り付けの影響', 'こじって引き離されると', '役割', 'よい点', '困る点'];
   const groups = page.need('card-theory-13').querySelectorAll('.learn-compare-stack tbody');
   assert.deepEqual(groups.map(g => g.querySelector('th[scope="rowgroup"]').textContent), ['ラッチボルト', 'デッドラッチ', 'デッドボルト']);
   for (const g of groups) assert.deepEqual(g.querySelectorAll('th[scope="row"]').map(th => th.textContent), POINTS);
@@ -700,8 +708,19 @@ test('lessons: 開錠 and 解錠 are read the same; card 19 adds the strike and 
   assert.match(card('15'), /室外側に出た蝶番は、軸が外から抜ける作りだと、錠が掛かっていても吊元の側から扉を外されるおそれがあります。そのため、軸が抜けない作りの蝶番を使います。/);
   // 19: the thumbturn turns all the way (the deadbolt comes all the way out).
   assert.match(card('19'), /扉を閉めてサムターンを回したとき、途中で止まらずに最後まで回るか（デッドボルトが最後まで出ているか。「デッドボルト」タブの3）/);
-  // 10: which way a force from the side goes.
-  assert.match(card('10'), /横からの力とは、ラッチボルトが出入りする向きと直角に交わる向き（図では室外側から室内側へ）の力です。/);
+  // 10: the key point says where the latch bolt goes (into the door); the
+  // text says why a force across its way moves it (the face is slanted)
+  // and that it goes straight in. 11: the key point has one subject (the
+  // guard pin) and one 押し込まれ. 12: each force with what it does to the
+  // latch bolt (what is pushed in is the latch bolt, not the plate).
+  assert.match(card('10'), /要点閉まった扉でも、斜面に力がかかると、ラッチボルトは斜面に沿って扉の中へ押し込まれます。/);
+  assert.match(card('10'), /の力です。面が斜めなので、この力を受けたラッチボルトは、扉の中へまっすぐ押し込まれます。/);
+  assert.match(card('11'), /要点受座の面で押されたガードピンが、ラッチボルトを止めて、斜面に沿って押し込まれないようにします。/);
+  assert.doesNotMatch(card('11'), /ガードピンが、ラッチボルトが/);
+  assert.match(card('12'), /ラッチボルトにかかる力は、斜面に沿って押し込む力か、ハンドルを操作して引き込む力かの2通りです。/);
+  assert.doesNotMatch(card('12'), /力のかけ方/);
+  // 10: which way the force on the bevel goes.
+  assert.match(card('10'), /閉まった扉でも、斜面に力がかかれば、同じ動きでラッチボルトは扉の中へ押し込まれます。この力は、ラッチボルトが出入りする向きと直角に交わる向き（図では室外側から室内側へ）の力です。/);
   assert.match(card('03'), /米国の資料では室外側から見て決め、内開きの扉をRH・LH、外開きの扉をRHR・LHR（Rはリバース）と呼びます。/);
   // 01: the pins in the cylinder of a pin tumbler lock in plain words, the tool below for more.
   assert.match(card('01'), /ピンタンブラー錠のシリンダーの中にも、同じように境界をまたぐ小さな棒（ピン）があります。ピンは、合う鍵を差すまで中の筒が回らないように止めています。/);
@@ -1112,7 +1131,7 @@ test('the deadbolt is said to be held inside the lock case only once it is all t
 
 // ---- Plain words and readings.
 
-test('plain words: 図の見方（線と模様） and 点々の模様 in place of 凡例 and 網点, 薄い灰色で塗った for 網掛け; 座学13 says 引っ込まない for the deadbolt', () => {
+test('plain words: 図の見方（線と模様） and 点々の模様 in place of 凡例 and 網点, 薄い灰色で塗った for 網掛け; 座学13 says that the deadbolt has no bevel and is not pushed in', () => {
   const page = boot({ lang: 'ja' });
   const all = ['door', 'latch', 'deadbolt', 'hook', 'toilet', 'learn', 'quiz'].map(t => page.need('panel-' + t).textContent).join('');
   page.click('help-open');
@@ -1121,10 +1140,10 @@ test('plain words: 図の見方（線と模様） and 点々の模様 in place o
   assert.ok(text.includes('図の見方（線と模様）'));
   assert.ok(text.includes('点々の模様：ラッチボルトの斜面'));
   assert.ok(page.need('deadbolt-states').textContent.includes('太い線で囲んで薄い灰色で塗った状態は、このタブで直前に動かしたカードの状態です。'));
-  // 座学13: the deadbolt does not go in (the word used everywhere else).
+  // 座学13: a deadbolt has no bevel, so nothing pushes it in.
   const table13 = page.need('card-theory-13').querySelector('table').textContent;
-  assert.ok(table13.includes('引っ込まない'));
-  assert.ok(table13.includes('横から押しても引っ込まず、ラッチボルトより強い力に耐える'));
+  assert.ok(table13.includes('斜面がなく、押し込まれない'));
+  assert.ok(table13.includes('斜面がないので押し込まれず、ラッチボルトより強い力に耐える'));
   assert.doesNotMatch(table13, /戻らない|戻らず/);
   assert.deepEqual(copy(page.errors), []);
 });
